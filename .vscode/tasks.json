@@ -1,0 +1,17 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start app",
+      "type": "shell",
+      "command": "node server.js",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "dsr",
+        "pattern": {"regexp": "^__never__$"},
+        "background": {"activeBegins": true, "beginsPattern": "^Starting the app", "endsPattern": "^(App running at|Port \\d+ is busy)"}
+      },
+      "group": {"kind": "build", "isDefault": true}
+    }
+  ]
+}

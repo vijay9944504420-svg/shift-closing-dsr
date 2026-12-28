@@ -1,0 +1,13 @@
+{
+  "name": "shift-closing-dsr",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fuel station shift closing, tank stock, cash book, credit parties, salary and reports",
+  "scripts": {
+    "start": "node server.js",
+    "lan": "node server.js --lan"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
