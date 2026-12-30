@@ -205,7 +205,40 @@ select.pcsel{border-left:6px solid var(--pc,var(--line))}
 .stacked :is(input,select){padding-left:8px;padding-right:6px}.stacked input[type=date]{padding-left:6px;padding-right:2px}
 .tbl.stacked td{padding:2px 0}.tbl.stacked tr:last-child{border:0}
 /* attendance as month calendars when the day grid is too wide */
-#attGrid.cal .att{display:none}#attGrid:not(.cal) .acal{display:none}
+.emps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px}
+.emp{display:flex;flex-direction:column;gap:14px}
+.eh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.eh>div:first-child{min-width:0}
+.eh .nmb{display:flex;align-items:center;gap:2px}.eh .nmb b{font-size:18px;overflow-wrap:anywhere}
+.eh small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.eh button.x{min-height:32px;width:32px}.eh button.x svg{width:16px;height:16px}
+.en{text-align:right;flex:none}.en b{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.en small.ok{color:var(--acct);font-weight:700}
+.ems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--in);border-radius:12px;padding:10px 6px;text-align:center;gap:4px}
+.ems small{display:block;color:var(--mute);font-size:13px}.ems b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ep{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ep label{margin:0;font-size:15px;color:var(--mute)}.ep input{width:120px;text-align:right}.ep small{color:var(--mute);font-size:13px}
+button.eb{background:var(--bt);border-color:transparent;color:var(--link);font-weight:700;align-self:flex-start}
+.adh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.adh h2{margin:0}.adh .note{margin-top:4px}
+.adt{font-size:17px;margin:24px 0 10px}
+.ecal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.ecal .wd{text-align:center;color:var(--mute);font-size:13px;font-weight:600;padding:2px 0}
+.ecal button{min-height:0;height:auto;aspect-ratio:1/.92;padding:2px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative;background:var(--in);border:1px solid var(--line);color:var(--mute);font-weight:400}
+.ecal button small{font-size:12px}.ecal button b{font-size:16px;line-height:1.1;min-height:1.1em;font-weight:800}
+.ecal button.H{background:var(--gt);border-color:color-mix(in srgb,var(--acc) 40%,transparent);color:var(--acct)}
+.ecal button.F{background:color-mix(in srgb,var(--acc) 26%,var(--card));border-color:var(--acc);color:var(--acct)}
+.ecal button.A0{color:var(--bad)}.ecal button.A0 b{font-weight:600;opacity:.75}
+.ecal button.A{background:var(--rt);border-color:color-mix(in srgb,var(--bad) 35%,transparent);color:var(--bad)}
+.ecal button.hand::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#f08c00}
+.ecal button:disabled{cursor:default}
+.advl{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.advl>div,.advl>label{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);margin:0;font-size:15px;color:var(--ink)}
+.advl>:last-child{border-bottom:0}
+.advl .dt{color:var(--mute);width:56px;flex:none}.advl .lb{flex:1;min-width:0;overflow-wrap:anywhere}.advl .am{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.advl .lnk{font-size:13px;min-height:28px}.advl button.x{min-height:30px;width:30px}.advl button.x svg{width:17px;height:17px}.advl button.x.dl{color:var(--bad)}
+.advl input[type=checkbox],.adpaid input{width:22px;min-height:22px;accent-color:var(--acc);flex:none;margin:0}
+.grid.adf{margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.adf label{margin-top:4px}
+button.wide{width:100%;margin-top:12px}
+.adsh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:24px 0 10px}.adsh .adt{margin:0}
+.adsum{background:var(--in);border-radius:12px;padding:6px 14px;margin-top:18px}
+.adpaid{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink);margin-top:14px}
 .acal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
 .ac{border:1px solid var(--line);border-radius:12px;padding:12px}
 .ach{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px}.ach small{display:block;color:var(--mute);font-size:12px}.ach .tt{font-weight:800;white-space:nowrap}
@@ -543,25 +576,16 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
 <!-- ============ ATTENDANCE & SALARY ============ -->
 <div id="v_att" class="hide">
   <div class="top">
-    <div><h1>Attendance &amp; salary</h1><div class="sub">Taken from the cashier and pump boys on each saved shift</div></div>
+    <div><h1>Attendance &amp; salary</h1><div class="sub" id="attSub"></div></div>
     <div class="tools">
       <span class="st mid hide" id="attLock">Month locked</span>
       <input id="attMon" type="month" aria-label="Month">
       <button class="p" id="empAdd">+ Add employee</button>
     </div>
   </div>
-  <div class="stats" id="attStats"></div>
-  <div class="card" style="margin-top:18px">
-    <div class="ch" style="border:0;padding-bottom:6px"><div><h2>Attendance</h2><p>H = 12-hour shift (1 duty) · F = 24-hour shift (2 duties)</p></div></div>
-    <div class="scroll" id="attGrid"></div>
-    <p class="note warn" id="attLoose"></p>
-  </div>
-  <div class="card" style="margin-top:18px">
-    <div class="ch" style="border:0;padding-bottom:6px"><div><h2>Salary</h2><p>Tap a name to change pay. Changes to adjustments, advances and paid are saved as you go.</p></div>
-      <div class="tools"><button id="salCopy">Copy salary sheet</button><button id="salCsv" class="hide">Download CSV</button></div></div>
-    <div class="scroll" id="salTable"></div>
-    <p class="note">Monthly pay ÷ duties per month = pay per duty. Shortage is the cash short on shifts where the person was cashier; tick Deduct to take it from salary.</p>
-  </div>
+  <div class="emps" id="empCards"></div>
+  <p class="note warn" id="attLoose"></p>
+  <div class="btns" style="margin-top:16px"><button id="salCopy">Copy salary sheet</button><button id="salCsv" class="hide">Download CSV</button></div>
   <div class="card" style="margin-top:18px">
     <div class="ch" style="border:0;padding-bottom:6px"><div><h2>Cashier report card</h2><p id="crcSub">Each cashier's shifts this month. Tap a name to see every shift.</p></div></div>
     <div class="scroll" id="crcTable"></div>
@@ -646,6 +670,27 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
     <button id="setCancel">Cancel</button>
     <button class="p" id="setOk">Save setup</button>
   </div>
+</dialog>
+
+<dialog id="dAtt" aria-labelledby="adTitle" style="max-width:min(640px,96vw)">
+  <div class="adh"><div><h2 id="adTitle">Employee</h2><p class="note" id="adSub"></p></div><button class="x" id="adClose" aria-label="Close">×</button></div>
+  <h3 class="adt">Attendance</h3>
+  <div class="ecal" id="adCal"></div>
+  <p class="note">F = Full shift (24 hrs) · H = Half shift (12 hrs) · A = Absent. Days come from the shift sheets. Tap a day to change it; an orange dot means you marked it by hand.</p>
+  <h3 class="adt">Advances</h3>
+  <div id="adAdv"></div>
+  <div class="grid adf" id="adForm">
+    <div><label for="ad_date">Paid on</label><input id="ad_date" type="date"></div>
+    <div><label for="ad_amt">Amount (₹)</label><input id="ad_amt" type="number" inputmode="decimal" step="any" min="0"></div>
+    <div><label for="ad_mon">Deduct from salary of</label><select id="ad_mon"></select></div>
+    <div><label for="ad_src">Paid from</label><select id="ad_src"><option value="cash">Cash in hand</option><option value="bank">Bank / UPI</option></select></div>
+    <div style="grid-column:1/-1"><label for="ad_note">Note</label><input id="ad_note" placeholder="Optional"></div>
+  </div>
+  <button class="p wide" id="adAdd">Add advance</button>
+  <div class="adsh"><h3 class="adt">Shortages to take from salary</h3><button class="sm hide" id="adAll"></button></div>
+  <div id="adShort"></div>
+  <div class="sum adsum" id="adSum"></div>
+  <label class="adpaid"><input type="checkbox" id="adPaid"> Salary paid</label>
 </dialog>
 
 <dialog id="dEmp">
@@ -2264,23 +2309,37 @@ function attendance(mon) {
     const u = units(s), d = +s.date.slice(8, 10);
     onDuty(s).forEach(x => {
       if (!x.emp) { U[x.name] = (U[x.name] || 0) + 1; return; }
-      const a = A[x.emp.id] ||= {days: {}, units: 0, short: 0};
+      const a = A[x.emp.id] ||= {days: {}, units: 0, short: 0, shorts: []};
       a.days[d] = (a.days[d] || 0) + u; a.units += u;
-      if (x.as === 'Cashier') { const t = tot(s); if (t.diff < -0.004) a.short += -t.diff; }
+      if (x.as === 'Cashier') { const t = tot(s); if (t.diff < -0.004) { a.short += -t.diff; a.shorts.push({id: s.id, date: s.date, shift: s.shift, a: -t.diff}); } }
     });
   });
   return {A, U, P: shiftPay(mon), mon};
 }
 const prId = (mon, id) => mon + '_' + id;
 const prRec = (mon, id) => store.payroll.find(x => x.id === prId(mon, id)) || {id: prId(mon, id), mon, emp: id, adj: '', adv: '', ded: false, paid: false};
+// a day's duties: marked by hand, or from the shift sheets
+const DAYU = {F: 2, H: 1, A: 0};
+const dayCode = u => !u ? '' : u === 1 ? 'H' : u === 2 ? 'F' : u === 3 ? 'F+H' : u / 2 + 'F';
+function attEff(a, r, mon) {
+  const D = []; let u = 0, full = 0, half = 0;
+  for (let d = 1; d <= daysIn(mon); d++) {
+    const sh = a?.days[d] || 0, ov = r?.days && r.days[d] in DAYU ? r.days[d] : null, v = ov ? DAYU[ov] : sh;
+    D.push({d, sh, ov, u: v}); u += v; full += Math.floor(v / 2); half += v % 2;
+  }
+  return {D, u, full, half};
+}
+// a shortage is taken from salary when it is ticked (older months: one tick for all of them)
+const shortOn = (r, id) => r.dedS && id in r.dedS ? !!r.dedS[id] : !!r.ded;
 function salary(e, a, r, mon) {
-  const u = (a?.units || 0) + n(r.adj);
+  const ef = attEff(a, r, mon), u = ef.u + n(r.adj);
   const per = e.pay === 'duty' ? n(e.amt) : n(e.amt) / (n(e.dpm) || daysIn(mon));
-  const earned = u * per, short = a?.short || 0, ded = r.ded ? short : 0;
-  const sp = (attData?.mon === mon ? attData.P : shiftPay(mon))[e.id] || {adv: 0, sal: 0}, adv = n(r.adv) + sp.adv, net = earned - adv - ded;
+  const earned = u * per, short = a?.short || 0, ded = (a?.shorts || []).reduce((t, x) => t + (shortOn(r, x.id) ? x.a : 0), 0);
+  const sp = (attData?.mon === mon ? attData.P : shiftPay(mon))[e.id] || {adv: 0, sal: 0};
+  const bank = (r.advs || []).reduce((t, x) => t + n(x.amt), 0), adv = n(r.adv) + sp.adv + bank, net = earned - adv - ded;
   // salary handed over from cash (in a shift or the cash book) counts as paid; the tick marks the rest as paid
   const paidAmt = r.paid ? Math.max(net, sp.sal) : sp.sal;
-  return {u, per, earned, short, ded, advSh: sp.adv, adv, salSh: sp.sal, net, paidAmt, toPay: Math.max(0, net - paidAmt)};
+  return {u, full: ef.full, half: ef.half, per, earned, short, ded, advSh: sp.adv, adv, salSh: sp.sal, net, paidAmt, toPay: Math.max(0, net - paidAmt)};
 }
 let attData = null;
 const payLeft = q => q.toPay > 0.004 ? `₹${fm(q.toPay)} to pay` : q.salSh > q.net + 0.004 ? `₹${fm(q.salSh - q.net)} more than earned so far` : 'Fully paid';
@@ -2289,55 +2348,142 @@ function attRows(mon) {
   return [...store.staff].filter(e => e.active !== false || attData.A[e.id] || store.payroll.some(x => x.id === prId(mon, e.id)))
     .sort((a, b) => a.role.localeCompare(b.role) || a.name.localeCompare(b.name));
 }
+const mny = v => (v < -0.004 ? '−₹' : '₹') + fm(Math.abs(v));
+const fullPay = e => e.amt === '' || e.amt == null ? '' : String(r2(n(e.amt) * 2));
 function renderAtt() {
-  const mon = attMon, dim = daysIn(mon), E = attRows(mon), {A, U} = attData;
+  const mon = attMon, E = attRows(mon), {A, U} = attData;
   $('attMon').value = mon;
   $('empAdd').classList.toggle('hide', !isMgr());
   const S2 = E.map(e => ({e, a: A[e.id], r: prRec(mon, e.id)})).map(x => ({...x, q: salary(x.e, x.a, x.r, mon)}));
-  const payable = S2.reduce((t, x) => t + x.q.net, 0), paid = S2.reduce((t, x) => t + x.q.paidAmt, 0), still = S2.reduce((t, x) => t + x.q.toPay, 0);
-  const duties = S2.reduce((t, x) => t + (x.a?.units || 0), 0);
-  $('attStats').innerHTML = [
-    ['tb', 'users', 'Staff', String(store.staff.filter(e => e.active !== false).length), 'working now'],
-    ['tg', 'cal', 'Duties', fl(duties), `in ${new Date(mon + '-01T00:00').toLocaleDateString('en-IN', {month: 'long', year: 'numeric'})}`],
-    ['ty', 'rupee', 'Salary payable', '₹' + f0(payable), 'after advances and deductions'],
-    ['tr', 'cash', 'Paid', '₹' + f0(paid), `₹${f0(still)} still to pay`]
-  ].map(([c, i, l, v, s]) => `<div class="card stat"><div class="ico ${c}">${ic(i)}</div><div><div class="l">${l}</div><div class="v">${v}</div><div class="c">${esc(s)}</div></div></div>`).join('');
-  // attendance grid
-  const days = Array.from({length: dim}, (_, i) => i + 1);
-  const dow = d => new Date(`${mon}-${String(d).padStart(2, '0')}T00:00`).getDay();
-  $('attGrid').innerHTML = E.length ? `<table class="att"><thead><tr><th class="nm">Employee</th>${days.map(d => `<th class="${dow(d) === 0 ? 'we' : ''}">${d}</th>`).join('')}<th class="tt">Duties</th></tr></thead><tbody>` +
-    E.map(e => { const a = A[e.id]; return `<tr><td class="nm">${esc(e.name)}<br><small class="note" style="font-weight:400">${esc(e.role)}</small></td>` +
-      days.map(d => { const u = a?.days[d] || 0; return `<td class="${u ? 'on' : ''}${u >= 2 ? ' full' : ''}" title="${u ? u + ' dut' + (u > 1 ? 'ies' : 'y') : 'Absent'}">${u === 1 ? 'H' : u === 2 ? 'F' : u ? u : ''}</td>`; }).join('') +
-      `<td class="tt">${fl(a?.units || 0)}</td></tr>`; }).join('') + '</tbody></table>'
-    // the same month as one small calendar per employee, used when the day grid doesn't fit the screen
-    + `<div class="acal">` + E.map(e => { const a = A[e.id];
-      return `<div class="ac"><div class="ach"><div><b>${esc(e.name)}</b><small>${esc(e.role)}</small></div><span class="tt">${fl(a?.units || 0)} ${(a?.units || 0) === 1 ? 'duty' : 'duties'}</span></div><div class="acg">`
-        + ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((x, i) => `<b class="${i ? '' : 'we'}">${x}</b>`).join('')
-        + '<span class="x"></span>'.repeat(dow(1))
-        + days.map(d => { const u = a?.days[d] || 0; return `<span class="${u ? 'on' : ''}${u >= 2 ? ' full' : ''}" title="${d}: ${u === 1 ? 'half shift' : u >= 2 ? 'full shift' : 'absent'}">${d}</span>`; }).join('')
-        + '</div></div>'; }).join('') + '</div>'
-    : '<p class="empty">Add your employees, then tick who was on duty in each shift.</p>';
+  const payable = S2.reduce((t, x) => t + x.q.net, 0), still = S2.reduce((t, x) => t + x.q.toPay, 0);
+  $('attSub').textContent = `${monName(mon)} · ${E.length} staff · salary ₹${f0(payable)}${still > 0.004 && still < payable - 0.004 ? ` · ₹${f0(still)} still to pay` : ''}`;
+  lockPill('attLock', mon); renderCrc();
   const loose = Object.entries(U);
   $('attLoose').textContent = loose.length ? 'Names in shifts that are not in the employee list: ' + loose.map(([nm, c]) => `${nm} (${c} shift${c > 1 ? 's' : ''})`).join(', ') + '. Add them as employees with the same name, or correct the shift.' : '';
-  // salary sheet (keep it while someone is typing in it; a focused name button after the employee form closes does not count)
-  lockPill('attLock', mon); renderCrc();
-  if ($('salTable').contains(document.activeElement) && document.activeElement.matches('input, select, textarea')) return;
-  $('salTable').innerHTML = E.length ? `<table class="tbl stack sal"><thead><tr><th>Employee</th><th class="r">From shifts</th><th>Adjust ±</th><th class="r">Total duties</th><th class="r">Per duty</th><th class="r">Earned</th><th class="r">Shortage</th><th>Deduct</th><th>Advance</th><th class="r">Net pay</th><th>Paid</th></tr></thead><tbody>` +
-    S2.map(({e, a, r, q}) => `<tr data-row="${esc(e.id)}"><td data-l="Employee"><button class="lnk" data-emped="${esc(e.id)}">${esc(e.name)}</button><br><small class="note">${e.pay === 'duty' ? '₹' + fm(n(e.amt)) + ' per duty' : '₹' + f0(n(e.amt)) + ' per month'}</small></td>
-      <td class="r" data-l="From shifts">${fl(a?.units || 0)}</td>
-      <td data-l="Adjust ±"><input type="number" step="any" inputmode="decimal" data-pr="adj" data-emp="${esc(e.id)}" value="${esc(r.adj)}" aria-label="Adjust duties for ${esc(e.name)}"></td>
-      <td class="r" data-l="Total duties" data-o="u">${fl(q.u)}</td>
-      <td class="r" data-l="Per duty">${fm(q.per)}</td>
-      <td class="r" data-l="Earned" data-o="earned">${fm(q.earned)}</td>
-      <td class="r ${q.short ? 'neg' : ''}" data-l="Shortage">${q.short ? fm(q.short) : '-'}</td>
-      <td data-l="Deduct">${q.short ? `<input type="checkbox" data-pr="ded" data-emp="${esc(e.id)}"${r.ded ? ' checked' : ''} aria-label="Deduct shortage for ${esc(e.name)}">` : ''}</td>
-      <td data-l="Advance"><input type="number" step="any" inputmode="decimal" data-pr="adv" data-emp="${esc(e.id)}" value="${esc(r.adv)}" aria-label="Advance for ${esc(e.name)}">${q.advSh ? `<small class="note" style="display:block;margin:4px 0 0">+ ₹${fm(q.advSh)} paid from cash</small>` : ''}</td>
-      <td class="r" data-l="Net pay"><b data-o="net">${fm(q.net)}</b>${q.salSh ? `<small class="note" style="display:block;margin:4px 0 0">₹${fm(q.salSh)} paid from cash</small><small class="note" style="display:block;margin:0" data-o="topay">${payLeft(q)}</small>` : ''}</td>
-      <td data-l="Paid"><input type="checkbox" data-pr="paid" data-emp="${esc(e.id)}"${r.paid ? ' checked' : ''} aria-label="Salary paid to ${esc(e.name)}"></td></tr>`).join('') +
-    `<tr class="tot"><td data-l="">Total</td><td class="r" data-l="From shifts">${fl(duties)}</td><td></td><td></td><td></td><td class="r" data-l="Earned">${fm(S2.reduce((t, x) => t + x.q.earned, 0))}</td><td></td><td></td><td class="r" data-l="Advance">${fm(S2.reduce((t, x) => t + x.q.adv, 0))}</td><td class="r" data-l="Net pay" id="salTot">${fm(payable)}</td><td></td></tr></tbody></table>`
-    : '<p class="empty">No employees yet.</p>';
-  if (!isMgr() || monLocked(mon)) $('salTable').querySelectorAll('input').forEach(i => i.disabled = true);
+  if ($('dAtt').open) renderAttDlg();
+  // keep the cards while someone is typing a pay amount
+  if ($('empCards').contains(document.activeElement) && document.activeElement.matches('input')) return;
+  const lk = monLocked(mon);
+  $('empCards').innerHTML = E.length ? S2.map(({e, r, q}) => {
+    const duty = e.pay === 'duty', st = r.paid ? '<small class="ok">paid</small>' : q.salSh ? `<small>${esc(payLeft(q))}</small>` : '<small>net pay</small>';
+    return `<div class="card emp"><div class="eh"><div><div class="nmb"><b>${esc(e.name)}</b>${isMgr() ? `<button class="x" data-emped="${esc(e.id)}" aria-label="Edit ${esc(e.name)}" title="Edit">${ic('edit')}</button>` : ''}</div><small>${esc(e.role)} · ${q.full} full · ${q.half} half day${q.half === 1 ? '' : 's'}</small></div><div class="en"><b class="${q.net < -0.004 ? 'neg' : ''}">${mny(q.net)}</b>${st}</div></div>`
+      + `<div class="ems"><div><small>Earned</small><b>₹${fm(q.earned)}</b></div><div><small>Advance</small><b class="${q.adv > 0.004 ? 'neg' : ''}">${q.adv > 0.004 ? '−' : ''}₹${fm(q.adv)}</b></div><div><small>Shortage</small><b class="${q.ded > 0.004 ? 'neg' : ''}">${q.ded > 0.004 ? '−' : ''}₹${fm(q.ded)}</b></div></div>`
+      + `<div class="ep"><label for="ep_${esc(e.id)}">${duty ? 'Full shift pay' : 'Monthly salary'}</label><input id="ep_${esc(e.id)}" type="number" inputmode="decimal" step="any" min="0" data-epay="${esc(e.id)}" value="${esc(duty ? fullPay(e) : e.amt ?? '')}"${isMgr() && !lk ? '' : ' disabled'}><small>${duty ? `half shift ₹${fm(n(e.amt))}` : `₹${fm(q.per)} a duty`}</small></div>`
+      + `<button class="eb" data-attd="${esc(e.id)}">Attendance &amp; deductions</button></div>`;
+  }).join('') : '<div class="card"><p class="empty">Add your employees, then tick who was on duty in each shift.</p></div>';
 }
+// the attendance and deductions box for one employee
+let adEmp = '';
+const advType = () => (cfg.expTypes || []).find(t => payKind(t) === 'adv') || 'Advance';
+function advList(e, mon, r) {
+  const L = [];
+  shiftsAll().forEach(s => (s.exp || []).forEach(x => { if (payKind(x.t) !== 'adv' || !n(x.a) || x.emp !== e.id || (x.mon || payMonDefault('adv', s.date)) !== mon) return; L.push({d: s.date, t: [x.t, x.n].filter(Boolean).join(' · '), a: n(x.a), src: 'shift', id: s.id}); }));
+  cashTx().forEach(x => { if (txKind(x) !== 'expense' || payKind(x.et) !== 'adv' || !n(x.net) || x.emp !== e.id || (x.mon || payMonDefault('adv', x.date)) !== mon) return; L.push({d: x.date, t: [x.et, x.note].filter(Boolean).join(' · '), a: n(x.net), src: 'cash', id: x.id}); });
+  (r.advs || []).forEach(x => L.push({d: x.date, t: ['Advance', x.note].filter(Boolean).join(' · '), a: n(x.amt), src: 'bank', id: x.id}));
+  if (n(r.adv)) L.push({d: '', t: 'Advance entered earlier', a: n(r.adv), src: 'old', id: 'old'});
+  return L.sort((x, y) => (x.d || '').localeCompare(y.d || ''));
+}
+function openAttDlg(id) {
+  const e = empById(id); if (!e) return; adEmp = id;
+  const ms = [-1, 0, 1].map(k => monAdd(attMon, k));
+  $('ad_mon').innerHTML = ms.map(m => `<option value="${m}"${m === attMon ? ' selected' : ''}>${esc(new Date(m + '-01T00:00').toLocaleDateString('en-IN', {month: 'short', year: 'numeric'}))}</option>`).join('');
+  $('ad_date').value = attMon === thisMonth() ? today() : attMon + '-' + String(daysIn(attMon)).padStart(2, '0');
+  $('ad_amt').value = ''; $('ad_note').value = ''; $('ad_src').value = 'cash';
+  renderAttDlg(); $('dAtt').showModal();
+}
+function renderAttDlg() {
+  const e = empById(adEmp); if (!e) { $('dAtt').close(); return; }
+  const mon = attMon, a = attData?.mon === mon ? attData.A[e.id] : attendance(mon).A[e.id], r = prRec(mon, e.id), q = salary(e, a, r, mon), ef = attEff(a, r, mon);
+  const lk = monLocked(mon), can = isMgr() && !lk, duty = e.pay === 'duty';
+  $('adTitle').textContent = e.name;
+  $('adSub').textContent = `${monName(mon)} · ${duty ? `₹${fm(n(e.amt) * 2)} per full shift` : `₹${fm(n(e.amt))} a month`}${lk ? ' · month locked' : ''}`;
+  // the month as a calendar
+  const dow = new Date(mon + '-01T00:00').getDay(), last = mon === thisMonth() ? +today().slice(8, 10) : mon > thisMonth() ? 0 : 99;
+  const jd = e.join && e.join.slice(0, 7) === mon ? +e.join.slice(8, 10) : e.join && e.join.slice(0, 7) > mon ? 99 : 0;
+  $('adCal').innerHTML = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(x => `<span class="wd">${x}</span>`).join('') + '<span></span>'.repeat(dow)
+    + ef.D.map(x => {
+      // a past day with no shift is absent; days still to come and days before joining stay blank
+      const gone = x.d <= last && x.d >= jd, c = x.ov || dayCode(x.u) || (gone ? 'A' : ''), cls = x.u >= 2 ? 'F' : x.u === 1 ? 'H' : c === 'A' ? (x.ov ? 'A' : 'A0') : '';
+      const say = c === 'A' ? 'absent' : x.u === 1 ? 'half shift' : x.u === 2 ? 'full shift' : x.u ? dayCode(x.u) : 'no shift yet';
+      return `<button class="${cls}${x.ov ? ' hand' : ''}" data-day="${x.d}"${can ? '' : ' disabled'} aria-label="${x.d} ${esc(monName(mon))}: ${say}${x.ov ? ', marked by hand' : ''}"><small>${x.d}</small><b>${esc(c)}</b></button>`; }).join('');
+  // advances
+  const L = advList(e, mon, r);
+  $('adAdv').innerHTML = L.length ? '<div class="advl">' + L.map(x => `<div><span class="dt">${x.d ? esc(new Date(x.d + 'T00:00').toLocaleDateString('en-IN', {day: 'numeric', month: 'short'})) : '-'}</span><span class="lb">${esc(x.t)}</span><span class="am">₹${fm(x.a)}</span>`
+    + (x.src === 'shift' ? `<button class="lnk" data-adshift="${esc(x.id)}">Shift sheet</button>` : x.src === 'cash' ? `<button class="lnk" data-adcash="${esc(x.id)}">Cash in hand</button>` : x.src === 'bank' ? '<span class="note" style="margin:0">Bank / UPI</span>' : '')
+    + (can && x.src !== 'shift' ? `<button class="x dl" data-addel="${esc(x.src + '|' + x.id)}" aria-label="Delete this advance" title="Delete">${ic('trash')}</button>` : '') + '</div>').join('') + '</div>'
+    : '<p class="empty" style="padding-top:0">No advance this month.</p>';
+  $('adForm').querySelectorAll('input, select').forEach(i => i.disabled = !can); $('adAdd').disabled = !can;
+  // shortages on this person's shifts as cashier
+  const SH = [...(a?.shorts || [])].sort((x, y) => x.date.localeCompare(y.date)), on = SH.filter(x => shortOn(r, x.id)).length;
+  $('adAll').classList.toggle('hide', SH.length < 2 || !can); $('adAll').textContent = on === SH.length ? 'Untick all' : 'Tick all';
+  $('adShort').innerHTML = SH.length ? '<div class="advl">' + SH.map(x => `<label><input type="checkbox" data-ads="${esc(x.id)}"${shortOn(r, x.id) ? ' checked' : ''}${can ? '' : ' disabled'}><span class="lb">${esc(new Date(x.date + 'T00:00').toLocaleDateString('en-IN', {day: 'numeric', month: 'short'}))} · ${esc(String(x.shift).replace(/\s*\(.*\)$/, ''))}</span><span class="am neg">₹${fm(x.a)}</span></label>`).join('') + '</div>'
+    : '<p class="empty" style="padding-top:0">No cash short on this person\u2019s shifts this month.</p>';
+  // the sum
+  const line = (l, v, c = '') => `<div class="${c}"><span>${l}</span><span>${v}</span></div>`;
+  $('adSum').innerHTML = line(duty ? `Earned (${q.full} full + ${q.half} half)` : `Earned (${fl(q.u)} duties)`, '₹' + fm(q.earned))
+    + (n(r.adj) ? line(`Duties added earlier ${n(r.adj) > 0 ? '+' : ''}${fl(n(r.adj))} ${can ? '<button class="lnk" id="adAdj" style="margin-left:6px">Remove</button>' : ''}`, 'in earned') : '')
+    + line('Advances', q.adv > 0.004 ? `<span class="neg">− ₹${fm(q.adv)}</span>` : '₹0.00') + line('Shortages', q.ded > 0.004 ? `<span class="neg">− ₹${fm(q.ded)}</span>` : '₹0.00')
+    + line('<b>Net pay</b>', `<b class="${q.net < -0.004 ? 'neg' : ''}">${mny(q.net)}</b>`, 'big')
+    + (q.salSh ? line('Salary paid from cash', '₹' + fm(q.salSh)) + line('Still to pay', '₹' + fm(q.toPay)) : '');
+  $('adPaid').checked = !!r.paid; $('adPaid').disabled = !can;
+}
+const prSave = async (mon, id, f) => { const r = {...strip(prRec(mon, id))}; f(r); await put('payroll', r); };
+$('empCards').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.attd) openAttDlg(b.dataset.attd);
+  if (b.dataset.emped && isMgr()) openEmp(b.dataset.emped);
+});
+$('empCards').addEventListener('change', async e => {
+  const id = e.target.dataset.epay; if (!id || !isMgr() || lockStop(attMon + '-01')) return;
+  const emp = empById(id); if (!emp) return;
+  const v = e.target.value; if (n(v) < 0) { toast('Pay cannot be below 0'); return; }
+  e.target.blur();
+  await put('staff', {...strip(emp), amt: emp.pay === 'duty' ? (v === '' ? '' : String(r2(n(v) / 2))) : v}); toast('Pay saved');
+});
+$('adClose').onclick = () => $('dAtt').close();
+$('adCal').addEventListener('click', async e => {
+  const b = e.target.closest('[data-day]'); if (!b || b.disabled) return;
+  const d = +b.dataset.day, mon = attMon, a = attData?.A[adEmp];
+  if (lockStop(mon + '-01')) return;
+  const sc = a?.days[d] === 1 ? 'H' : a?.days[d] === 2 ? 'F' : a?.days[d] ? '~' : 'A';
+  await prSave(mon, adEmp, r => {
+    const days = {...(r.days || {})}, cur = days[d] in DAYU ? days[d] : sc, C = [sc, ...['H', 'F', 'A'].filter(x => x !== sc)], nx = C[(C.indexOf(cur) + 1) % C.length];
+    if (nx === sc) delete days[d]; else days[d] = nx;
+    r.days = days;
+  });
+});
+$('adShort').addEventListener('change', async e => {
+  const id = e.target.dataset.ads; if (!id) return;
+  const a = attData?.A[adEmp], on = e.target.checked;
+  await prSave(attMon, adEmp, r => { const m = {}; (a?.shorts || []).forEach(x => m[x.id] = shortOn(r, x.id)); m[id] = on; r.dedS = m; });
+});
+$('adAll').onclick = async () => {
+  const a = attData?.A[adEmp], SH = a?.shorts || [];
+  await prSave(attMon, adEmp, r => { const all = SH.every(x => shortOn(r, x.id)), m = {}; SH.forEach(x => m[x.id] = !all); r.dedS = m; });
+};
+$('adPaid').addEventListener('change', async e => { const on = e.target.checked; await prSave(attMon, adEmp, r => { r.paid = on; if (on) r.paidOn = today(); }); toast(on ? 'Marked as paid' : 'Marked as not paid'); });
+$('adSum').addEventListener('click', async e => { if (e.target.id === 'adAdj') await prSave(attMon, adEmp, r => { r.adj = ''; }); });
+$('adAdd').onclick = async () => {
+  const e = empById(adEmp); if (!e) return;
+  const date = $('ad_date').value, amt = $('ad_amt').value, mon = $('ad_mon').value, note = $('ad_note').value.trim(), src = $('ad_src').value;
+  if (!date) { toast('Enter the date'); $('ad_date').focus(); return; }
+  if (!(n(amt) > 0)) { toast('Enter the amount'); $('ad_amt').focus(); return; }
+  if (lockStop(date, mon + '-01')) return;
+  if (src === 'cash') await put('settles', {id: uid(), ac: cashAcId(), kind: 'expense', et: advType(), emp: e.id, mon, date, from: date, to: date, net: String(r2(n(amt))), ref: '', note, savedAt: new Date().toISOString()});
+  else await prSave(mon, e.id, r => { r.advs = [...(r.advs || []), {id: uid(), date, amt: String(r2(n(amt))), note}]; });
+  $('ad_amt').value = ''; $('ad_note').value = '';
+  toast(`Advance added to ${monName(mon)} salary`);
+};
+$('adAdv').addEventListener('click', async ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.adshift) { $('dAtt').close(); openShift(b.dataset.adshift); return; }
+  if (b.dataset.adcash) { $('dAtt').close(); go('payment-clearing/' + encodeURIComponent(cashAcId())); return; }
+  if (!b.dataset.addel) return;
+  const [src, id] = b.dataset.addel.split('|'), e = empById(adEmp);
+  if (src === 'cash') { const x = store.settles.find(y => y.id === id); if (!x || lockStop(x.date)) return; if (await ask(`Delete this advance of ₹${fm(n(x.net))}? The cash goes back to cash in hand.`, '', {yes: 'Delete', no: 'Cancel'})) await del('settles', id); return; }
+  if (!await ask(`Delete this advance${e ? ' for ' + e.name : ''}?`, '', {yes: 'Delete', no: 'Cancel'})) return;
+  await prSave(attMon, adEmp, r => { if (src === 'old') r.adv = ''; else r.advs = (r.advs || []).filter(x => x.id !== id); });
+});
 /* ---------- cashier report card ---------- */
 // every shift a person was cashier in a month: litres by product, sales, cash short and excess, advance taken
 function cashierCard(mon) {
@@ -2401,30 +2547,11 @@ function crcPdf(k, mon) {
   return B.out();
 }
 $('crcPdf').onclick = () => { if (!crcSel) return; const o = cashierCard(crcSel.mon).find(x => x.k === crcSel.k), d = crcPdf(crcSel.k, crcSel.mon); if (d) savePdf(`cashier-${o.name}-${crcSel.mon}`, d); };
-// draft payroll records while typing; saved on change
-const prDraft = {};
-$('salTable').addEventListener('input', e => {
-  const el = e.target, k = el.dataset.pr; if (!k) return;
-  const id = el.dataset.emp, r = prDraft[id] ||= {...prRec(attMon, id)};
-  r[k] = el.type === 'checkbox' ? el.checked : el.value;
-  const emp = empById(id), q = salary(emp, attData?.A[id], r, attMon), tr = el.closest('tr');
-  tr.querySelector('[data-o=u]').textContent = fl(q.u); tr.querySelector('[data-o=earned]').textContent = fm(q.earned); tr.querySelector('[data-o=net]').textContent = fm(q.net);
-  const tp = tr.querySelector('[data-o=topay]'); if (tp) tp.textContent = payLeft(q);
-});
-$('salTable').addEventListener('change', async e => {
-  const el = e.target, k = el.dataset.pr; if (!k) return;
-  const id = el.dataset.emp, r = prDraft[id] ||= {...prRec(attMon, id)};
-  r[k] = el.type === 'checkbox' ? el.checked : el.value;
-  if (k === 'paid' && r.paid) r.paidOn = today();
-  delete prDraft[id]; el.blur();
-  await put('payroll', r);
-});
-$('salTable').addEventListener('click', e => { const b = e.target.closest('[data-emped]'); if (b && isMgr()) openEmp(b.dataset.emped); });
 $('attMon').addEventListener('input', e => { if (e.target.value) { attMon = e.target.value; renderAtt(); } });
 function salText() {
   const E = attRows(attMon);
   return [`SALARY — ${new Date(attMon + '-01T00:00').toLocaleDateString('en-IN', {month: 'long', year: 'numeric'})}${cfg.name ? ' — ' + cfg.name : ''}`,
-    ...E.map(e => { const r = prRec(attMon, e.id), q = salary(e, attData.A[e.id], r, attMon); return `${e.name} (${e.role}): ${fl(q.u)} duties × ${fm(q.per)} = ${fm(q.earned)}${q.adv ? ` − advance ${fm(q.adv)}` : ''}${q.ded ? ` − shortage ${fm(q.ded)}` : ''} = ${fm(q.net)}${r.paid ? ' (paid)' : ''}`; }),
+    ...E.map(e => { const r = prRec(attMon, e.id), q = salary(e, attData.A[e.id], r, attMon); return `${e.name} (${e.role}): ${q.full} full + ${q.half} half (${fl(q.u)} duties) × ${fm(q.per)} = ${fm(q.earned)}${q.adv ? ` − advance ${fm(q.adv)}` : ''}${q.ded ? ` − shortage ${fm(q.ded)}` : ''} = ${fm(q.net)}${r.paid ? ' (paid)' : ''}`; }),
     `Total: ₹${fm(E.reduce((t, e) => t + salary(e, attData.A[e.id], prRec(attMon, e.id), attMon).net, 0))}`].join('\n');
 }
 $('salCopy').onclick = () => copyText(salText(), 'Salary sheet copied');
@@ -2432,8 +2559,8 @@ $('salCsv').onclick = async () => {
   if (!dl) return;
   const q = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : v;
   const E = attRows(attMon), dim = daysIn(attMon);
-  const rows = [['Employee', 'Role', ...Array.from({length: dim}, (_, i) => i + 1), 'Duties from shifts', 'Adjust', 'Total duties', 'Per duty', 'Earned', 'Shortage deducted', 'Advance', 'Net pay', 'Paid from cash', 'Paid']];
-  E.forEach(e => { const a = attData.A[e.id], r = prRec(attMon, e.id), s2 = salary(e, a, r, attMon); rows.push([e.name, e.role, ...Array.from({length: dim}, (_, i) => a?.days[i + 1] || ''), a?.units || 0, n(r.adj), s2.u, r2(s2.per), r2(s2.earned), r2(s2.ded), r2(s2.adv), r2(s2.net), r2(s2.salSh), r.paid ? 'Yes' : 'No']); });
+  const rows = [['Employee', 'Role', ...Array.from({length: dim}, (_, i) => i + 1), 'Duties from shifts', 'Adjust (earlier)', 'Total duties', 'Per duty', 'Earned', 'Shortage deducted', 'Advance', 'Net pay', 'Paid from cash', 'Paid']];
+  E.forEach(e => { const a = attData.A[e.id], r = prRec(attMon, e.id), s2 = salary(e, a, r, attMon), ef = attEff(a, r, attMon); rows.push([e.name, e.role, ...ef.D.map(x => x.ov || dayCode(x.u)), a?.units || 0, n(r.adj), s2.u, r2(s2.per), r2(s2.earned), r2(s2.ded), r2(s2.adv), r2(s2.net), r2(s2.salSh), r.paid ? 'Yes' : 'No']); });
   try { await dl.save({filename: `salary-${attMon}.csv`, data: rows.map(r => r.map(q).join(',')).join('\n')}); } catch { toast('Download was not saved'); }
 };
 // employee form
@@ -3521,8 +3648,6 @@ async function loadRole() {
 let fitQ = 0;
 function fitTables() {
   fitQ = 0;
-  const ag = $('attGrid');
-  if (ag && ag.offsetParent) { ag.classList.remove('cal'); if (ag.scrollWidth > ag.clientWidth + 1) ag.classList.add('cal'); }
   const phone = innerWidth <= 600;
   document.querySelectorAll('table.stack').forEach(t => {
     const box = t.closest('.scroll') || t.parentElement; if (!box.offsetParent) return;
