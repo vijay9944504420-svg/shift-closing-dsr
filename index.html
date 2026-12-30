@@ -84,7 +84,32 @@ button.stat.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 tr.psub td{padding-top:0}
 .stacked.ed tr.psub{counter-increment:none;padding-top:0;display:block}.stacked.ed tr.psub::before{content:none}.stacked.ed tr.psub td{display:block}.stacked.ed tr.psub td::before{content:none}
 .stacked.ed tr:has(+ tr.psub){border-bottom:0;padding-bottom:4px}
-.tbl.brk tr.grp td{background:var(--in)}.tbl.brk tr.sub td:first-child{padding-left:30px;color:var(--mute)}
+.bk{display:flex;gap:10px;align-items:flex-start;min-width:0}
+a.back{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;color:var(--ink);flex:none;margin:-2px 0 0 -10px}
+a.back svg{width:24px;height:24px}a.back:hover{background:var(--in)}
+#caFilt{margin:18px 0 0}
+.cadays{display:grid;gap:14px;margin-top:16px}
+details.cad{margin:0;padding:0;overflow:hidden}
+details.cad>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:18px 20px;color:var(--ink);font-weight:400;min-height:0}
+details.cad>summary::-webkit-details-marker{display:none}
+.cadl{flex:1;min-width:0;display:grid;gap:3px}.cadl b{font-size:17px}.cadl span{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}.cadl small{color:var(--mute);font-size:12px}
+.cadr{display:grid;justify-items:end;gap:5px;flex:none}.cadr b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}.cadr b.bad{color:var(--bad)}.cadr b.mid{color:light-dark(#a06a0c,#f0b429)}
+details.cad svg.cv{width:20px;height:20px;color:var(--mute);transform:rotate(90deg);transition:transform .15s;flex:none}
+details.cad[open] svg.cv{transform:rotate(-90deg)}
+.cadb{border-top:1px solid var(--line);padding:18px 20px 20px}
+.cah{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin:0 0 8px;font-weight:700}
+.cadb .sum{margin:12px 0 20px}.cadb .sum:last-of-type{margin-bottom:0}
+.sum div.sub{padding:2px 0 2px 16px;border-bottom:0;font-size:13px;color:var(--mute)}
+.tbl.cat{border:1px solid var(--line);border-radius:12px;border-collapse:separate;border-spacing:0}
+.tbl.cat td.r{white-space:nowrap}.tbl.cat td small{display:block;color:var(--mute);font-size:12px}.tbl.cat .z{color:var(--mute)}
+.cao{display:grid;gap:8px}
+.cai{display:flex;align-items:center;gap:10px;background:var(--in);border-radius:12px;padding:8px 6px 8px 14px}
+.cai>div:first-child{flex:1;min-width:0}.cai b{font-size:16px;font-variant-numeric:tabular-nums}.cai small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.cab{display:flex;gap:2px;flex:none}.cab button.x svg{width:19px;height:19px}.cab button.x.dl{color:var(--bad)}
+.cadb button.add{margin-top:16px}
+#stForm{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}#stForm label{margin-top:10px}
+#dpForm small.hint{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+@media(max-width:600px){details.cad>summary{padding:14px;gap:8px}.cadb{padding:14px}.tbl.cat .ctot{display:none}.cadl b{font-size:16px}}
 /* licences and renewals */
 .rnc{border-left:4px solid var(--bad)}
 .rni{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.rni>div{flex:1 1 170px;min-width:0;overflow-wrap:anywhere}.rni .st{flex:none}.rni:last-child{border-bottom:0;padding-bottom:2px}
@@ -191,7 +216,7 @@ select.pcsel{border-left:6px solid var(--pc,var(--line))}
 .sum div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.sum div>span:last-child{flex:none;white-space:nowrap}
 .sum .big{font-size:20px;font-weight:800;border-bottom:2px solid var(--ink)}
 .sum .res{font-size:22px;font-weight:800}
-.pos{color:var(--ok)}.neg{color:var(--bad)}
+.pos{color:var(--ok)}.neg{color:var(--bad)}.xt{color:light-dark(#a06a0c,#f0b429)}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 .note.warn{color:var(--bad);font-weight:600}
 #v_shift{padding-bottom:96px}
@@ -444,32 +469,20 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
 
 <!-- ============ PAYMENT CLEARING ============ -->
 <div id="v_clr" class="hide">
-  <div class="top">
-    <div><h1>Payment clearing</h1><div class="sub">Money collected in shifts waits in these accounts until the settlement reaches the bank</div></div>
-  </div>
-  <div class="stats" id="acCards"></div>
-  <div class="row2">
-    <div class="card" id="sfCard">
-      <div class="ch"><div><h2 id="sfTitle">Check a settlement</h2><p>Pick the account and the transaction dates the settlement covers</p></div><span class="st no" id="sfSt">Not entered</span></div>
-      <div class="grid" style="margin-top:14px" id="sfForm">
-        <div><label for="sf_ac">Account</label><select id="sf_ac" data-sf="ac"></select></div>
-        <div><label for="sf_from">Transactions from</label><input id="sf_from" type="date" data-sf="from"></div>
-        <div><label for="sf_to">Transactions to</label><input id="sf_to" type="date" data-sf="to"></div>
-        <div><label for="sf_date">Credited to bank on</label><input id="sf_date" type="date" data-sf="date"></div>
-        <div><label for="sf_net">Amount credited (₹)</label><input id="sf_net" type="number" inputmode="decimal" step="any" data-sf="net"></div>
-        <div style="grid-column:1/-1"><label for="sf_ref">Bank reference / UTR</label><input id="sf_ref" data-sf="ref"></div>
-      </div>
-      <div class="sum" id="sfCheck" style="margin-top:14px"></div>
-      <div class="btns"><button class="p" id="sfSave">Save settlement</button><button id="sfReset">Clear form</button></div>
+  <div id="clrHome">
+    <div class="top">
+      <div><h1>Payment clearing</h1><div class="sub">Tap an account to check each day's collection against the money received</div></div>
     </div>
-    <div class="card">
-      <div class="ch"><div><h2>Collected by POS / QR and TID</h2><p id="brkSub"></p></div></div>
-      <div id="brk"></div>
-    </div>
+    <div class="stats" id="acCards"></div>
   </div>
-  <div class="card" style="margin-top:18px">
-    <div class="ch" style="border:0;padding-bottom:6px"><div><h2>Settlements</h2><p>Every settlement recorded, newest first</p></div></div>
-    <div class="scroll" id="setList"></div>
+  <div id="clrAc" class="hide">
+    <div class="top">
+      <div class="bk"><a class="back" href="#payment-clearing" aria-label="Back to Payment clearing"><span data-ic="back"></span></a><div><h1 id="caTitle">Settlement</h1><div class="sub" id="caSub"></div></div></div>
+      <div class="tools"><span class="st bad hide" id="caLock">Month locked</span><input type="month" id="caMon" aria-label="Month"><button class="p" id="caAdd"></button></div>
+    </div>
+    <div class="stats" id="caStats"></div>
+    <div class="chips" id="caFilt" role="group" aria-label="Show these days"></div>
+    <div class="cadays" id="caDays"></div>
   </div>
 </div>
 
@@ -497,6 +510,7 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
       <div class="grid" style="margin-top:14px" id="dpForm">
         <div><label for="dp_date">Date</label><input id="dp_date" type="date" data-dp="date"></div>
         <div><label for="dp_kind">Type</label><select id="dp_kind" data-dp="kind"></select></div>
+        <div><label for="dp_cof">From the cash of</label><input id="dp_cof" type="date" data-dp="cof"><small class="hint">The day this cash was collected. Payment clearing tallies each day with it.</small></div>
         <div id="dpX" style="display:contents"></div>
         <div style="grid-column:1/-1"><div class="ngl">Notes paid out</div><div class="ngrid" id="dpNotes"></div><div class="ntot"><span>Amount</span><b id="dpTot">₹0.00</b></div><p class="note" id="dpOld" style="margin:4px 0 0"></p></div>
         <div><label for="dp_ref">Slip / reference no</label><input id="dp_ref" data-dp="ref"></div>
@@ -678,6 +692,22 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
   <div class="btns" style="justify-content:flex-end;margin-top:18px"><button id="colClose">Close</button><a class="btn wa" id="colWa" href="#" target="_blank" rel="noopener">Share on WhatsApp</a></div>
 </dialog>
 
+<dialog id="dStl" aria-labelledby="stTitle">
+  <h2 id="stTitle">Add settlement</h2>
+  <p class="note" id="stSub" style="margin-top:-8px"></p>
+  <div class="grid" id="stForm">
+    <div><label for="st_from">Collection from</label><input id="st_from" type="date" data-st="from"></div>
+    <div><label for="st_to">Collection to</label><input id="st_to" type="date" data-st="to"></div>
+    <div><label for="st_net">Amount received (₹)</label><input id="st_net" type="number" inputmode="decimal" step="any" data-st="net"></div>
+    <div><label for="st_chg">Charges cut (₹)</label><input id="st_chg" type="number" inputmode="decimal" step="any" min="0" data-st="chg" placeholder="None"></div>
+    <div><label for="st_date">Received in bank on</label><input id="st_date" type="date" data-st="date"></div>
+    <div><label for="st_ref">UTR / reference</label><input id="st_ref" data-st="ref"></div>
+  </div>
+  <p class="note">Received + charges should equal what was collected on these days.</p>
+  <div class="sum" id="stCheck" style="margin-top:12px"></div>
+  <div class="btns" style="justify-content:flex-end;margin-top:18px"><button id="stCancel">Cancel</button><button class="p" id="stSave">Save settlement</button></div>
+</dialog>
+
 <dialog id="dCrc" aria-labelledby="crcTitle" style="max-width:min(760px,96vw)">
   <h2 id="crcTitle">Cashier</h2>
   <p class="note" id="crcDSub" style="margin-top:-8px"></p>
@@ -734,7 +764,10 @@ const P = {
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-  chev:'<path d="M9 6l6 6-6 6"/>'
+  chev:'<path d="M9 6l6 6-6 6"/>',
+  back:'<path d="M19 12H5M11 18l-6-6 6-6"/>',
+  edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  trash:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/>'
 };
 const ic = (k, cls) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${cls ? ` class="${cls}"` : ''}>${P[k]}</svg>`;
 document.querySelectorAll('[data-ic]').forEach(e => e.outerHTML = ic(e.dataset.ic));
@@ -1205,13 +1238,15 @@ async function copyText(txt, ok) {
 const MGR_V = ['payment-clearing', 'cash-book', 'attendance-salary', 'profit'];
 const VIEWS = {'dashboard': 'v_dash', 'shift-closing': 'v_shift', 'tank-stock': 'v_stock', 'payment-clearing': 'v_clr', 'cash-book': 'v_cash', 'credit-parties': 'v_party', 'attendance-salary': 'v_att', 'profit': 'v_profit', 'saved-shifts': 'v_hist'};
 function show() {
-  const h = location.hash.slice(1);
+  let h = location.hash.slice(1), sub = '';
+  const m = h.match(/^payment-clearing\/(.+)$/); if (m) { h = 'payment-clearing'; try { sub = decodeURIComponent(m[1]); } catch { sub = ''; } }
   if (h === 'rates') { openSetup(); history.replaceState(null, '', '#' + view); return; }
   view = VIEWS[h] ? h : 'dashboard';
   if (MGR_V.includes(view) && !isMgr()) view = 'dashboard';
   for (const [k, id] of Object.entries(VIEWS)) $(id).classList.toggle('hide', k !== view);
   document.querySelectorAll('.nav a[data-v]').forEach(a => { a.classList.toggle('on', a.dataset.v === view); a.toggleAttribute('aria-current', a.dataset.v === view); });
-  if (view === 'payment-clearing') fillSf();
+  if (view === 'payment-clearing') { if (sub !== clrAc) { clrOpen.clear(); clrFilt = 'all'; } clrAc = sub; }
+  if (view !== 'cash-book') dpBack = '';
   renderView(); queueFit();
   window.scrollTo(0, 0);
 }
@@ -1534,83 +1569,201 @@ function collected(ac, from, to) {
   if (acct(ac)?.type !== 'cash') { const bk = bankKey(ac); cashTx().forEach(x => { const a = n(x.net); if (txKind(x) === 'swipe' && a && bankKey(x.uac || '_none') === bk && x.date >= from && x.date <= to) out.push({d: x.date, m: x.uk || 'POS', tid: x.tid || '', a, s: {shift: 'Cash book (cash given)', cashier: x.note || '-'}}); }); }
   return out;
 }
-// a settlement counts what reached the bank; there are no MDR charges
-const gross = x => n(x.net);
+// a settlement clears what reached the bank plus any charges the bank cut from it
+const cleared = x => n(x.net) + n(x.chg);
 const sumA = l => l.reduce((t, e) => t + e.a, 0);
-function acSum(ac) {
-  const c = sumA(collected(ac, '', '9999-12-31')), st = store.settles.filter(x => bankKey(x.ac) === bankKey(ac));
-  return {c, g: st.reduce((t, x) => t + gross(x), 0), pend: c - st.reduce((t, x) => t + gross(x), 0), last: st.map(x => x.date).sort().pop()};
+const near0 = v => Math.abs(v) < 0.005;
+// colour of a clearing difference: extra and cash still in hand are amber, short is red
+const clrCls = (d, cash) => near0(d) ? '' : d > 0 || cash ? 'xt' : 'neg';
+const cashAcId = () => cfg.accts.find(a => a.type === 'cash')?.id || 'cash';
+const dayL = d => { const x = new Date(d + 'T00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-IN', {weekday: 'short', day: 'numeric', month: 'short'}); };
+const perL = p => p.f === p.t ? dayL(p.f) : `${dayL(p.f)} – ${dayL(p.t)}`;
+const shiftL = s => String(s?.shift || '').replace(/\s*\(.*\)$/, '');
+// cash that came in: shift collections and cash paid by credit parties
+function cashIn() {
+  const L = collected(cashAcId(), '', '9999-12-31');
+  store.pays.forEach(x => { if (x.mode === 'Cash' && n(x.amt) && x.date) L.push({d: x.date, m: 'Cash', tid: '', a: n(x.amt), party: 1, s: {shift: 'Paid by credit party', cashier: partyById(x.party)?.name || 'Credit party'}}); });
+  return L;
 }
-const sf = {id: '', ac: 'paytm', from: today(), to: today(), date: today(), net: '', ref: ''};
-function fillSf() {
-  const BK = banks();
-  if (!acct(sf.ac) || acct(sf.ac).type === 'cash') sf.ac = BK[0]?.id || '';
-  sf.ac = BK.find(b => b.k === bankKey(sf.ac))?.id || sf.ac;
-  $('sf_ac').innerHTML = BK.map(b => `<option value="${esc(b.id)}"${b.k === bankKey(sf.ac) ? ' selected' : ''}>${esc(b.n)}${b.kinds.length ? ' · ' + b.kinds.join(' & ') : ''}</option>`).join('');
-  for (const k of ['from', 'to', 'date', 'net', 'ref']) $('sf_' + k).value = sf[k] ?? '';
-  $('sfTitle').textContent = sf.id ? 'Edit settlement' : 'Check a settlement';
-  $('sfSave').textContent = sf.id ? 'Save changes' : 'Save settlement';
+// what cleared an account, and the collection days each one covers
+function clrOut(ac) {
+  const span = (x, g, chg) => { let f = x.from || x.date, t = x.to || f; if (t < f) [f, t] = [t, f]; return {x, f, t, g, chg}; };
+  if (isCashAc(ac)) return cashTx().filter(x => n(x.net) && x.date).map(x => span(x, n(x.net), 0));
+  const bk = bankKey(ac);
+  return store.settles.filter(x => !isCashAc(x.ac) && bankKey(x.ac) === bk && (x.from || x.date) && (n(x.net) || n(x.chg))).map(x => span(x, n(x.net), n(x.chg)));
 }
+function clrState(p, cash) {
+  if (!p.O.length) return {k: 'wait', cls: 'no', l: cash ? 'Not deposited' : 'No settlement yet'};
+  if (near0(p.d)) return {k: 'ok', cls: 'ok', l: 'Tallied'};
+  if (p.d > 0) return {k: 'extra', cls: 'mid', l: 'Extra', v: '+₹' + fm(p.d)};
+  return cash ? {k: 'short', cls: 'mid', l: 'In hand', v: '₹' + fm(-p.d)} : {k: 'short', cls: 'bad', l: 'Short', v: '−₹' + fm(-p.d)};
+}
+// the days to check, newest first: each day on its own, except days one settlement covers together
+function clrPeriods(ac) {
+  const cash = isCashAc(ac), E = cash ? cashIn() : collected(ac, '', '9999-12-31'), O = clrOut(ac), M = [];
+  O.map(o => ({f: o.f, t: o.t})).sort((x, y) => x.f.localeCompare(y.f)).forEach(r => { const l = M[M.length - 1]; if (l && r.f <= l.t) { if (r.t > l.t) l.t = r.t; } else M.push(r); });
+  const P = new Map(), at = d => M.find(m => m.f <= d && d <= m.t);
+  const get = (f, t) => { const k = f + '|' + t; if (!P.has(k)) P.set(k, {k, f, t, E: [], O: [], c: 0, g: 0, chg: 0}); return P.get(k); };
+  E.forEach(e => { const m = at(e.d), p = m ? get(m.f, m.t) : get(e.d, e.d); p.E.push(e); p.c += e.a; });
+  O.forEach(o => { const m = at(o.f), p = get(m.f, m.t); p.O.push(o); p.g += o.g; p.chg += o.chg; });
+  return [...P.values()].map(p => { p.d = p.g + p.chg - p.c; p.st = clrState(p, cash); return p; }).sort((x, y) => y.t.localeCompare(x.t) || y.f.localeCompare(x.f));
+}
+function clrAcInfo(id) {
+  if (!id) return null;
+  if (isCashAc(id)) return {id: cashAcId(), cash: true, n: 'Cash in hand', sub: 'Cash collected in shifts and from credit parties vs cash deposited or paid out'};
+  const b = banks().find(x => x.k === bankKey(id)); if (!b) return null;
+  return {id: b.id, cash: false, n: b.n.trim(), type: b.type, kinds: b.kinds, sub: `${b.kinds.length ? b.kinds.map(k => b.n.trim() + ' ' + k).join(' + ') : b.n.trim()} vs money received`};
+}
+function clrCounts(P, cash) {
+  const c = k => P.filter(p => p.st.k === k).length, w = c('wait'), sh = c('short'), x = c('extra');
+  const t = [w && `${w} day${w === 1 ? '' : 's'} ${cash ? 'not deposited' : 'waiting'}`, sh && `${sh} ${cash ? 'with cash in hand' : 'short'}`, x && `${x} extra`].filter(Boolean);
+  return t.length ? t.join(' · ') : P.length ? 'Every day tallied' : 'Nothing collected yet';
+}
+let clrAc = '', clrMon = today().slice(0, 7), clrFilt = 'all';
+const clrOpen = new Set();
 function renderClr() {
-  $('acCards').innerHTML = [...cfg.accts.filter(a => a.type === 'cash'), ...banks()].map(a => {
-    const q = a.type === 'cash' ? null : acSum(a.id), [c, i] = TICON[a.type] || TICON.upi;
-    if (a.type === 'cash') return `<a class="card stat" href="#cash-book" style="text-decoration:none;color:inherit"><div class="ico ${c}">${ic(i)}</div><div><div class="l">${esc(a.n)} in hand</div><div class="v">₹${f0(cashNow())}</div><div class="c">Bank deposits are in the Cash book</div></div></a>`;
-    return `<button class="card stat${a.k === bankKey(sf.ac) ? ' on' : ''}" data-acpick="${esc(a.id)}"><div class="ico ${c}">${ic(i)}</div><div><div class="l">${esc(a.n)}</div><div class="v">₹${f0(q.pend)}</div><div class="c">to clear${a.kinds.length ? ' · ' + esc(a.kinds.join(' & ')) : ''}${q.last ? ' · last settled ' + esc(shortDate(q.last)) : ''}</div></div></button>`;
+  const A = clrAcInfo(clrAc);
+  if (clrAc && !A) { clrAc = ''; history.replaceState(null, '', '#payment-clearing'); }
+  $('clrHome').classList.toggle('hide', !!A); $('clrAc').classList.toggle('hide', !A);
+  if (A) { renderClrAc(A); return; }
+  const cash = cfg.accts.find(a => a.type === 'cash');
+  $('acCards').innerHTML = [...(cash ? [{id: cash.id, type: 'cash'}] : []), ...banks()].map(a => {
+    const P = clrPeriods(a.id), [c, i] = TICON[a.type] || TICON.upi;
+    if (a.type === 'cash') return `<button class="card stat" data-clr="${esc(a.id)}"><div class="ico ${c}">${ic(i)}</div><div><div class="l">Cash in hand</div><div class="v">₹${f0(cashNow())}</div><div class="c">${esc(clrCounts(P, true))}</div><span class="more">Check day by day</span></div></button>`;
+    const pend = P.reduce((t, p) => t + p.c - p.g - p.chg, 0), last = clrOut(a.id).map(o => o.x.date).sort().pop();
+    return `<button class="card stat" data-clr="${esc(a.id)}"><div class="ico ${c}">${ic(i)}</div><div><div class="l">${esc(a.n)}${a.kinds.length ? ' · ' + esc(a.kinds.join(' & ')) : ''}</div><div class="v">₹${f0(pend)}</div><div class="c">to clear · ${esc(clrCounts(P, false))}${last ? ' · last settled ' + esc(shortDate(last)) : ''}</div><span class="more">Check day by day</span></div></button>`;
   }).join('') + (() => {
     const loose = collected('_none', '', '9999-12-31'); if (!loose.length) return '';
-    return `<div class="card stat"><div class="ico tr">${ic('qr')}</div><div><div class="l">No bank picked</div><div class="v">₹${f0(sumA(loose))}</div><div class="c">${loose.length} UPI/card entries — open those shifts and pick the bank</div></div></div>`;
+    return `<div class="card stat"><div class="ico tr">${ic('qr')}</div><div><div class="l">No bank picked</div><div class="v">₹${f0(sumA(loose))}</div><div class="c">${loose.length} UPI/card entries. Open those shifts and pick the bank.</div></div></div>`;
   })();
-  renderCheck();
-  const L = store.settles.filter(x => !isCashAc(x.ac)).sort((a, b) => (b.date + b.savedAt).localeCompare(a.date + a.savedAt));
-  $('setList').innerHTML = L.length ? `<table class="tbl stack"><thead><tr><th>Credited on</th><th>Account</th><th>Covers</th><th class="r">Amount</th><th class="r">Collected</th><th>Status</th><th>Reference</th><th></th></tr></thead><tbody>` + L.map(x => {
-    const c = sumA(collected(x.ac, x.from, x.to)), d = gross(x) - c, st = Math.abs(d) < 0.005 ? ['ok', 'Matched'] : d < 0 ? ['bad', 'Short ₹' + fm(-d)] : ['mid', 'Excess ₹' + fm(d)];
-    return `<tr><td data-l="Credited on">${esc(shortDate(x.date))}</td><td data-l="Account"><b>${esc(acName(x.ac) || 'Removed account')}</b></td><td data-l="Covers">${esc(shortDate(x.from))}${x.to !== x.from ? ' – ' + esc(shortDate(x.to)) : ''}</td><td class="r" data-l="Amount">${fm(n(x.net))}${n(x.mdr) ? `<br><small class="note">MDR ₹${fm(n(x.mdr))} entered earlier is not counted</small>` : ''}</td><td class="r" data-l="Collected">${fm(c)}</td><td data-l="Status"><span class="st ${st[0]}">${st[1]}</span></td><td data-l="Reference">${esc(x.ref || '-')}</td><td class="del" style="white-space:nowrap"><button class="sm" data-sedit="${esc(x.id)}">Edit</button> <button class="sm" data-sdel="${esc(x.id)}">Delete</button></td></tr>`;
-  }).join('') + '</tbody></table>' : '<p class="empty">No settlements recorded yet.</p>';
 }
-function renderCheck() {
-  document.querySelectorAll('[data-acpick]').forEach(b => b.classList.toggle('on', bankKey(b.dataset.acpick) === bankKey(sf.ac)));
-  const a = acct(sf.ac), E = collected(sf.ac, sf.from, sf.to), c = sumA(E), g = n(sf.net), d = g - c;
-  const entered = sf.net !== '';
-  const st = !entered ? ['no', 'Not entered'] : Math.abs(d) < 0.005 ? ['ok', 'Matched'] : d < 0 ? ['bad', 'Short'] : ['mid', 'Excess'];
-  $('sfSt').className = 'st ' + st[0]; $('sfSt').textContent = st[1];
-  const overlap = store.settles.filter(x => bankKey(x.ac) === bankKey(sf.ac) && x.id !== sf.id && x.from <= sf.to && x.to >= sf.from);
-  const rows = [
-    [`Collected in shifts (${E.length} ${E.length === 1 ? 'entry' : 'entries'})`, fm(c)],
-    ['Credited to bank', entered ? fm(g) : '—']
-  ];
-  $('sfCheck').innerHTML = rows.map(([l, v]) => `<div><span>${esc(l)}</span><span>${v}</span></div>`).join('')
-    + `<div class="res ${entered ? diffCls(d) : ''}"><span>${!entered ? 'Difference' : Math.abs(d) < 0.005 ? 'Matched' : d < 0 ? 'Short (settled less than collected)' : 'Excess (settled more than collected)'}</span><span>${entered ? diffTxt(d) : '—'}</span></div>`
-    + (overlap.length ? `<p class="note warn">Already recorded for these dates: ${overlap.map(x => `₹${fm(gross(x))} (${esc(shortDate(x.from))}${x.to !== x.from ? ' – ' + esc(shortDate(x.to)) : ''})`).join(', ')}. Saving another would count it twice.</p>` : '');
-  // collected, broken down by machine / QR
-  $('brkSub').textContent = `${a ? a.n.trim() : ''} · ${shortDate(sf.from)}${sf.to !== sf.from ? ' – ' + shortDate(sf.to) : ''}`;
-  const cashAc = a?.type === 'cash', g2 = {};
-  E.forEach(e => { const k = cashAc ? e.m : e.m; (g2[k] ||= {m: k, cnt: 0, a: 0, t: {}}); g2[k].cnt++; g2[k].a += e.a; if (!cashAc) { const tk = e.tid || 'No TID / QR'; (g2[k].t[tk] ||= {cnt: 0, a: 0}); g2[k].t[tk].cnt++; g2[k].t[tk].a += e.a; } });
-  const G = Object.values(g2).sort((x, y) => cashAc ? y.a - x.a : x.m.localeCompare(y.m));
-  $('brk').innerHTML = !E.length ? '<p class="empty">Nothing collected on this account for these dates.</p>' :
-    `<table class="tbl brk"><thead><tr><th>${cashAc ? 'Collection' : 'POS / QR · TID'}</th><th class="r">Entries</th><th class="r">Amount</th></tr></thead><tbody>` +
-    G.map(x => `<tr class="${cashAc ? '' : 'grp'}"><td><b>${esc(cashAc ? x.m : `${a.n.trim()} ${x.m}`)}</b></td><td class="r">${x.cnt}</td><td class="r"><b>${fm(x.a)}</b></td></tr>`
-      + (cashAc ? '' : Object.entries(x.t).sort((p, q) => p[0].localeCompare(q[0], undefined, {numeric: true})).map(([tk, v]) => `<tr class="sub"><td>${esc(tk)}</td><td class="r">${v.cnt}</td><td class="r">${fm(v.a)}</td></tr>`).join(''))).join('') +
-    `<tr><td><b>Total</b></td><td class="r">${E.length}</td><td class="r"><b>${fm(c)}</b></td></tr></tbody></table>` +
-    `<details><summary>Show all ${E.length} entries</summary><div class="scroll"><table class="tbl stack"><thead><tr><th>Date</th><th>Shift</th><th>Cashier</th><th>${a?.type === 'cash' ? 'Collection' : 'TID / QR'}</th><th class="r">Amount</th></tr></thead><tbody>` +
-    E.sort((x, y) => x.d.localeCompare(y.d)).map(e => `<tr><td data-l="Date">${esc(shortDate(e.d))}</td><td data-l="Shift">${esc(e.s.shift)}</td><td data-l="Cashier">${esc(e.s.cashier || '-')}</td><td data-l="TID / QR">${esc(e.m)}${e.tid ? ' · ' + esc(e.tid) : ''}</td><td class="r" data-l="Amount">${fm(e.a)}</td></tr>`).join('') + '</tbody></table></div></details>';
+function renderClrAc(A) {
+  const cash = A.cash, first = clrMon + '-01', last = clrMon + '-' + String(daysIn(clrMon)).padStart(2, '0');
+  const PM = clrPeriods(A.id).filter(p => p.f <= last && p.t >= first), done = PM.filter(p => p.O.length), wait = PM.filter(p => !p.O.length);
+  const S = k => PM.reduce((t, p) => t + p[k], 0), dS = done.reduce((t, p) => t + p.d, 0), mon = monName(clrMon);
+  $('caTitle').textContent = cash ? 'Cash in hand' : A.n + ' settlement';
+  $('caSub').textContent = A.sub;
+  $('caMon').value = clrMon; lockPill('caLock', clrMon);
+  $('caAdd').innerHTML = ic('plus') + (cash ? ' Bank deposit' : ' Settlement');
+  const st = (c, i, l, v, sub) => `<div class="card stat"><div class="ico ${c}">${ic(i)}</div><div><div class="l">${l}</div><div class="v">${v}</div><div class="c">${esc(sub)}</div></div></div>`;
+  const dv = `<span class="${clrCls(dS, cash)}">${near0(dS) ? '₹0' : (dS > 0 ? '+' : '−') + '₹' + f0(Math.abs(dS))}</span>`;
+  $('caStats').innerHTML = [
+    st('tg', cash ? 'cash' : 'qr', 'Collected', '₹' + f0(S('c')), `${mon} · ${PM.filter(p => p.E.length).length} day${PM.filter(p => p.E.length).length === 1 ? '' : 's'}`),
+    st('tb', 'swap', cash ? 'Deposited or paid out' : 'Settled', '₹' + f0(S('g')), cash ? `₹${f0(PM.reduce((t, p) => t + p.O.filter(o => txKind(o.x) === 'deposit').reduce((a, o) => a + o.g, 0), 0))} to bank` : S('chg') ? `+ ₹${f0(S('chg'))} charges cut` : 'received in bank'),
+    st(near0(dS) ? 'tg' : 'tr', 'rupee', cash ? 'Difference on deposited days' : 'Difference on settled days', dv, near0(dS) ? (done.length ? 'all tallied' : 'nothing settled yet') : dS > 0 ? 'more than collected' : cash ? 'still in hand' : 'less than collected'),
+    st('ty', 'clock', cash ? 'Not deposited yet' : 'Waiting for settlement', '₹' + f0(wait.reduce((t, p) => t + p.c, 0)), `${wait.length} day${wait.length === 1 ? '' : 's'}`)
+  ].join('');
+  const F = [['all', 'All'], ['wait', cash ? 'Not deposited' : 'No settlement yet'], ['short', cash ? 'In hand' : 'Short'], ['extra', 'Extra'], ['ok', 'Tallied']];
+  const cnt = k => k === 'all' ? PM.length : PM.filter(p => p.st.k === k).length;
+  if (clrFilt !== 'all' && !cnt(clrFilt)) clrFilt = 'all';
+  $('caFilt').innerHTML = F.filter(([k]) => k === 'all' || cnt(k)).map(([k, l]) => `<button class="chip" data-caf="${k}" aria-pressed="${k === clrFilt}">${esc(l)} · ${cnt(k)}</button>`).join('');
+  const L = PM.filter(p => clrFilt === 'all' || p.st.k === clrFilt);
+  $('caDays').innerHTML = L.length ? L.map(p => clrCard(A, p)).join('') : `<p class="empty">Nothing collected or ${cash ? 'deposited' : 'settled'} in ${esc(mon)}.</p>`;
 }
-$('sfForm').addEventListener('input', e => { const k = e.target.dataset.sf; if (!k) return; sf[k] = e.target.value; if (k === 'from' && sf.to < sf.from) { sf.to = sf.from; $('sf_to').value = sf.to; } renderCheck(); });
-$('acCards').addEventListener('click', e => { const b = e.target.closest('[data-acpick]'); if (!b) return; sf.ac = b.dataset.acpick; fillSf(); renderCheck(); });
-$('sfReset').onclick = () => { Object.assign(sf, {id: '', net: '', ref: '', date: today()}); fillSf(); renderCheck(); };
-$('sfSave').onclick = async () => {
-  if (sf.net === '') { toast('Enter the amount credited'); $('sf_net').focus(); return; }
-  if (!sf.from || !sf.to || !sf.date) { toast('Fill in the dates'); return; }
-  if (lockStop(sf.date, sf.id && store.settles.find(x => x.id === sf.id)?.date)) return;
-  await put('settles', {id: sf.id || uid(), ac: sf.ac, from: sf.from, to: sf.to, date: sf.date, net: sf.net, ref: sf.ref, savedAt: new Date().toISOString()});
-  toast('Settlement saved');
-  Object.assign(sf, {id: '', net: '', ref: ''}); fillSf(); renderClr();
-};
-$('setList').addEventListener('click', async e => {
+function clrCard(A, p) {
+  const cash = A.cash, multi = p.f !== p.t;
+  const kinds = cash ? ['Cash'] : [...new Set(p.E.map(e => e.m))].sort((x, y) => (x === 'QR' ? -1 : y === 'QR' ? 1 : x.localeCompare(y)));
+  // by cashier, one row a shift
+  const R = new Map();
+  p.E.forEach(e => {
+    const k = e.party ? 'p|' + e.s.cashier : e.s.id || [e.d, e.s.shift, e.s.cashier].join('|');
+    if (!R.has(k)) R.set(k, {nm: e.s.cashier || '-', sub: [multi && shortDate(e.d), e.party ? 'Credit party' : shiftL(e.s)].filter(Boolean).join(' · '), d: e.d, by: {}, t: 0});
+    const r = R.get(k); r.by[cash ? 'Cash' : e.m] = (r.by[cash ? 'Cash' : e.m] || 0) + e.a; r.t += e.a;
+  });
+  const rows = [...R.values()].sort((x, y) => x.d.localeCompare(y.d));
+  const amt = v => v ? fm(v) : '<span class="z">0.00</span>';
+  const tbl = rows.length ? `<div class="scroll"><table class="tbl cat"><thead><tr><th>${cash ? 'From' : 'Cashier'}</th>${kinds.map(k => `<th class="r">${esc(k)}</th>`).join('')}${kinds.length > 1 ? '<th class="r ctot">Total</th>' : ''}</tr></thead><tbody>`
+    + rows.map(r => `<tr><td><b>${esc(r.nm)}</b>${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</td>${kinds.map(k => `<td class="r">${amt(r.by[k])}</td>`).join('')}${kinds.length > 1 ? `<td class="r ctot"><b>${fm(r.t)}</b></td>` : ''}</tr>`).join('') + '</tbody></table></div>'
+    : `<p class="empty">Nothing collected on ${multi ? 'these days' : 'this day'}.</p>`;
+  // what should reach the bank
+  let due = '';
+  if (cash) {
+    const sh = sumA(p.E.filter(e => !e.party)), pt = sumA(p.E.filter(e => e.party));
+    due = (pt ? `<div><span>From shifts</span><span>₹${fm(sh)}</span></div><div><span>From credit parties</span><span>₹${fm(pt)}</span></div>` : '') + `<div class="big"><span>Cash to deposit</span><span>₹${fm(p.c)}</span></div>`;
+  } else {
+    due = kinds.map(k => {
+      const E = p.E.filter(e => e.m === k), T = {};
+      E.forEach(e => { if (e.tid) T[e.tid] = (T[e.tid] || 0) + e.a; });
+      const tids = Object.entries(T).sort((x, y) => x[0].localeCompare(y[0], undefined, {numeric: true}));
+      return `<div><span>${esc(A.n + ' ' + k)}</span><span>₹${fm(sumA(E))}</span></div>` + (tids.length > 1 ? tids.map(([t, v]) => `<div class="sub"><span>TID / QR ${esc(t)}</span><span>₹${fm(v)}</span></div>`).join('') : '');
+    }).join('') + `<div class="big"><span>Should be settled</span><span>₹${fm(p.c)}</span></div>`;
+  }
+  // what came in against it
+  const item = o => {
+    const x = o.x, meta = cash ? [CK[txKind(x)], txWhat(x), 'on ' + shortDate(x.date), x.ref].filter(Boolean)
+      : ['Received ' + shortDate(x.date), x.ref && 'UTR ' + x.ref, o.chg && `charges ₹${fm(o.chg)}`, o.f !== o.t && `covers ${shortDate(o.f)} – ${shortDate(o.t)}`, n(x.mdr) && `MDR ₹${fm(n(x.mdr))} entered earlier is not counted`].filter(Boolean);
+    return `<div class="cai"><div><b>₹${fm(o.g)}</b><small>${esc(meta.join(' · '))}</small></div><div class="cab"><button class="x" data-caedit="${esc(x.id)}" aria-label="Edit" title="Edit">${ic('edit')}</button><button class="x dl" data-cadel="${esc(x.id)}" aria-label="Delete" title="Delete">${ic('trash')}</button></div></div>`;
+  };
+  const O = [...p.O].sort((x, y) => x.x.date.localeCompare(y.x.date) || String(x.x.savedAt).localeCompare(String(y.x.savedAt)));
+  const res = p.O.length ? `<div class="res ${clrCls(p.d, cash)}"><span>${near0(p.d) ? 'Tallied' : p.d > 0 ? 'Extra' : cash ? 'Still in hand' : 'Short'}</span><span>${near0(p.d) ? '₹0.00' : (p.d > 0 ? '+' : '−') + '₹' + fm(Math.abs(p.d))}</span></div>` : '';
+  const got = O.length ? `<div class="cao">${O.map(item).join('')}</div><div class="sum">`
+    + (p.chg ? `<div><span>Received</span><span>₹${fm(p.g)}</span></div><div><span>Charges cut</span><span>₹${fm(p.chg)}</span></div><div class="big"><span>Total settled</span><span>₹${fm(p.g + p.chg)}</span></div>` : `<div class="big"><span>${cash ? 'Total paid out' : 'Total settled'}</span><span>₹${fm(p.g)}</span></div>`) + res + '</div>'
+    : `<p class="empty" style="padding-top:4px">${cash ? 'No cash deposited or paid out from this day yet.' : 'No settlement entered yet.'}</p>`;
+  const sumL = `Collected ₹${fm(p.c)}${p.O.length ? ` · ${cash ? 'Paid out' : 'Settled'} ₹${fm(p.g + p.chg)}` : ''}`;
+  return `<details class="card cad" data-k="${esc(p.k)}"${clrOpen.has(p.k) ? ' open' : ''}><summary><div class="cadl"><b>${esc(perL(p))}</b><span>${esc(sumL)}</span>${multi ? `<small>One ${cash ? 'deposit' : 'settlement'} covers these days</small>` : ''}</div><div class="cadr"><span class="st ${p.st.cls}">${esc(p.st.l)}</span>${p.st.v ? `<b class="${p.st.cls}">${esc(p.st.v)}</b>` : ''}</div>${ic('chev', 'cv')}</summary>`
+    + `<div class="cadb"><h3 class="cah">${cash ? 'Cash collected' : 'By cashier'}</h3>${tbl}<div class="sum">${due}</div>`
+    + `<h3 class="cah">${cash ? 'Deposited or paid out' : 'Settlement received'}</h3>${got}`
+    + `<button class="add" data-caadd="${esc(p.f + '|' + p.t)}">+ ${p.O.length ? 'Add another' : cash ? 'Add bank deposit' : 'Add settlement'}</button></div></details>`;
+}
+// the latest day still waiting, to start a new settlement from
+function clrNext(A) { const P = clrPeriods(A.id), w = P.find(p => !p.O.length && p.c > 0.004); return w ? [w.f, w.t] : [today(), today()]; }
+$('acCards').addEventListener('click', e => { const b = e.target.closest('[data-clr]'); if (b) go('payment-clearing/' + encodeURIComponent(b.dataset.clr)); });
+$('caMon').addEventListener('input', e => { if (e.target.value) { clrMon = e.target.value; clrFilt = 'all'; renderClr(); } });
+$('caFilt').addEventListener('click', e => { const b = e.target.closest('[data-caf]'); if (b) { clrFilt = b.dataset.caf; renderClr(); } });
+$('caDays').addEventListener('toggle', e => { const d = e.target.closest?.('details.cad'); if (d) d.open ? clrOpen.add(d.dataset.k) : clrOpen.delete(d.dataset.k); }, true);
+$('caAdd').onclick = () => { const A = clrAcInfo(clrAc); if (!A) return; const [f, t] = clrNext(A); A.cash ? cashFromClr(t) : openSet({from: f, to: t}); };
+$('caDays').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.sedit) { const x = store.settles.find(y => y.id === b.dataset.sedit); if (!x) return; Object.assign(sf, {id: x.id, ac: x.ac, from: x.from, to: x.to, date: x.date, net: x.net, ref: x.ref || ''}); fillSf(); renderClr(); $('sfCard').scrollIntoView({behavior: 'smooth', block: 'start'}); }
-  if (b.dataset.sdel && lockStop(store.settles.find(x => x.id === b.dataset.sdel)?.date)) return;
-  if (b.dataset.sdel && await ask('Delete this settlement? The money goes back to waiting for settlement.')) await del('settles', b.dataset.sdel);
+  const A = clrAcInfo(clrAc); if (!A) return;
+  if (b.dataset.caadd) { const [f, t] = b.dataset.caadd.split('|'); A.cash ? cashFromClr(t) : openSet({from: f, to: t}); return; }
+  const id = b.dataset.caedit || b.dataset.cadel, x = id && store.settles.find(y => y.id === id); if (!x) return;
+  if (A.cash) { dpBack = location.hash.slice(1); b.dataset.caedit ? dpEdit(id) : dpDel(id); return; }
+  if (b.dataset.caedit) { openSet({id: x.id, ac: x.ac, from: x.from || x.date, to: x.to || x.from || x.date, date: x.date, net: x.net ?? '', chg: x.chg ?? '', ref: x.ref || ''}); return; }
+  if (lockStop(x.date)) return;
+  if (await ask('Delete this settlement? Those days go back to waiting for settlement.', '', {yes: 'Delete', no: 'Cancel'})) { await del('settles', id); toast('Settlement deleted'); }
 });
+// a bank deposit from a day's cash: the cash book form, with the day filled in
+function cashFromClr(day) {
+  Object.assign(dp, DP0(), {kind: 'deposit', date: today() > day ? today() : day, cof: day});
+  dpBack = location.hash.slice(1); fillDp(); go('cash-book');
+  setTimeout(() => { $('dpCard').scrollIntoView({behavior: 'smooth', block: 'start'}); $('dp_bank')?.focus({preventScroll: true}); }, 80);
+}
+// the settlement form
+const stf = {id: '', ac: '', from: '', to: '', date: '', net: '', chg: '', ref: ''};
+function openSet(o) {
+  Object.assign(stf, {id: '', from: today(), to: today(), date: today(), net: '', chg: '', ref: ''}, o);
+  stf.ac = o.ac || clrAcInfo(clrAc)?.id || '';
+  for (const k of ['from', 'to', 'date', 'net', 'chg', 'ref']) $('st_' + k).value = stf[k] ?? '';
+  $('stTitle').textContent = stf.id ? 'Edit settlement' : 'Add settlement';
+  $('stSub').textContent = clrAcInfo(stf.ac)?.sub || '';
+  $('stSave').textContent = stf.id ? 'Save changes' : 'Save settlement';
+  stPaint(); $('dStl').showModal(); $('st_net').focus();
+}
+function stPaint() {
+  const E = collected(stf.ac, stf.from, stf.to), c = sumA(E), bk = bankKey(stf.ac);
+  const others = store.settles.filter(x => !isCashAc(x.ac) && bankKey(x.ac) === bk && x.id !== stf.id && (x.from || x.date) <= stf.to && (x.to || x.from || x.date) >= stf.from), o = others.reduce((t, x) => t + cleared(x), 0);
+  const entered = stf.net !== '', me = n(stf.net) + n(stf.chg), d = me + o - c;
+  const rows = [[`Collected on ${stf.from === stf.to ? 'this day' : 'these days'} (${E.length} ${E.length === 1 ? 'entry' : 'entries'})`, '₹' + fm(c)]];
+  if (others.length) rows.push(['Already settled for these days', '₹' + fm(o)]);
+  rows.push(['This settlement', entered ? '₹' + fm(n(stf.net)) + (n(stf.chg) ? ` + ₹${fm(n(stf.chg))} charges` : '') : '—']);
+  $('stCheck').innerHTML = rows.map(([l, v]) => `<div><span>${esc(l)}</span><span>${v}</span></div>`).join('')
+    + `<div class="res ${entered ? clrCls(d) : ''}"><span>${!entered ? 'Difference' : near0(d) ? 'Tallied' : d < 0 ? 'Short' : 'Extra'}</span><span>${entered ? (near0(d) ? '₹0.00' : (d > 0 ? '+' : '−') + '₹' + fm(Math.abs(d))) : '—'}</span></div>`;
+}
+$('stForm').addEventListener('input', e => { const k = e.target.dataset.st; if (!k) return; stf[k] = e.target.value; if (k === 'from' && stf.to < stf.from) { stf.to = stf.from; $('st_to').value = stf.to; } stPaint(); });
+$('stCancel').onclick = () => $('dStl').close();
+$('stSave').onclick = async () => {
+  if (stf.net === '') { toast('Enter the amount received'); $('st_net').focus(); return; }
+  if (!stf.from || !stf.to || !stf.date) { toast('Fill in the dates'); return; }
+  if (n(stf.chg) < 0) { toast('Charges cannot be below 0'); $('st_chg').focus(); return; }
+  if (stf.to < stf.from) [stf.from, stf.to] = [stf.to, stf.from];
+  const old = stf.id && store.settles.find(x => x.id === stf.id);
+  if (lockStop(stf.date, old?.date)) return;
+  const rec = {...(old ? strip(old) : {}), id: stf.id || uid(), ac: stf.ac, from: stf.from, to: stf.to, date: stf.date, net: stf.net, ref: stf.ref, savedAt: new Date().toISOString()};
+  if (n(stf.chg)) rec.chg = stf.chg; else delete rec.chg;
+  $('dStl').close();
+  await put('settles', rec);
+  toast(old ? 'Settlement changed' : 'Settlement saved');
+};
 
 /* ---------- cash book ---------- */
 let cbMon = today().slice(0, 7);
@@ -1634,7 +1787,8 @@ function notesAt(date, skipId) {
 }
 // count inputs for each note; hints show what is in hand
 const noteGrid = (pfx, o) => NK.map(k => `<div><label for="${pfx}_${k}">${k === 'coins' ? 'Coins ₹' : nkL(k) + ' ×'}</label><input id="${pfx}_${k}" type="number" inputmode="${k === 'coins' ? 'decimal' : 'numeric'}" min="0" step="${k === 'coins' ? 'any' : '1'}" data-nk="${k}" value="${esc(o?.[k] ?? '')}"><small id="${pfx}_h_${k}"></small></div>`).join('');
-const DP0 = () => ({id: '', kind: 'deposit', date: today(), net: '', bank: '', ref: '', note: '', party: '', et: '', emp: '', mon: '', uac: '', uk: '', tid: '', ...Object.fromEntries(NK.map(k => [k, '']))});
+let dpBack = '';
+const DP0 = () => ({id: '', kind: 'deposit', date: today(), cof: '', net: '', bank: '', ref: '', note: '', party: '', et: '', emp: '', mon: '', uac: '', uk: '', tid: '', ...Object.fromEntries(NK.map(k => [k, '']))});
 const dp = DP0();
 const isCashAc = id => id === 'cash' || acct(id)?.type === 'cash';
 const cashTx = () => store.settles.filter(x => isCashAc(x.ac));
@@ -1703,6 +1857,7 @@ function dpNotesPaint() {
 function fillDp() {
   $('dp_kind').innerHTML = Object.entries(CK).map(([k, l]) => `<option value="${k}"${k === dp.kind ? ' selected' : ''}>${esc(l)}</option>`).join('');
   for (const k of ['date', 'ref', 'note']) $('dp_' + k).value = dp[k] ?? '';
+  $('dp_cof').value = dp.cof || dp.date || '';
   $('dpNotes').innerHTML = noteGrid('dp', dp); dpNotesPaint();
   renderDpX();
   $('dpTitle').textContent = dp.id ? 'Edit cash transaction' : 'Cash transaction';
@@ -1749,13 +1904,13 @@ $('cbMon').addEventListener('input', e => { if (e.target.value) { cbMon = e.targ
 $('dpForm').addEventListener('input', e => {
   const nk = e.target.dataset.nk; if (nk) { dp[nk] = e.target.value; dpNotesPaint(); return; }
   const k = e.target.dataset.dp; if (!k) return; const v = e.target.value;
-  if (k === 'date') { dp.date = v; dpNotesPaint(); return; }
+  if (k === 'date') { if (!dp.cof || dp.cof === dp.date) { dp.cof = v; $('dp_cof').value = v; } dp.date = v; dpNotesPaint(); return; }
   if (k === 'kind') { Object.assign(dp, {kind: v, bank: '', party: '', et: '', emp: '', mon: '', uac: '', uk: '', tid: ''}); renderDpX(); return; }
   if (k === 'uk') { if (v === '~') return; const [ac, kk] = v ? v.split('|') : ['', '']; const L = ac ? tidList(ac, kk) : []; Object.assign(dp, {uac: ac, uk: kk, tid: L.length === 1 ? L[0] : L.includes(dp.tid) ? dp.tid : ''}); renderDpX(); $('dp_tid')?.focus(); return; }
   if (k === 'et') { const was = payKind(dp.et); dp.et = v; const pk = payKind(v); if (pk !== was) { dp.emp = ''; dp.mon = pk ? payMonDefault(pk, dp.date || today()) : ''; renderDpX(); if (pk) $('dp_emp')?.focus(); } else renderDpX(); return; }
   dp[k] = v;
 });
-$('dpReset').onclick = () => { Object.assign(dp, DP0()); fillDp(); };
+$('dpReset').onclick = () => { Object.assign(dp, DP0()); dpBack = ''; fillDp(); };
 $('dpSave').onclick = async () => {
   const k = dp.kind, pk = payKind(dp.et), old0 = dp.id && store.settles.find(x => x.id === dp.id), amt = notesAmt(dp);
   if (NK.some(f => n(dp[f]) < 0)) { toast('Note counts cannot be below 0'); return; }
@@ -1770,20 +1925,29 @@ $('dpSave').onclick = async () => {
   const old = dp.id && store.settles.find(x => x.id === dp.id);
   if (lockStop(dp.date, old?.date)) return;
   const keep = {deposit: ['bank'], credit: ['party'], expense: pk ? ['et', 'emp', 'mon'] : ['et'], swipe: ['uac', 'uk', 'tid']}[k];
-  const rec = {...(old ? strip(old) : {}), id: dp.id || uid(), ac: old?.ac || cfg.accts.find(a => a.type === 'cash')?.id || 'cash', kind: k, date: dp.date, from: dp.date, to: dp.date, net: dp.net, ref: dp.ref, note: dp.note, savedAt: new Date().toISOString()};
+  const rec = {...(old ? strip(old) : {}), id: dp.id || uid(), ac: old?.ac || cfg.accts.find(a => a.type === 'cash')?.id || 'cash', kind: k, date: dp.date, from: dp.cof || dp.date, to: dp.cof || dp.date, net: dp.net, ref: dp.ref, note: dp.note, savedAt: new Date().toISOString()};
   ['bank', 'party', 'et', 'emp', 'mon', 'uac', 'uk', 'tid'].forEach(f => { if (keep.includes(f)) rec[f] = String(dp[f] || '').trim(); else delete rec[f]; });
   NK.forEach(f => { if (n(dp[f])) rec[f] = String(dp[f]); else delete rec[f]; });
   await put('settles', rec);
-  toast(CK[k] + ' saved'); $('dpReset').onclick();
+  toast(CK[k] + ' saved'); const back = dpBack; $('dpReset').onclick(); if (back) go(back);
 };
-$('dpList').addEventListener('click', async e => {
+function dpEdit(id) {
+  const x = store.settles.find(y => y.id === id); if (!x) return;
+  const back = dpBack;
+  Object.assign(dp, DP0(), {id: x.id, kind: txKind(x), date: x.date, cof: x.from && x.from !== x.date ? x.from : '', net: x.net, ref: x.ref || '', note: x.note || '', bank: x.bank || '', party: x.party || '', et: x.et || '', emp: x.emp || '', mon: x.mon || '', uac: x.uac || '', uk: x.uk || '', tid: x.tid || '', ...Object.fromEntries(NK.map(k => [k, x[k] || '']))});
+  fillDp();
+  if (view !== 'cash-book') { dpBack = back; go('cash-book'); }
+  setTimeout(() => $('dpCard').scrollIntoView({behavior: 'smooth', block: 'start'}), view === 'cash-book' ? 0 : 80);
+}
+async function dpDel(id) {
+  const x = store.settles.find(y => y.id === id), k = x ? txKind(x) : 'deposit';
+  if (lockStop(x?.date)) return;
+  if (await ask(`Delete this ${CK[k].toLowerCase()}? The money goes back to cash in hand.${k === 'credit' ? ' It also comes off the party\u2019s balance.' : k === 'swipe' ? ' It also comes off Payment clearing.' : ''}`, '', {yes: 'Delete', no: 'Cancel'})) await del('settles', id);
+}
+$('dpList').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.dpedit) { const x = store.settles.find(y => y.id === b.dataset.dpedit); if (!x) return; Object.assign(dp, DP0(), {id: x.id, kind: txKind(x), date: x.date, net: x.net, ref: x.ref || '', note: x.note || '', bank: x.bank || '', party: x.party || '', et: x.et || '', emp: x.emp || '', mon: x.mon || '', uac: x.uac || '', uk: x.uk || '', tid: x.tid || '', ...Object.fromEntries(NK.map(k => [k, x[k] || '']))}); fillDp(); $('dpCard').scrollIntoView({behavior: 'smooth', block: 'start'}); }
-  if (b.dataset.dpdel) {
-    const x = store.settles.find(y => y.id === b.dataset.dpdel), k = x ? txKind(x) : 'deposit';
-    if (lockStop(x?.date)) return;
-    if (await ask(`Delete this ${CK[k].toLowerCase()}? The money goes back to cash in hand.${k === 'credit' ? ' It also comes off the party\u2019s balance.' : k === 'swipe' ? ' It also comes off Payment clearing.' : ''}`, '', {yes: 'Delete', no: 'Cancel'})) await del('settles', b.dataset.dpdel);
-  }
+  if (b.dataset.dpedit) dpEdit(b.dataset.dpedit);
+  if (b.dataset.dpdel) dpDel(b.dataset.dpdel);
 });
 async function saveCfg(msg) {
   lsSet(LS_CFG, cfg);
@@ -2336,6 +2500,8 @@ function profitOf(mon) {
   });
   // expenses paid from the cash book (salary and advances are in the salary sheet)
   cashTx().forEach(x => { if (txKind(x) !== 'expense' || !n(x.net) || x.date.slice(0, 7) !== mon || (payKind(x.et) && x.emp)) return; const k = String(x.et || '').trim() || 'Other'; exp += n(x.net); byT[k] = (byT[k] || 0) + n(x.net); });
+  // charges a bank cut from a settlement
+  store.settles.forEach(x => { if (isCashAc(x.ac) || !n(x.chg) || String(x.date || '').slice(0, 7) !== mon) return; exp += n(x.chg); byT['Settlement charges'] = (byT['Settlement charges'] || 0) + n(x.chg); });
   const prods = Object.entries(P).filter(([, l]) => l).map(([p, l]) => ({p, l, m: n(cfg.margin?.[p]), a: l * n(cfg.margin?.[p])}));
   const fuelM = prods.reduce((t, x) => t + x.a, 0), lubeM = lube * n(cfg.lubeM) / 100;
   // salary earned in the month, and shortages taken back from salary
@@ -2383,10 +2549,11 @@ function monthPdf(mon) {
   B.sum([['Total sales', fm(g('sales'))], ['Party payments at the bunk', fm(g('incP'))], ['UPI and card', fm(g('upi'))], ['Credit sales', fm(g('cr'))], ['Expenses paid in shifts', fm(g('exp'))],
     ['Cash collected', fm(g('due')), {big: 1}], ['Collection', fm(g('cash'))], ['Short / excess', diffTxt(g('diff')), {res: g('diff') < -0.004 ? 'bad' : g('diff') > 0.004 ? 'good' : 'even'}]]);
   // UPI and card, bank by bank
-  const BK = banks().map(b => ({n: b.n, c: T.reduce((a, t) => a + (t.byAc[b.id] || 0), 0), st: store.settles.filter(x => b.ids.includes(x.ac) && (x.date || '').slice(0, 7) === mon).reduce((a, x) => a + n(x.net), 0)})).filter(x => x.c > 0.004 || x.st > 0.004);
+  const BK = banks().map(b => ({n: b.n, c: T.reduce((a, t) => a + (t.byAc[b.id] || 0), 0), st: store.settles.filter(x => b.ids.includes(x.ac) && (x.date || '').slice(0, 7) === mon).reduce((a, x) => a + n(x.net), 0), chg: store.settles.filter(x => b.ids.includes(x.ac) && (x.date || '').slice(0, 7) === mon).reduce((a, x) => a + n(x.chg), 0)})).filter(x => x.c > 0.004 || x.st > 0.004);
   const nb = g('upi') - BK.reduce((a, x) => a + x.c, 0); if (nb > 0.004) BK.push({n: 'No bank picked', c: nb, st: 0});
   B.h2('UPI and card by bank', rs(g('upi')));
-  if (BK.length) B.table([{l: 'Bank', w: 3}, {l: 'Collected in shifts', w: 1.6, r: 1}, {l: 'Credited to bank this month', w: 2, r: 1}], BK.map(x => [x.n, fm(x.c), x.st ? fm(x.st) : '-']), [['Total', fm(g('upi')), fm(BK.reduce((a, x) => a + x.st, 0))]]);
+  const anyChg = BK.some(x => x.chg > 0.004);
+  if (BK.length) B.table([{l: 'Bank', w: 3}, {l: 'Collected in shifts', w: 1.6, r: 1}, {l: 'Credited to bank this month', w: 2, r: 1}, ...(anyChg ? [{l: 'Charges cut', w: 1.3, r: 1}] : [])], BK.map(x => [x.n, fm(x.c), x.st ? fm(x.st) : '-', ...(anyChg ? [x.chg ? fm(x.chg) : '-'] : [])]), [['Total', fm(g('upi')), fm(BK.reduce((a, x) => a + x.st, 0)), ...(anyChg ? [fm(BK.reduce((a, x) => a + (x.chg || 0), 0))] : [])]]);
   else B.note('No UPI or card payments this month.');
   // credit parties
   const PT = store.parties.map(p => ({p, q: billOf(p, mon)})).filter(({q}) => Math.abs(q.open) > 0.004 || Math.abs(q.close) > 0.004 || q.rows.length).sort((a, b) => a.p.name.localeCompare(b.p.name));
