@@ -2077,9 +2077,9 @@ function renderParties() {
   const tot2 = ps.reduce((t, p) => t + ptBal(p), 0);
   $('ptSub').textContent = ps.length ? `${ps.length} part${ps.length === 1 ? 'y' : 'ies'} · ₹${fm(tot2)} outstanding` : 'Add the transporters and fleet customers you give credit to';
   $('ptAdd').classList.toggle('hide', !isMgr());
-  $('ptList').innerHTML = ps.length ? `<table class="tbl stack"><thead><tr><th>Party</th><th>Phone</th><th class="r">Vehicles</th><th class="r">Credit limit</th><th>Discount now</th><th class="r">Balance</th><th class="r">Over 30 days</th><th>Oldest due</th><th>Last sale</th></tr></thead><tbody>` + ps.map(p => {
-    const b = ptBal(p), last = ptSales(p).map(x => x.d).sort().pop(), over = n(p.limit) > 0 && b > n(p.limit), ag = ageing(p), od = ag.oldest !== null ? ageDays(ag.oldest) : null;
-    return `<tr><td data-l="Party"><button class="lnk" data-pick="${esc(p.id)}">${esc(p.name)}</button></td><td data-l="Phone">${esc(p.phone || '-')}</td><td class="r" data-l="Vehicles">${vehicles(p).length}</td><td class="r" data-l="Credit limit">${n(p.limit) ? fm(n(p.limit)) : '-'}</td><td data-l="Discount now">${discNow(p)}</td><td class="r ${over ? 'neg' : ''}" data-l="Balance"><b>${fm(b)}</b>${over ? '<br><small>over limit</small>' : ''}</td><td class="r${ag.B[2] + ag.B[3] > 0.004 ? ' neg' : ''}" data-l="Over 30 days">${ag.over30 > 0.004 ? fm(ag.over30) : '-'}</td><td data-l="Oldest due">${od === null ? '-' : `<span class="st ${od > 60 ? 'bad' : od > 30 ? 'mid' : 'ok'}">${od} day${od === 1 ? '' : 's'}</span>`}</td><td data-l="Last sale">${esc(shortDate(last) || '-')}</td></tr>`;
+  $('ptList').innerHTML = ps.length ? `<table class="tbl stack"><thead><tr><th>Party</th><th>Phone</th><th class="r">Vehicles</th><th class="r">Credit limit</th><th>Discount now</th><th class="r">Balance</th><th>Last sale</th></tr></thead><tbody>` + ps.map(p => {
+    const b = ptBal(p), last = ptSales(p).map(x => x.d).sort().pop(), over = n(p.limit) > 0 && b > n(p.limit);
+    return `<tr><td data-l="Party"><button class="lnk" data-pick="${esc(p.id)}">${esc(p.name)}</button></td><td data-l="Phone">${esc(p.phone || '-')}</td><td class="r" data-l="Vehicles">${vehicles(p).length}</td><td class="r" data-l="Credit limit">${n(p.limit) ? fm(n(p.limit)) : '-'}</td><td data-l="Discount now">${discNow(p)}</td><td class="r ${over ? 'neg' : ''}" data-l="Balance"><b>${fm(b)}</b>${over ? '<br><small>over limit</small>' : ''}</td><td data-l="Last sale">${esc(shortDate(last) || '-')}</td></tr>`;
   }).join('') + '</tbody></table>' : '<p class="empty">No credit parties yet.</p>';
   const loose = shiftsAll().flatMap(s => (s.credit || []).filter(r => n(r.l) && !r.party && !store.parties.some(p => (p.name || '').trim().toLowerCase() === (r.t || '').trim().toLowerCase())).map(r => creditAmt(s, r)));
   $('ptLoose').textContent = loose.length ? `₹${fm(loose.reduce((a, b) => a + b, 0))} of credit in ${loose.length} shift ${loose.length === 1 ? 'entry has' : 'entries have'} no party picked. Open those shifts and pick the party.` : '';
@@ -2214,19 +2214,7 @@ $('ptDetail').addEventListener('click', e => {
   if (b.dataset.stk !== undefined) { stF.k = b.dataset.stk; if (stF.k && stF.k !== 'sale') stF.veh = ''; renderStmt(); }
   if (b.dataset.stveh) { stF.veh = b.dataset.stveh; stF.k = ''; renderStmt(); $('ptStmt').scrollIntoView({block: 'start'}); }
 });
-// dues by age: payments clear the oldest bills first
 const ageDays = d => Math.max(0, Math.round((new Date(today() + 'T00:00') - new Date((d || today()) + 'T00:00')) / 864e5));
-function ageing(p) {
-  const D = [];
-  if (n(p.ob) > 0) D.push({d: p.obDate || '', a: n(p.ob)});
-  ptSales(p).forEach(x => D.push({d: x.d, a: x.a}));
-  ptCash(p).forEach(x => D.push({d: x.d, a: x.a}));
-  D.sort((a, b) => a.d.localeCompare(b.d));
-  let paid = ptPays(p).reduce((t, x) => t + n(x.amt), 0) + (n(p.ob) < 0 ? -n(p.ob) : 0), oldest = null;
-  const B = [0, 0, 0, 0];
-  D.forEach(x => { const left = x.a - Math.min(paid, x.a); paid = Math.max(0, paid - x.a); if (left > 0.004) { const g = ageDays(x.d); B[g > 90 ? 3 : g > 60 ? 2 : g > 30 ? 1 : 0] += left; if (oldest === null) oldest = x.d; } });
-  return {B, oldest, over30: B[1] + B[2] + B[3]};
-}
 // one month's bill for a party: balance brought forward, that month's sales and payments, balance due
 function billOf(p, mon) {
   const R = stmtRows(p), first = mon + '-01', last = mon + '-31';
@@ -2239,8 +2227,8 @@ function billOf(p, mon) {
 }
 const monName = mon => new Date(mon + '-01T00:00').toLocaleDateString('en-IN', {month: 'long', year: 'numeric'});
 function remindText(p) {
-  const bal = ptBal(p), ag = ageing(p);
-  return `Dear ${p.name}, your balance with ${cfg.name || 'our fuel station'} is ₹${fm(bal)} as on ${shortDate(today())}.${ag.over30 > 0.004 ? ` ₹${fm(ag.over30)} of it is more than 30 days old.` : ''} Kindly arrange the payment. Thank you.`;
+  const bal = ptBal(p);
+  return `Dear ${p.name}, your balance with ${cfg.name || 'our fuel station'} is ₹${fm(bal)} as on ${shortDate(today())}. Kindly arrange the payment. Thank you.`;
 }
 $('ptAdd').onclick = () => openParty('new');
 $('ptList').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) openParty(b.dataset.pick); });
@@ -3498,22 +3486,22 @@ function stmtText(p, F, wa) {
     ...(Q.vk ? [] : ['', `${b}Closing balance: ₹${fm(Q.close)}${b}`])].join('\n');
 }
 // every party's dues, for the owner
-function duesRows() { return [...store.parties].sort((a, b) => a.name.localeCompare(b.name)).map(p => ({p, b: ptBal(p), ag: ageing(p), last: ptSales(p).map(x => x.d).sort().pop()})); }
+function duesRows() { return [...store.parties].sort((a, b) => a.name.localeCompare(b.name)).map(p => ({p, b: ptBal(p), last: ptSales(p).map(x => x.d).sort().pop()})); }
 function duesPdf() {
   const D = duesRows(); if (!D.length) { toast('No credit parties yet'); return null; }
-  const nm = cfg.name || 'Fuel station', tot = D.reduce((t, x) => t + x.b, 0), bk = i => D.reduce((t, x) => t + x.ag.B[i], 0);
+  const nm = cfg.name || 'Fuel station', tot = D.reduce((t, x) => t + x.b, 0);
   const B = pdfBook(`${nm} - credit parties - ${shortDate(today())}`);
-  B.head(nm, 'Credit parties - dues', shortDate(today()), [['Parties', String(D.length)], ['Outstanding', 'Rs ' + fm(tot)], ['Over 30 days', 'Rs ' + fm(bk(1) + bk(2) + bk(3))], ['Over limit', String(D.filter(x => n(x.p.limit) > 0 && x.b > n(x.p.limit)).length)]]);
-  B.h2('Dues by party', 'Rs ' + fm(tot));
-  B.table([{l: 'Party', w: 2.1}, {l: 'Phone', w: 1.3}, {l: 'Limit', w: 1.1, r: 1}, {l: '0-30 days', w: 1.1, r: 1}, {l: '31-60', w: 0.95, r: 1}, {l: '61-90', w: 0.95, r: 1}, {l: 'Over 90', w: 0.95, r: 1}, {l: 'Balance (Rs)', w: 1.25, r: 1}, {l: 'Last sale', w: 1.45}],
-    D.map(x => [x.p.name, x.p.phone || '-', n(x.p.limit) ? fm(n(x.p.limit)) : '-', ...x.ag.B.map(v => v > 0.004 ? fm(v) : '-'), fm(x.b), x.last ? shortDate(x.last) : '-']),
-    [['Total', '', '', ...[0, 1, 2, 3].map(i => fm(bk(i))), fm(tot), '']], {fs: 7.8});
+  B.head(nm, 'Credit parties - dues', shortDate(today()), [['Parties', String(D.length)], ['Outstanding', 'Rs ' + fm(tot)], ...(D.some(x => n(x.p.limit) > 0 && x.b > n(x.p.limit)) ? [['Over limit', D.filter(x => n(x.p.limit) > 0 && x.b > n(x.p.limit)).map(x => x.p.name).join(', '), 1]] : [])]);
+  B.h2('Balance by party', 'Rs ' + fm(tot));
+  B.table([{l: 'Party', w: 3}, {l: 'Phone', w: 1.6}, {l: 'Credit limit', w: 1.5, r: 1}, {l: 'Balance (Rs)', w: 1.6, r: 1}, {l: 'Last sale', w: 1.5}],
+    D.map(x => [x.p.name, x.p.phone || '-', n(x.p.limit) ? fm(n(x.p.limit)) : '-', fm(x.b), x.last ? shortDate(x.last) : '-']),
+    [['Total', '', '', fm(tot), '']]);
   return B.out();
 }
 function duesText(wa) {
   const D = duesRows().filter(x => Math.abs(x.b) > 0.004), b = wa ? '*' : '', tot = D.reduce((t, x) => t + x.b, 0);
   return [`${b}${cfg.name || 'Fuel station'}${b} — credit dues as on ${shortDate(today())}`, '',
-    ...(D.length ? D.map(x => `${x.p.name}: ₹${fm(x.b)}${x.ag.over30 > 0.004 ? ` (₹${fm(x.ag.over30)} over 30 days)` : ''}`) : ['No dues.']), '', `${b}Total: ₹${fm(tot)}${b}`].join('\n');
+    ...(D.length ? D.map(x => `${x.p.name}: ₹${fm(x.b)}`) : ['No dues.']), '', `${b}Total: ₹${fm(tot)}${b}`].join('\n');
 }
 // the PDF, WhatsApp text and phone number each button sends
 function docOf(k) {
