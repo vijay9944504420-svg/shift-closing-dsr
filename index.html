@@ -217,6 +217,7 @@ select.pcsel{border-left:6px solid var(--pc,var(--line))}
 .ep{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ep label{margin:0;font-size:15px;color:var(--mute)}.ep input{width:120px;text-align:right}.ep small{color:var(--mute);font-size:13px}
 button.eb{background:var(--bt);border-color:transparent;color:var(--link);font-weight:700}
 .eact{display:flex;gap:10px;flex-wrap:wrap}.eact [data-salpdf]{display:inline-flex;align-items:center;gap:6px}.eact svg{width:17px;height:17px}
+.eact a.btn,.btns a.btn,.tools a.btn{gap:6px}.btns svg,.tools svg{width:17px;height:17px;vertical-align:-3px}
 .adend{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}.adend .adpaid{margin:0}
 .adh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.adh h2{margin:0}.adh .note{margin-top:4px}
 .adt{font-size:17px;margin:24px 0 10px}
@@ -579,7 +580,7 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
 <div id="v_party" class="hide">
   <div class="top">
     <div><h1>Credit parties</h1><div class="sub" id="ptSub"></div></div>
-    <div class="tools"><button class="p" id="ptAdd">+ Add party</button></div>
+    <div class="tools"><button class="hide dlonly" id="ptPdf" data-pdf="dues"><span data-ic="file"></span> PDF</button><a class="btn" id="ptWa" data-wa="dues" href="https://wa.me/" target="_blank" rel="noopener"><span data-ic="chat"></span> WhatsApp</a><button class="hide fsonly" id="ptShare" data-spdf="dues"><span data-ic="share"></span> Share PDF</button><button class="p" id="ptAdd">+ Add party</button></div>
   </div>
   <div class="stats" id="ptAge" style="margin-bottom:18px"></div>
   <div class="card"><div class="scroll" id="ptList"></div><p class="note" id="ptLoose"></p></div>
@@ -700,7 +701,8 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
   <div class="adsh"><h3 class="adt">Shortages to take from salary</h3><button class="sm hide" id="adAll"></button></div>
   <div id="adShort"></div>
   <div class="sum adsum" id="adSum"></div>
-  <div class="adend"><label class="adpaid"><input type="checkbox" id="adPaid"> Salary paid</label><button class="p hide dlonly" id="adPdf">Salary slip PDF</button></div>
+  <div class="adend"><label class="adpaid"><input type="checkbox" id="adPaid"> Salary paid</label><div class="btns" style="margin:0"><button class="p hide dlonly" id="adPdf"><span data-ic="file"></span> Salary slip PDF</button><a class="btn" id="adWa" href="https://wa.me/" target="_blank" rel="noopener"><span data-ic="chat"></span> WhatsApp</a><button class="hide fsonly" id="adShare"><span data-ic="share"></span> Share PDF</button></div></div>
+  <p class="note" id="adWaNote"></p>
 </dialog>
 
 <dialog id="dEmp">
@@ -812,6 +814,8 @@ const P = {
   card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
   truck:'<path d="M1 4h14v12H1zM15 8h4l3 3v5h-7"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
+  chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.1A8 8 0 1 1 21 12z"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
   file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
@@ -826,7 +830,6 @@ document.querySelectorAll('[data-ic]').forEach(e => e.outerHTML = ic(e.dataset.i
 
 const NOTES = [500, 200, 100, 50, 20, 10];
 const HALF = 'Half shift (12 hrs)', FULL = 'Full shift (24 hrs)';
-const TYPES = {cash: 'Cash', upi: 'UPI / QR', card: 'Card swipe', fleet: 'Fleet card'};
 const TICON = {cash: ['ty', 'cash'], upi: ['tg', 'qr'], card: ['tb', 'card'], fleet: ['tr', 'truck']};
 const MODES = ['Cash', 'UPI', 'Cheque', 'Bank transfer'];
 const blankCol = dt => ({dt, n:'', ...Object.fromEntries(NOTES.map(v => ['c' + v, ''])), coins:''});
@@ -2120,7 +2123,7 @@ function renderStmt() {
   const p = partyById(selP), box = $('ptStmt'); if (!p || !box) return;
   const R = stmtRows(p), b = R.length ? R[R.length - 1].bal : 0;
   const ob = obFrom(p), old = ob ? ptSales(p, 1).filter(x => x.d < ob) : [], oldA = old.reduce((t, x) => t + x.a, 0);
-  box.innerHTML = `<div class="ch" style="border:0;padding-bottom:6px"><div><h2>Statement</h2><p>${esc(p.name)} · balance <b class="${n(p.limit) && b > n(p.limit) ? 'neg' : ''}">₹${fm(b)}</b>${n(p.limit) ? ` of ₹${fm(n(p.limit))} limit` : ''}</p></div><button id="stCopy">Copy statement</button></div>` +
+  box.innerHTML = `<div class="ch" style="border:0;padding-bottom:6px"><div><h2>Statement</h2><p>${esc(p.name)} · balance <b class="${n(p.limit) && b > n(p.limit) ? 'neg' : ''}">₹${fm(b)}</b>${n(p.limit) ? ` of ₹${fm(n(p.limit))} limit` : ''}</p></div><div class="btns" style="margin:0"><button id="stCopy">Copy statement</button><button class="dlonly${dl ? '' : ' hide'}" data-pdf="stmt:${esc(p.id)}">${ic('file')} PDF</button><a class="btn" data-wa="stmt:${esc(p.id)}" href="https://wa.me/" target="_blank" rel="noopener">${ic('chat')} WhatsApp</a><button class="fsonly${fileShare ? '' : ' hide'}" data-spdf="stmt:${esc(p.id)}">${ic('share')} Share PDF</button></div></div>` +
     (old.length ? `<p class="note warn" style="margin:0 0 10px">${old.length} credit sale${old.length === 1 ? '' : 's'} of ₹${fm(oldA)} before ${esc(shortDate(ob))} ${old.length === 1 ? 'is' : 'are'} not listed: the opening balance of ₹${fm(n(p.ob))} covers ${old.length === 1 ? 'it' : 'them'}. To list ${old.length === 1 ? 'it' : 'them'}, change “Balance as at start of” to an earlier date or clear the opening balance.</p>` : '') +
     (R.length ? `<div class="scroll"><table class="tbl stack"><thead><tr><th>Date</th><th>Details</th><th class="r">Debit</th><th class="r">Credit</th><th class="r">Balance</th>${isMgr() ? '<th></th>' : ''}</tr></thead><tbody>` +
     R.map(r => `<tr><td data-l="Date">${esc(shortDate(r.d))}</td><td data-l="Details">${esc(r.t)}</td><td class="r" data-l="Debit">${r.dr ? fm(r.dr) : ''}</td><td class="r" data-l="Credit">${r.cr ? fm(r.cr) : ''}</td><td class="r" data-l="Balance"><b>${fm(r.bal)}</b></td>${isMgr() ? `<td class="del">${r.pay ? `<button class="x" data-pdel="${esc(r.pay)}" aria-label="Delete payment">×</button>` : ''}</td>` : ''}</tr>`).join('') + '</tbody></table></div>' : '<p class="empty">No sales or payments yet.</p>');
@@ -2174,7 +2177,7 @@ function renderBill() {
       <div><span>Payments received</span><span>${fm(B.pay)}</span></div>
       <div class="big"><span>Balance due</span><span>${fm(B.close)}</span></div>
     </div>
-    <div class="btns"><button id="pbCopy">Copy bill</button>${dl ? '<button id="pbPdf">Save bill as PDF</button>' : ''}<a class="btn" href="${esc(waLink(billText(p, pbMon, 1), p.phone))}" target="_blank" rel="noopener">Send bill on WhatsApp</a><a class="btn" href="${esc(waLink(remindText(p), p.phone))}" target="_blank" rel="noopener">Payment reminder</a></div>
+    <div class="btns"><button id="pbCopy">Copy bill</button>${dl ? '<button id="pbPdf">Save bill as PDF</button>' : ''}${fileShare ? `<button data-spdf="bill:${esc(p.id)}">${ic('share')} Share bill PDF</button>` : ''}<a class="btn" href="${esc(waLink(billText(p, pbMon, 1), p.phone))}" target="_blank" rel="noopener">Send bill on WhatsApp</a><a class="btn" href="${esc(waLink(remindText(p), p.phone))}" target="_blank" rel="noopener">Payment reminder</a></div>
     <p class="note">${String(p.phone || '').replace(/\D/g, '').length >= 10 ? `WhatsApp opens the chat with ${esc(p.phone)}.` : 'Add the party\'s phone number to open their WhatsApp chat directly; without it you pick the chat yourself.'}</p>`;
 }
 $('ptDetail').addEventListener('change', e => { if (e.target.id === 'pbMon' && e.target.value) { pbMon = e.target.value; renderBill(); } });
@@ -2388,7 +2391,7 @@ function renderAtt() {
     return `<div class="card emp"><div class="eh"><div><div class="nmb"><b>${esc(e.name)}</b>${isMgr() ? `<button class="x" data-emped="${esc(e.id)}" aria-label="Edit ${esc(e.name)}" title="Edit">${ic('edit')}</button>` : ''}</div><small>${esc(e.role)} · ${q.full} full · ${q.half} half day${q.half === 1 ? '' : 's'}</small></div><div class="en"><b class="${q.net < -0.004 ? 'neg' : ''}">${mny(q.net)}</b>${st}</div></div>`
       + `<div class="ems"><div><small>Earned</small><b>₹${fm(q.earned)}</b></div><div><small>Advance</small><b class="${q.adv > 0.004 ? 'neg' : ''}">${q.adv > 0.004 ? '−' : ''}₹${fm(q.adv)}</b></div><div><small>Shortage</small><b class="${q.ded > 0.004 ? 'neg' : ''}">${q.ded > 0.004 ? '−' : ''}₹${fm(q.ded)}</b></div></div>`
       + `<div class="ep"><label for="ep_${esc(e.id)}">${duty ? 'Full shift pay' : 'Monthly salary'}</label><input id="ep_${esc(e.id)}" type="number" inputmode="decimal" step="any" min="0" data-epay="${esc(e.id)}" value="${esc(duty ? fullPay(e) : e.amt ?? '')}"${isMgr() && !lk ? '' : ' disabled'}><small>${duty ? `half shift ₹${fm(n(e.amt))}` : `₹${fm(q.per)} a duty`}</small></div>`
-      + `<div class="eact"><button class="eb" data-attd="${esc(e.id)}">Attendance &amp; deductions</button><button class="dlonly${dl ? '' : ' hide'}" data-salpdf="${esc(e.id)}">${ic('file')} Salary slip</button></div></div>`;
+      + `<div class="eact"><button class="eb" data-attd="${esc(e.id)}">Attendance &amp; deductions</button><button class="dlonly${dl ? '' : ' hide'}" data-salpdf="${esc(e.id)}">${ic('file')} Salary slip</button><a class="btn" data-wa="slip:${esc(e.id)}" href="https://wa.me/" target="_blank" rel="noopener" aria-label="Send ${esc(e.name)}\u2019s salary slip on WhatsApp">${ic('chat')} WhatsApp</a></div></div>`;
   }).join('') : '<div class="card"><p class="empty">Add your employees, then tick who was on duty in each shift.</p></div>';
 }
 // what each day of the month shows: F, H, A (or F+H for two shifts); a past day with no shift is absent,
@@ -2451,6 +2454,8 @@ function renderAttDlg() {
     + line('<b>Net pay</b>', `<b class="${q.net < -0.004 ? 'neg' : ''}">${mny(q.net)}</b>`, 'big')
     + (q.salSh ? line('Salary paid from cash', '₹' + fm(q.salSh)) + line('Still to pay', '₹' + fm(q.toPay)) : '');
   $('adPaid').checked = !!r.paid; $('adPaid').disabled = !can;
+  $('adWa').dataset.wa = $('adShare').dataset.spdf = 'slip:' + e.id;
+  $('adWaNote').textContent = String(e.phone || '').replace(/\D/g, '').length >= 10 ? `WhatsApp opens the chat with ${e.phone}.` : `Add ${e.name}\u2019s phone number (tap the pencil on the card) to open their WhatsApp chat straight away.`;
 }
 const prSave = async (mon, id, f) => { const r = {...strip(prRec(mon, id))}; f(r); await put('payroll', r); };
 $('empCards').addEventListener('click', e => {
@@ -2552,6 +2557,18 @@ function salPdf(ids, mon) {
 const salPdfSave = ids => { const d = salPdf(ids, attMon); if (!d) return; savePdf(ids.length > 1 ? `salary-slips-${attMon}` : `salary-${empById(ids[0]).name}-${attMon}`, d); };
 $('salPdfAll').onclick = () => { const E = attRows(attMon); if (!E.length) { toast('No employees this month'); return; } salPdfSave(E.map(e => e.id)); };
 $('adPdf').onclick = () => { if (adEmp) salPdfSave([adEmp]); };
+
+// the salary slip as a WhatsApp message
+function slipText(e, mon, wa) {
+  const AD = attData?.mon === mon ? attData : attendance(mon), a = AD.A[e.id], r = prRec(mon, e.id), q = salary(e, a, r, mon), mk = dayMarks(e, mon, attEff(a, r, mon)), b = wa ? '*' : '';
+  const L = advList(e, mon, r), SH = (a?.shorts || []).filter(x => shortOn(r, x.id)).sort((x, y) => x.date.localeCompare(y.date));
+  return [`${b}${cfg.name || 'Fuel station'}${b} — salary slip for ${monName(mon)}`, `${e.name}${e.role ? ' (' + e.role + ')' : ''}`, '',
+    `Days: ${q.full} full, ${q.half} half, ${mk.filter(c => c === 'A').length} absent`,
+    `Earned: ₹${fm(q.earned)}`,
+    `Advances: ${q.adv > 0.004 ? '− ₹' + fm(q.adv) : '₹0.00'}`, ...L.map(x => `   ${x.d ? shortDate(x.d) : '-'}  ₹${fm(x.a)}${x.t && x.t !== 'Advance' ? '  ' + x.t.replace(/^Advance · /, '') : ''}`),
+    `Shortages taken: ${q.ded > 0.004 ? '− ₹' + fm(q.ded) : '₹0.00'}`, ...SH.map(x => `   ${shortDate(x.date)}  ₹${fm(x.a)}`), '',
+    `${b}Net pay: ${mny(q.net)}${b}`, ...(q.salSh ? [`Paid from cash: ₹${fm(q.salSh)}`] : []), r.paid || q.toPay < 0.005 ? 'Salary paid' : `To pay: ₹${fm(q.toPay)}`].join('\n');
+}
 
 /* ---------- cashier report card ---------- */
 // every shift a person was cashier in a month: litres by product, sales, cash short and excess, advance taken
@@ -3382,6 +3399,42 @@ function cashPdf(mon) {
 }
 $('cbPdf').onclick = () => savePdf(`cash-book-${cbMon}`, cashPdf(cbMon));
 // a party's monthly bill: statement table and the balance due
+// a party's whole statement on paper, with dues by age
+function stmtPdf(p) {
+  const R = stmtRows(p), nm = cfg.name || 'Fuel station', bal = R.length ? R[R.length - 1].bal : 0, ag = ageing(p), sm = k => R.reduce((a, r) => a + r[k], 0);
+  const B = pdfBook(`${nm} - ${p.name} - statement`);
+  B.head(nm, 'Statement of account', shortDate(today()), [['Party', p.name], ['Phone', p.phone || '-'], ['GSTIN', p.gst || '-'], ['Credit limit', n(p.limit) ? 'Rs ' + fm(n(p.limit)) : '-'], ...(vehicles(p).length ? [['Vehicles', vehicles(p).join(', '), 1]] : [])]);
+  B.h2('Statement', 'Balance Rs ' + fm(bal));
+  if (R.length) B.table([{l: 'Date', w: 1.1}, {l: 'Details', w: 4.2}, {l: 'Debit (Rs)', w: 1.2, r: 1}, {l: 'Credit (Rs)', w: 1.2, r: 1}, {l: 'Balance (Rs)', w: 1.3, r: 1}],
+    R.map(r => [r.d ? shortDate(r.d) : '-', r.t, r.dr ? fm(r.dr) : '', r.cr ? fm(r.cr) : '', fm(r.bal)]), [['', 'Total', fm(sm('dr')), fm(sm('cr')), fm(bal)]]);
+  else B.note('No sales or payments yet.');
+  B.h2('Dues by age', '', 110);
+  B.sum([['0-30 days', fm(ag.B[0])], ['31-60 days', fm(ag.B[1])], ['61-90 days', fm(ag.B[2])], ['Over 90 days', fm(ag.B[3])], ['Balance due', 'Rs ' + fm(bal), {res: 'even'}]]);
+  return B.out();
+}
+function stmtText(p, wa) {
+  const R = stmtRows(p), b = wa ? '*' : '', bal = R.length ? R[R.length - 1].bal : 0, L = R.slice(-25);
+  return [`${b}${cfg.name || 'Fuel station'}${b} — statement for ${p.name}`, `As on ${shortDate(today())}`, '', ...(R.length > L.length ? [`Last ${L.length} of ${R.length} entries:`] : []),
+    ...L.map(r => `${r.d ? shortDate(r.d) : ''}  ${r.t}  ${r.dr ? '₹' + fm(r.dr) : 'paid ₹' + fm(r.cr)}`), '', `${b}Balance due: ₹${fm(bal)}${b}`].join('\n');
+}
+// every party's dues, for the owner
+function duesRows() { return [...store.parties].sort((a, b) => a.name.localeCompare(b.name)).map(p => ({p, b: ptBal(p), ag: ageing(p), last: ptSales(p).map(x => x.d).sort().pop()})); }
+function duesPdf() {
+  const D = duesRows(); if (!D.length) { toast('No credit parties yet'); return null; }
+  const nm = cfg.name || 'Fuel station', tot = D.reduce((t, x) => t + x.b, 0), bk = i => D.reduce((t, x) => t + x.ag.B[i], 0);
+  const B = pdfBook(`${nm} - credit parties - ${shortDate(today())}`);
+  B.head(nm, 'Credit parties - dues', shortDate(today()), [['Parties', String(D.length)], ['Outstanding', 'Rs ' + fm(tot)], ['Over 30 days', 'Rs ' + fm(bk(1) + bk(2) + bk(3))], ['Over limit', String(D.filter(x => n(x.p.limit) > 0 && x.b > n(x.p.limit)).length)]]);
+  B.h2('Dues by party', 'Rs ' + fm(tot));
+  B.table([{l: 'Party', w: 2.1}, {l: 'Phone', w: 1.3}, {l: 'Limit', w: 1.1, r: 1}, {l: '0-30 days', w: 1.1, r: 1}, {l: '31-60', w: 0.95, r: 1}, {l: '61-90', w: 0.95, r: 1}, {l: 'Over 90', w: 0.95, r: 1}, {l: 'Balance (Rs)', w: 1.25, r: 1}, {l: 'Last sale', w: 1.45}],
+    D.map(x => [x.p.name, x.p.phone || '-', n(x.p.limit) ? fm(n(x.p.limit)) : '-', ...x.ag.B.map(v => v > 0.004 ? fm(v) : '-'), fm(x.b), x.last ? shortDate(x.last) : '-']),
+    [['Total', '', '', ...[0, 1, 2, 3].map(i => fm(bk(i))), fm(tot), '']], {fs: 7.8});
+  return B.out();
+}
+function duesText(wa) {
+  const D = duesRows().filter(x => Math.abs(x.b) > 0.004), b = wa ? '*' : '', tot = D.reduce((t, x) => t + x.b, 0);
+  return [`${b}${cfg.name || 'Fuel station'}${b} — credit dues as on ${shortDate(today())}`, '',
+    ...(D.length ? D.map(x => `${x.p.name}: ₹${fm(x.b)}${x.ag.over30 > 0.004 ? ` (₹${fm(x.ag.over30)} over 30 days)` : ''}`) : ['No dues.']), '', `${b}Total: ₹${fm(tot)}${b}`].join('\n');
+}
 function billPdf(p, mon) {
   const Q = billOf(p, mon), nm = cfg.name || 'Fuel station';
   const B = pdfBook(`${nm} - ${p.name} - bill for ${monName(mon)}`);
@@ -3395,6 +3448,29 @@ function billPdf(p, mon) {
     ...(Q.off ? [['Discount given (already taken off)', fm(Q.off)]] : []), ...(Q.cash ? [['Cash given', fm(Q.cash)]] : []), ['Payments received', fm(Q.pay)], ['Balance due', 'Rs ' + fm(Q.close), {res: 'even'}]]);
   return B.out();
 }
+// the PDF, WhatsApp text and phone number each button sends
+function docOf(k) {
+  const [t, id] = String(k || '').split(':');
+  if (t === 'slip') { const e = empById(id); return e && {f: `salary-${e.name}-${attMon}`, pdf: () => salPdf([id], attMon), txt: () => slipText(e, attMon, 1), ph: e.phone}; }
+  if (t === 'stmt') { const p = partyById(id); return p && {f: `statement-${p.name}-${today()}`, pdf: () => stmtPdf(p), txt: () => stmtText(p, 1), ph: p.phone}; }
+  if (t === 'bill') { const p = partyById(id); return p && {f: `bill-${p.name}-${pbMon}`, pdf: () => billPdf(p, pbMon), txt: () => billText(p, pbMon, 1), ph: p.phone}; }
+  if (t === 'dues') return {f: `credit-dues-${today()}`, pdf: duesPdf, txt: () => duesText(1), ph: ''};
+  return null;
+}
+// the phone's share sheet sends the PDF file itself (to WhatsApp or anywhere) where the browser allows it
+const fileShare = (() => { try { return !!navigator.canShare?.({files: [new File(['x'], 'a.pdf', {type: 'application/pdf'})]}) && (document.featurePolicy?.features?.().includes('web-share') ? document.featurePolicy.allowsFeature('web-share') : true); } catch { return false; } })();
+async function sharePdf(name, data, text) {
+  const f = new File([Uint8Array.from(data, c => c.charCodeAt(0) & 255)], String(name).replace(/[^\w.-]+/g, '-') + '.pdf', {type: 'application/pdf'});
+  try { await navigator.share({files: [f], title: name, text}); } catch (e) { if (e?.name !== 'AbortError') toast('This screen cannot share the PDF. Save it, then send it on WhatsApp.'); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('button[data-pdf], button[data-spdf]'); if (!b) return;
+  const d = docOf(b.dataset.pdf || b.dataset.spdf); if (!d) return;
+  const data = d.pdf(); if (!data) return;
+  if (b.dataset.pdf) savePdf(d.f, data); else sharePdf(d.f, data, d.txt());
+});
+// a WhatsApp link gets its message as it is tapped, so it always has the latest figures
+for (const ev of ['pointerdown', 'focusin', 'click']) document.addEventListener(ev, e => { const a = e.target.closest?.('a[data-wa]'); if (!a) return; const d = docOf(a.dataset.wa); if (d) a.href = waLink(d.txt(), d.ph); }, true);
 async function savePdf(name, data) {
   if (!dl) return;
   try { await dl.save({filename: String(name).replace(/[^\w.-]+/g, '-') + '.pdf', data}); } catch (e) { if (e?.code !== 'declined') toast('The PDF was not saved'); }
@@ -3609,7 +3685,6 @@ function renderSetBanks() {
         + L.map(x => `<span class="tidc"><input aria-label="${esc(nm)} ${k} ${w}" placeholder="${w}" data-tm="${x.i}" data-tk="tid" value="${esc(x.t.tid || '')}"><button class="x" data-tmdel="${x.i}" aria-label="Remove ${k} ${esc(x.t.tid || '')}">×</button></span>`).join('')
         + `<button class="sm" data-tmadd="${g}|${k}" aria-label="Add a ${k === 'POS' ? 'POS machine' : 'QR code'} for ${esc(nm)}">+ ${k}</button></div></div>`; };
     return `<div class="bkb"><div class="srow"><input aria-label="Bank or wallet name" placeholder="Bank or wallet name" data-bkn="${g}" value="${esc(a.n)}">`
-      + `<select style="width:140px;flex:none" aria-label="Type of ${esc(nm)}" data-bkt="${g}">${Object.entries(TYPES).filter(([k]) => k !== 'cash').map(([k, l]) => `<option value="${k}"${k === a.type ? ' selected' : ''}>${l}</option>`).join('')}</select>`
       + `<button class="x" data-bkdel="${g}" aria-label="Remove ${esc(nm)}">×</button></div>${kind('POS')}${kind('QR')}`
       + (T.some(x => String(x.t.tid || '').trim()) ? '' : '<p class="note">Add a TID or QR number so this bank can be picked in New shift.</p>') + '</div>';
   }).join('') || '<p class="note">No banks yet.</p>';
@@ -3658,7 +3733,6 @@ $('dSet').addEventListener('change', e => {
   if (d.tkf === 'p') { draftCfg.tanks[+d.tki].p = v; e.target.className = 'pcsel ' + pcls(v); e.target.closest('.tkb').className = 'tkb ' + pcls(v); }
   if (d.tm) draftCfg.terms[+d.tm][d.tk] = v;
   if (d.ac) { draftCfg.accts[+d.ac][d.ak] = v; renderSet(); }
-  if (d.bkt !== undefined) bkG[+d.bkt].forEach(id => { draftCfg.accts.find(a => a.id === id).type = v; });
   // a number typed twice under one bank is taken out again
   if (d.tm && d.tk === 'tid') {
     const i = +d.tm, t = draftCfg.terms[i], low = String(v).trim().toLowerCase(), g = bkG.find(ids => ids.includes(t.acct)) || [t.acct];
@@ -3786,6 +3860,7 @@ hot?.ready ? hot.ready(start) : start(hot?.data);
 
 /* ---------- online storage ---------- */
 (async () => {
+  if (fileShare) document.querySelectorAll('.fsonly').forEach(e => e.classList.remove('hide'));
   try { dl = window.claude ? await window.claude.use('downloads') : fileDl; if (dl) { $('bCsv').classList.remove('hide'); $('salCsv').classList.remove('hide'); $('stkCsv').classList.remove('hide'); document.querySelectorAll('.dlonly').forEach(e => e.classList.remove('hide')); } } catch {}
   try { db = await window.claude?.use?.('db'); } catch { db = null; }
   if (!db) { statusLine(); return; }
