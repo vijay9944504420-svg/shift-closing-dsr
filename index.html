@@ -307,6 +307,17 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-
 
 .ctip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px #0002;white-space:nowrap;z-index:2;font-variant-numeric:tabular-nums}
 /* tanks in Station setup */
+.bkb{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin-top:10px}
+.bkb>.srow{margin-top:0}.bkb>.srow>input{font-weight:700}
+.bkk{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
+.bkl{width:110px;flex:none;color:var(--mute);font-size:14px;padding-top:9px}
+.bkt{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.tidc{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--in)}
+.tidc input{width:82px;min-height:36px;border:0;background:transparent;padding:0 4px 0 10px;border-radius:10px}
+.tidc button.x{min-height:36px;width:30px;font-size:18px}
+.bkt button.sm{min-height:38px;color:var(--link);font-weight:700}
+.bkb .note{margin:8px 0 0}
+@media(max-width:600px){.bkk{flex-direction:column;gap:6px}.bkl{width:auto;padding-top:0}}
 .tkb{border:1px solid var(--line);border-left:5px solid var(--pc,var(--line));border-radius:12px;padding:8px 12px 12px;margin-top:8px}
 .tkh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;color:var(--pc,var(--ink))}
 dialog .tkb label{margin-top:8px}
@@ -656,13 +667,10 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
   <div id="setExpT"></div>
   <button class="add" id="addExpT">+ Add expense type</button>
   <p class="note">In New shift, an expense's type is picked from this list only.</p>
-  <label>Payment accounts (name, type)</label>
-  <div id="setAcc"></div>
-  <button class="add" id="addAcc">+ Add payment account</button>
-  <label>Bank machines and QR codes (bank, POS or QR, TID / QR number)</label>
-  <div id="setTerm"></div>
-  <button class="add" id="addTerm">+ Add machine or QR</button>
-  <p class="note">Add one line for each POS machine and QR code. In New shift, picking a bank (for example Paytm · POS) lists its numbers under TID / QR.</p>
+  <label>Payment accounts, POS machines and QR codes</label>
+  <p class="note" style="margin-top:2px">One box for each bank or wallet. Under it, add the TID of each POS machine and the number of each QR code. In New shift, picking a bank (for example PAYTM · POS) lists these numbers under TID / QR.</p>
+  <div id="setBank"></div>
+  <button class="add" id="addAcc">+ Add bank or wallet</button>
   <label id="setRenL">Licences and renewals (name, number, due date)</label>
   <div id="setRen"></div>
   <button class="add" id="addRen">+ Add licence or renewal</button>
@@ -848,6 +856,9 @@ function termNorm(c) {
     if (!t.k) t.k = /qr/i.test(nm) ? 'QR' : /pos|terminal|edc|swipe/i.test(nm) || /\d{6,}/.test(nm) || (c.accts || []).find(a => a.id === t.acct)?.type !== 'upi' ? 'POS' : 'QR';
     if (!String(t.tid || '').trim()) t.tid = nm;
   });
+  // the same number twice under one bank (PAYTM QR 3 and PAYTM QR 3) is kept once
+  const seen = new Set(), bk = id => { const a = (c.accts || []).find(x => x.id === id); return a ? String(a.n || '').trim().toLowerCase() || id : id; };
+  c.terms = (c.terms || []).filter(t => { const v = String(t.tid || '').trim().toLowerCase(); if (!v) return true; const k = bk(t.acct) + '|' + t.k + '|' + v; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 // every nozzle gets a fixed id, so a cashier's assignment survives renumbering in setup
 function nzIds(c) {
@@ -949,6 +960,7 @@ const RT = () => S.rates || cfg.rates;
 const acct = id => cfg.accts.find(a => a.id === id);
 const acName = id => acct(id)?.n || '';
 // accounts with the same name are one bank: a PAYTM UPI account and a PAYTM card account are both PAYTM
+const bankKeyIn = (c, id) => { const a = c.accts.find(x => x.id === id); return a ? a.n.trim().toLowerCase() || id : id; };
 const bankKey = id => { const a = acct(id); return a && a.type !== 'cash' ? (a.n.trim().toLowerCase() || id) : id; };
 // the bank's first account stands for the bank
 const bankId = id => { const k = bankKey(id); return cfg.accts.find(a => a.type !== 'cash' && bankKey(a.id) === k)?.id || id; };
@@ -3573,11 +3585,34 @@ function renderSet() {
   $('setNoz').innerHTML = draftCfg.nozzles.map((z, i) => `<div class="srow"><input style="width:80px;flex:none" aria-label="Nozzle number" data-nz="${i}" data-nk="no" value="${esc(z.no)}"><select aria-label="Product" data-nz="${i}" data-nk="p" class="pcsel ${pcls(z.p)}">${po.map(o => `<option${o === z.p ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select><button class="x" data-nzdel="${i}" aria-label="Remove nozzle">×</button></div>`).join('');
   $('setExpT').innerHTML = (draftCfg.expTypes ||= []).map((x, i) => `<div class="srow"><input aria-label="Expense type" data-et="${i}" value="${esc(x)}"><button class="x" data-etdel="${i}" aria-label="Remove expense type">×</button></div>`).join('');
   $('setLube').innerHTML = draftCfg.lubes.map((l, i) => `<div class="srow"><input aria-label="Lube name" data-lb="${i}" data-lk="n" value="${esc(l.n)}"><input style="width:110px;flex:none" type="number" step="any" aria-label="Rate" data-lb="${i}" data-lk="r" value="${esc(l.r)}"><button class="x" data-lbdel="${i}" aria-label="Remove lube">×</button></div>`).join('');
-  $('setAcc').innerHTML = draftCfg.accts.map((a, i) => `<div class="srow"><input aria-label="Account name" data-ac="${i}" data-ak="n" value="${esc(a.n)}"><select style="width:140px;flex:none" aria-label="Type" data-ac="${i}" data-ak="type"${a.type === 'cash' ? ' disabled' : ''}>${Object.entries(TYPES).filter(([k]) => a.type === 'cash' ? k === 'cash' : k !== 'cash').map(([k, l]) => `<option value="${k}"${k === a.type ? ' selected' : ''}>${l}</option>`).join('')}</select>${a.type === 'cash' ? '<span style="width:36px;flex:none"></span>' : `<button class="x" data-acdel="${i}" aria-label="Remove account">×</button>`}</div>`).join('');
-  const acs = draftCfg.accts.filter(a => a.type !== 'cash');
-  $('setTerm').innerHTML = draftCfg.terms.map((t, i) => `<div class="srow"><select style="width:140px;flex:none" aria-label="Bank" data-tm="${i}" data-tk="acct">${acs.map(a => `<option value="${esc(a.id)}"${a.id === t.acct ? ' selected' : ''}>${esc(a.n || 'New account')}</option>`).join('')}</select><select style="width:84px;flex:none" aria-label="POS or QR" data-tm="${i}" data-tk="k">${KINDS.map(k => `<option${k === t.k ? ' selected' : ''}>${k}</option>`).join('')}</select><input aria-label="TID / QR number" placeholder="TID / QR number" inputmode="numeric" data-tm="${i}" data-tk="tid" value="${esc(t.tid || '')}"><button class="x" data-tmdel="${i}" aria-label="Remove machine">×</button></div>`).join('');
+  renderSetBanks();
   $('setRen').innerHTML = (draftCfg.renew ||= []).map((x, i) => `<div class="srow ren"><input list="renList" aria-label="Licence or renewal" placeholder="Name" data-rn="${i}" data-rk="n" value="${esc(x.n || '')}"><input style="width:150px;flex:none" aria-label="Licence number" placeholder="Number" data-rn="${i}" data-rk="no" value="${esc(x.no || '')}"><input style="width:160px;flex:none" type="date" aria-label="Due date" data-rn="${i}" data-rk="due" value="${esc(x.due || '')}"><button class="x" data-rndel="${i}" aria-label="Remove ${esc(x.n || 'licence')}">×</button></div>`).join('') || '<p class="note" style="margin-top:6px">None yet.</p>';
   tkMsg = null; renderSetTanks();
+}
+// banks in Station setup: accounts with the same name (e.g. PAYTM for QR and for POS) show as one box.
+// The boxes are fixed when the setup opens, so typing a name does not move them around.
+let bkG = [];
+const bankGroups = () => { const m = new Map(); draftCfg.accts.filter(a => a.type !== 'cash').forEach(a => { const k = a.n.trim().toLowerCase() || a.id; if (!m.has(k)) m.set(k, []); m.get(k).push(a.id); }); return [...m.values()]; };
+// each bank's POS and QR numbers once (a box still being filled in is kept)
+const uniqTerms = c => { const seen = new Set(); return (c.terms || []).map(t => ({...t, tid: String(t.tid || '').trim()})).filter(t => { if (!t.tid) return true; const k = [bankKeyIn(c, t.acct), t.k, t.tid.toLowerCase()].join('|'); if (seen.has(k)) return false; seen.add(k); return true; }); };
+// new numbers go to the account that already has numbers, so New shift lists each bank once
+const gMain = ids => ids.find(id => draftCfg.terms.some(t => t.acct === id)) || ids[0];
+function renderSetBanks() {
+  const A = id => draftCfg.accts.find(a => a.id === id), seen = new Set(bkG.flat());
+  bkG = bkG.map(ids => ids.filter(A)).filter(ids => ids.length);
+  draftCfg.accts.filter(a => a.type !== 'cash' && !seen.has(a.id)).forEach(a => bkG.push([a.id]));
+  $('setBank').innerHTML = bkG.map((ids, g) => {
+    const a = A(ids[0]), T = draftCfg.terms.map((t, i) => ({t, i})).filter(x => ids.includes(x.t.acct)), nm = a.n.trim() || 'this bank';
+    const nat = (x, y) => !String(x.t.tid || '').trim() - !String(y.t.tid || '').trim() || String(x.t.tid || '').trim().localeCompare(String(y.t.tid || '').trim(), 'en', {numeric: true, sensitivity: 'base'});
+    const kind = k => { const L = T.filter(x => (x.t.k || 'QR') === k).sort(nat), w = k === 'POS' ? 'TID' : 'QR number';
+      return `<div class="bkk"><span class="bkl">${k === 'POS' ? 'POS machines' : 'QR codes'}</span><div class="bkt">`
+        + L.map(x => `<span class="tidc"><input aria-label="${esc(nm)} ${k} ${w}" placeholder="${w}" data-tm="${x.i}" data-tk="tid" value="${esc(x.t.tid || '')}"><button class="x" data-tmdel="${x.i}" aria-label="Remove ${k} ${esc(x.t.tid || '')}">×</button></span>`).join('')
+        + `<button class="sm" data-tmadd="${g}|${k}" aria-label="Add a ${k === 'POS' ? 'POS machine' : 'QR code'} for ${esc(nm)}">+ ${k}</button></div></div>`; };
+    return `<div class="bkb"><div class="srow"><input aria-label="Bank or wallet name" placeholder="Bank or wallet name" data-bkn="${g}" value="${esc(a.n)}">`
+      + `<select style="width:140px;flex:none" aria-label="Type of ${esc(nm)}" data-bkt="${g}">${Object.entries(TYPES).filter(([k]) => k !== 'cash').map(([k, l]) => `<option value="${k}"${k === a.type ? ' selected' : ''}>${l}</option>`).join('')}</select>`
+      + `<button class="x" data-bkdel="${g}" aria-label="Remove ${esc(nm)}">×</button></div>${kind('POS')}${kind('QR')}`
+      + (T.some(x => String(x.t.tid || '').trim()) ? '' : '<p class="note">Add a TID or QR number so this bank can be picked in New shift.</p>') + '</div>';
+  }).join('') || '<p class="note">No banks yet.</p>';
 }
 // tanks for the stock register; a nozzle draws from one tank only
 let tkMsg = null;
@@ -3600,7 +3635,7 @@ function renderRateHist() {
     + H.map((h, i) => [h, i]).reverse().map(([h, i]) => `<tr><td data-l="From">${esc(atTxt(h.at))}</td>${ps.map(p => `<td class="r" data-l="${esc(p)}">${h.rates[p] != null ? fm(n(h.rates[p])) : '-'}</td>`).join('')}<td class="del">${H.length > 1 ? `<button class="x" data-rhdel="${i}" aria-label="Remove the rate from ${esc(atTxt(h.at))}">×</button>` : ''}</td></tr>`).join('') + '</tbody></table></div>'
     : '<p class="note">No rate changes yet. When you change a rate, the old one is kept here with the time it changed.</p>';
 }
-function openSetup() { if (!isMgr()) return; draftCfg = structuredClone(cfg); $('setRateAt').value = today() + 'T06:00'; renderSet(); if (!$('dSet').open) $('dSet').showModal(); }
+function openSetup() { if (!isMgr()) return; draftCfg = structuredClone(cfg); draftCfg.terms = uniqTerms(draftCfg); bkG = bankGroups(); $('setRateAt').value = today() + 'T06:00'; renderSet(); if (!$('dSet').open) $('dSet').showModal(); }
 $('dSet').addEventListener('input', e => {
   const d = e.target.dataset, v = e.target.value;
   if (e.target.id === 'setName') draftCfg.name = v;
@@ -3614,6 +3649,7 @@ $('dSet').addEventListener('input', e => {
   if (d.et !== undefined) draftCfg.expTypes[+d.et] = v;
   if (d.ac) draftCfg.accts[+d.ac][d.ak] = v;
   if (d.tm) draftCfg.terms[+d.tm][d.tk] = v;
+  if (d.bkn !== undefined) bkG[+d.bkn].forEach(id => { draftCfg.accts.find(a => a.id === id).n = v; });
   if (d.rn !== undefined) draftCfg.renew[+d.rn][d.rk] = v;
 });
 $('dSet').addEventListener('change', e => {
@@ -3622,6 +3658,15 @@ $('dSet').addEventListener('change', e => {
   if (d.tkf === 'p') { draftCfg.tanks[+d.tki].p = v; e.target.className = 'pcsel ' + pcls(v); e.target.closest('.tkb').className = 'tkb ' + pcls(v); }
   if (d.tm) draftCfg.terms[+d.tm][d.tk] = v;
   if (d.ac) { draftCfg.accts[+d.ac][d.ak] = v; renderSet(); }
+  if (d.bkt !== undefined) bkG[+d.bkt].forEach(id => { draftCfg.accts.find(a => a.id === id).type = v; });
+  // a number typed twice under one bank is taken out again
+  if (d.tm && d.tk === 'tid') {
+    const i = +d.tm, t = draftCfg.terms[i], low = String(v).trim().toLowerCase(), g = bkG.find(ids => ids.includes(t.acct)) || [t.acct];
+    if (low && draftCfg.terms.some((x, j) => j !== i && g.includes(x.acct) && x.k === t.k && String(x.tid || '').trim().toLowerCase() === low)) {
+      const nm = draftCfg.accts.find(a => a.id === g[0])?.n.trim() || 'this bank';
+      draftCfg.terms.splice(i, 1); renderSetBanks(); toast(`${t.k} ${String(v).trim()} is already under ${nm}`);
+    }
+  }
 });
 $('dSet').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -3641,15 +3686,23 @@ $('dSet').addEventListener('click', e => {
   if (b.dataset.lbdel) { draftCfg.lubes.splice(+b.dataset.lbdel, 1); renderSet(); }
   if (b.dataset.etdel !== undefined) { draftCfg.expTypes.splice(+b.dataset.etdel, 1); renderSet(); }
   if (b.dataset.acdel) { const [a] = draftCfg.accts.splice(+b.dataset.acdel, 1); draftCfg.terms = draftCfg.terms.filter(t => t.acct !== a.id); renderSet(); }
-  if (b.dataset.tmdel) { draftCfg.terms.splice(+b.dataset.tmdel, 1); renderSet(); }
+  if (b.dataset.tmdel) { draftCfg.terms.splice(+b.dataset.tmdel, 1); renderSetBanks(); }
+  if (b.dataset.tmadd) {
+    const [g, k] = b.dataset.tmadd.split('|');
+    draftCfg.terms.push({acct: gMain(bkG[+g]), k, tid: ''}); renderSetBanks();
+    $('setBank').querySelector(`[data-tm="${draftCfg.terms.length - 1}"]`)?.focus();
+  }
+  if (b.dataset.bkdel !== undefined) {
+    const ids = bkG[+b.dataset.bkdel];
+    draftCfg.accts = draftCfg.accts.filter(a => !ids.includes(a.id)); draftCfg.terms = draftCfg.terms.filter(t => !ids.includes(t.acct)); renderSetBanks();
+  }
   if (b.dataset.rndel !== undefined) { draftCfg.renew.splice(+b.dataset.rndel, 1); renderSet(); }
 });
 $('addNoz').onclick = () => { draftCfg.nozzles.push({id: 'nz' + uid(), no: String(draftCfg.nozzles.length + 1), p: Object.keys(draftCfg.rates)[0]}); renderSet(); };
 $('addTank').onclick = () => { const TK = draftCfg.tanks ||= []; TK.push({id: 't' + uid(), n: 'Tank ' + (TK.length + 1), p: Object.keys(draftCfg.rates)[0], cap: '', nz: [], start: thisMonth() + '-01', ob: ''}); tkMsg = null; renderSetTanks(); $('setTank').querySelector('.tkb:last-child input')?.focus(); };
 $('addLube').onclick = () => { draftCfg.lubes.push({n: '', r: 0}); renderSet(); };
 $('addExpT').onclick = () => { draftCfg.expTypes.push(''); renderSet(); $('setExpT').querySelector('.srow:last-child input')?.focus(); };
-$('addAcc').onclick = () => { draftCfg.accts.push({id: 'a' + uid(), n: '', type: 'upi'}); renderSet(); $('setAcc').querySelector('.srow:last-child input')?.focus(); };
-$('addTerm').onclick = () => { const a = draftCfg.accts.find(x => x.type !== 'cash'); if (!a) return; draftCfg.terms.push({acct: a.id, k: a.type === 'upi' ? 'QR' : 'POS', tid: ''}); renderSet(); $('setTerm').querySelector('.srow:last-child input')?.focus(); };
+$('addAcc').onclick = () => { const id = 'a' + uid(); draftCfg.accts.push({id, n: '', type: 'upi'}); bkG.push([id]); renderSetBanks(); $('setBank').querySelector('.bkb:last-child [data-bkn]')?.focus(); };
 $('addRen').onclick = () => { (draftCfg.renew ||= []).push({id: 'r' + uid(), n: '', no: '', due: ''}); renderSet(); $('setRen').querySelector('.srow:last-child input')?.focus(); };
 $('setCancel').onclick = () => $('dSet').close();
 $('setOk').onclick = async () => {
@@ -3657,7 +3710,7 @@ $('setOk').onclick = async () => {
   draftCfg.expTypes = [...new Set((draftCfg.expTypes || []).map(x => String(x).trim()).filter(Boolean))];
   draftCfg.accts = draftCfg.accts.filter(a => a.type === 'cash' || a.n.trim());
   draftCfg.renew = (draftCfg.renew || []).map(x => ({id: x.id || 'r' + uid(), n: String(x.n || '').trim(), no: String(x.no || '').trim(), due: x.due || ''})).filter(x => x.n);
-  draftCfg.terms = draftCfg.terms.map(t => ({...t, tid: String(t.tid || '').trim()})).filter(t => t.tid && draftCfg.accts.some(a => a.id === t.acct));
+  draftCfg.terms = uniqTerms(draftCfg).filter(t => t.tid && draftCfg.accts.some(a => a.id === t.acct));
   const oldIds = cfg.nozzles.map(z => z.id);
   // a changed rate goes into the rate history from the time it starts
   const H = draftCfg.rateHist ||= [], base = H.length ? H[H.length - 1].rates : cfg.rates;
