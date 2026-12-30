@@ -215,7 +215,9 @@ select.pcsel{border-left:6px solid var(--pc,var(--line))}
 .ems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--in);border-radius:12px;padding:10px 6px;text-align:center;gap:4px}
 .ems small{display:block;color:var(--mute);font-size:13px}.ems b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ep{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ep label{margin:0;font-size:15px;color:var(--mute)}.ep input{width:120px;text-align:right}.ep small{color:var(--mute);font-size:13px}
-button.eb{background:var(--bt);border-color:transparent;color:var(--link);font-weight:700;align-self:flex-start}
+button.eb{background:var(--bt);border-color:transparent;color:var(--link);font-weight:700}
+.eact{display:flex;gap:10px;flex-wrap:wrap}.eact [data-salpdf]{display:inline-flex;align-items:center;gap:6px}.eact svg{width:17px;height:17px}
+.adend{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}.adend .adpaid{margin:0}
 .adh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.adh h2{margin:0}.adh .note{margin-top:4px}
 .adt{font-size:17px;margin:24px 0 10px}
 .ecal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -585,7 +587,7 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
   </div>
   <div class="emps" id="empCards"></div>
   <p class="note warn" id="attLoose"></p>
-  <div class="btns" style="margin-top:16px"><button id="salCopy">Copy salary sheet</button><button id="salCsv" class="hide">Download CSV</button></div>
+  <div class="btns" style="margin-top:16px"><button id="salCopy">Copy salary sheet</button><button id="salCsv" class="hide">Download CSV</button><button class="hide dlonly" id="salPdfAll">All salary slips PDF</button></div>
   <div class="card" style="margin-top:18px">
     <div class="ch" style="border:0;padding-bottom:6px"><div><h2>Cashier report card</h2><p id="crcSub">Each cashier's shifts this month. Tap a name to see every shift.</p></div></div>
     <div class="scroll" id="crcTable"></div>
@@ -690,7 +692,7 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
   <div class="adsh"><h3 class="adt">Shortages to take from salary</h3><button class="sm hide" id="adAll"></button></div>
   <div id="adShort"></div>
   <div class="sum adsum" id="adSum"></div>
-  <label class="adpaid"><input type="checkbox" id="adPaid"> Salary paid</label>
+  <div class="adend"><label class="adpaid"><input type="checkbox" id="adPaid"> Salary paid</label><button class="p hide dlonly" id="adPdf">Salary slip PDF</button></div>
 </dialog>
 
 <dialog id="dEmp">
@@ -802,6 +804,7 @@ const P = {
   card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
   truck:'<path d="M1 4h14v12H1zM15 8h4l3 3v5h-7"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
+  file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
@@ -2021,8 +2024,10 @@ $('ptDetail').addEventListener('input', e => {
   if (d.pk === 'p') e.target.className = 'pcsel ' + pcls(e.target.value);
 });
 $('ptDetail').addEventListener('change', e => { const d = e.target.dataset; if (d.pd !== undefined && d.pk === 'p') pdDraft[+d.pd].p = e.target.value; });
-function ptSales(p) {
-  const out = [], ob = p.obDate || '', nm = (p.name || '').trim().toLowerCase();
+// an opening balance covers what came before its date; with no opening balance, every sale and payment counts
+const obFrom = p => n(p.ob) ? p.obDate || '' : '';
+function ptSales(p, all) {
+  const out = [], ob = all ? '' : obFrom(p), nm = (p.name || '').trim().toLowerCase();
   shiftsAll().forEach(s => (s.credit || []).forEach(r => {
     if (!n(r.l)) return; const d = r.dt || s.date; if (d < ob) return;
     if (r.party === p.id || (!r.party && nm && (r.t || '').trim().toLowerCase() === nm)) { const b = crBill(s, r, p); out.push({d, s, r, a: b.net, b}); }
@@ -2030,12 +2035,12 @@ function ptSales(p) {
   return out;
 }
 function shiftPays(p) {
-  const out = [], ob = p.obDate || '';
+  const out = [], ob = obFrom(p);
   shiftsAll().forEach(s => (s.inc || []).forEach(r => { const d = r.dt || s.date; if (r.party === p.id && n(r.a) && d >= ob) out.push({date: d, amt: n(r.a), mode: 'At the bunk', ref: [s.shift.replace(/ \(.*/, ''), s.cashier, r.n].filter(Boolean).join(' · '), shift: 1}); }));
   return out;
 }
-const ptCash = p => cashTx().filter(x => txKind(x) === 'credit' && x.party === p.id && n(x.net) && x.date >= (p.obDate || '')).map(x => ({d: x.date, a: n(x.net), x}));
-const ptPays = p => [...store.pays.filter(x => x.party === p.id && x.date >= (p.obDate || '')), ...shiftPays(p)];
+const ptCash = p => cashTx().filter(x => txKind(x) === 'credit' && x.party === p.id && n(x.net) && x.date >= obFrom(p)).map(x => ({d: x.date, a: n(x.net), x}));
+const ptPays = p => [...store.pays.filter(x => x.party === p.id && x.date >= obFrom(p)), ...shiftPays(p)];
 const ptBal = p => n(p.ob) + ptSales(p).reduce((t, x) => t + x.a, 0) + ptCash(p).reduce((t, x) => t + x.a, 0) - ptPays(p).reduce((t, x) => t + n(x.amt), 0);
 function renderParties() {
   const ps = [...store.parties].sort((a, b) => a.name.localeCompare(b.name));
@@ -2102,7 +2107,9 @@ function stmtRows(p) {
 function renderStmt() {
   const p = partyById(selP), box = $('ptStmt'); if (!p || !box) return;
   const R = stmtRows(p), b = R.length ? R[R.length - 1].bal : 0;
+  const ob = obFrom(p), old = ob ? ptSales(p, 1).filter(x => x.d < ob) : [], oldA = old.reduce((t, x) => t + x.a, 0);
   box.innerHTML = `<div class="ch" style="border:0;padding-bottom:6px"><div><h2>Statement</h2><p>${esc(p.name)} · balance <b class="${n(p.limit) && b > n(p.limit) ? 'neg' : ''}">₹${fm(b)}</b>${n(p.limit) ? ` of ₹${fm(n(p.limit))} limit` : ''}</p></div><button id="stCopy">Copy statement</button></div>` +
+    (old.length ? `<p class="note warn" style="margin:0 0 10px">${old.length} credit sale${old.length === 1 ? '' : 's'} of ₹${fm(oldA)} before ${esc(shortDate(ob))} ${old.length === 1 ? 'is' : 'are'} not listed: the opening balance of ₹${fm(n(p.ob))} covers ${old.length === 1 ? 'it' : 'them'}. To list ${old.length === 1 ? 'it' : 'them'}, change “Balance as at start of” to an earlier date or clear the opening balance.</p>` : '') +
     (R.length ? `<div class="scroll"><table class="tbl stack"><thead><tr><th>Date</th><th>Details</th><th class="r">Debit</th><th class="r">Credit</th><th class="r">Balance</th>${isMgr() ? '<th></th>' : ''}</tr></thead><tbody>` +
     R.map(r => `<tr><td data-l="Date">${esc(shortDate(r.d))}</td><td data-l="Details">${esc(r.t)}</td><td class="r" data-l="Debit">${r.dr ? fm(r.dr) : ''}</td><td class="r" data-l="Credit">${r.cr ? fm(r.cr) : ''}</td><td class="r" data-l="Balance"><b>${fm(r.bal)}</b></td>${isMgr() ? `<td class="del">${r.pay ? `<button class="x" data-pdel="${esc(r.pay)}" aria-label="Delete payment">×</button>` : ''}</td>` : ''}</tr>`).join('') + '</tbody></table></div>' : '<p class="empty">No sales or payments yet.</p>');
   renderBill();
@@ -2369,8 +2376,15 @@ function renderAtt() {
     return `<div class="card emp"><div class="eh"><div><div class="nmb"><b>${esc(e.name)}</b>${isMgr() ? `<button class="x" data-emped="${esc(e.id)}" aria-label="Edit ${esc(e.name)}" title="Edit">${ic('edit')}</button>` : ''}</div><small>${esc(e.role)} · ${q.full} full · ${q.half} half day${q.half === 1 ? '' : 's'}</small></div><div class="en"><b class="${q.net < -0.004 ? 'neg' : ''}">${mny(q.net)}</b>${st}</div></div>`
       + `<div class="ems"><div><small>Earned</small><b>₹${fm(q.earned)}</b></div><div><small>Advance</small><b class="${q.adv > 0.004 ? 'neg' : ''}">${q.adv > 0.004 ? '−' : ''}₹${fm(q.adv)}</b></div><div><small>Shortage</small><b class="${q.ded > 0.004 ? 'neg' : ''}">${q.ded > 0.004 ? '−' : ''}₹${fm(q.ded)}</b></div></div>`
       + `<div class="ep"><label for="ep_${esc(e.id)}">${duty ? 'Full shift pay' : 'Monthly salary'}</label><input id="ep_${esc(e.id)}" type="number" inputmode="decimal" step="any" min="0" data-epay="${esc(e.id)}" value="${esc(duty ? fullPay(e) : e.amt ?? '')}"${isMgr() && !lk ? '' : ' disabled'}><small>${duty ? `half shift ₹${fm(n(e.amt))}` : `₹${fm(q.per)} a duty`}</small></div>`
-      + `<button class="eb" data-attd="${esc(e.id)}">Attendance &amp; deductions</button></div>`;
+      + `<div class="eact"><button class="eb" data-attd="${esc(e.id)}">Attendance &amp; deductions</button><button class="dlonly${dl ? '' : ' hide'}" data-salpdf="${esc(e.id)}">${ic('file')} Salary slip</button></div></div>`;
   }).join('') : '<div class="card"><p class="empty">Add your employees, then tick who was on duty in each shift.</p></div>';
+}
+// what each day of the month shows: F, H, A (or F+H for two shifts); a past day with no shift is absent,
+// days still to come and days before joining stay blank
+function dayMarks(e, mon, ef) {
+  const last = mon === thisMonth() ? +today().slice(8, 10) : mon > thisMonth() ? 0 : 99;
+  const jd = e.join && e.join.slice(0, 7) === mon ? +e.join.slice(8, 10) : e.join && e.join.slice(0, 7) > mon ? 99 : 0;
+  return ef.D.map(x => x.ov || dayCode(x.u) || (x.d <= last && x.d >= jd ? 'A' : ''));
 }
 // the attendance and deductions box for one employee
 let adEmp = '';
@@ -2398,12 +2412,11 @@ function renderAttDlg() {
   $('adTitle').textContent = e.name;
   $('adSub').textContent = `${monName(mon)} · ${duty ? `₹${fm(n(e.amt) * 2)} per full shift` : `₹${fm(n(e.amt))} a month`}${lk ? ' · month locked' : ''}`;
   // the month as a calendar
-  const dow = new Date(mon + '-01T00:00').getDay(), last = mon === thisMonth() ? +today().slice(8, 10) : mon > thisMonth() ? 0 : 99;
-  const jd = e.join && e.join.slice(0, 7) === mon ? +e.join.slice(8, 10) : e.join && e.join.slice(0, 7) > mon ? 99 : 0;
+  const dow = new Date(mon + '-01T00:00').getDay(), mk = dayMarks(e, mon, ef);
   $('adCal').innerHTML = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(x => `<span class="wd">${x}</span>`).join('') + '<span></span>'.repeat(dow)
     + ef.D.map(x => {
       // a past day with no shift is absent; days still to come and days before joining stay blank
-      const gone = x.d <= last && x.d >= jd, c = x.ov || dayCode(x.u) || (gone ? 'A' : ''), cls = x.u >= 2 ? 'F' : x.u === 1 ? 'H' : c === 'A' ? (x.ov ? 'A' : 'A0') : '';
+      const c = mk[x.d - 1], cls = x.u >= 2 ? 'F' : x.u === 1 ? 'H' : c === 'A' ? (x.ov ? 'A' : 'A0') : '';
       const say = c === 'A' ? 'absent' : x.u === 1 ? 'half shift' : x.u === 2 ? 'full shift' : x.u ? dayCode(x.u) : 'no shift yet';
       return `<button class="${cls}${x.ov ? ' hand' : ''}" data-day="${x.d}"${can ? '' : ' disabled'} aria-label="${x.d} ${esc(monName(mon))}: ${say}${x.ov ? ', marked by hand' : ''}"><small>${x.d}</small><b>${esc(c)}</b></button>`; }).join('');
   // advances
@@ -2420,7 +2433,7 @@ function renderAttDlg() {
     : '<p class="empty" style="padding-top:0">No cash short on this person\u2019s shifts this month.</p>';
   // the sum
   const line = (l, v, c = '') => `<div class="${c}"><span>${l}</span><span>${v}</span></div>`;
-  $('adSum').innerHTML = line(duty ? `Earned (${q.full} full + ${q.half} half)` : `Earned (${fl(q.u)} duties)`, '₹' + fm(q.earned))
+  $('adSum').innerHTML = line(`Earned (${q.full} full + ${q.half} half)`, '₹' + fm(q.earned))
     + (n(r.adj) ? line(`Duties added earlier ${n(r.adj) > 0 ? '+' : ''}${fl(n(r.adj))} ${can ? '<button class="lnk" id="adAdj" style="margin-left:6px">Remove</button>' : ''}`, 'in earned') : '')
     + line('Advances', q.adv > 0.004 ? `<span class="neg">− ₹${fm(q.adv)}</span>` : '₹0.00') + line('Shortages', q.ded > 0.004 ? `<span class="neg">− ₹${fm(q.ded)}</span>` : '₹0.00')
     + line('<b>Net pay</b>', `<b class="${q.net < -0.004 ? 'neg' : ''}">${mny(q.net)}</b>`, 'big')
@@ -2431,6 +2444,7 @@ const prSave = async (mon, id, f) => { const r = {...strip(prRec(mon, id))}; f(r
 $('empCards').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.attd) openAttDlg(b.dataset.attd);
+  if (b.dataset.salpdf) salPdfSave([b.dataset.salpdf]);
   if (b.dataset.emped && isMgr()) openEmp(b.dataset.emped);
 });
 $('empCards').addEventListener('change', async e => {
@@ -2484,6 +2498,49 @@ $('adAdv').addEventListener('click', async ev => {
   if (!await ask(`Delete this advance${e ? ' for ' + e.name : ''}?`, '', {yes: 'Delete', no: 'Cancel'})) return;
   await prSave(attMon, adEmp, r => { if (src === 'old') r.adv = ''; else r.advs = (r.advs || []).filter(x => x.id !== id); });
 });
+// a salary slip: attendance, advances, shortages and net pay, to give to the employee
+function salSlip(B, e, mon) {
+  const AD = attData?.mon === mon ? attData : attendance(mon), a = AD.A[e.id], r = prRec(mon, e.id), q = salary(e, a, r, mon), ef = attEff(a, r, mon), mk = dayMarks(e, mon, ef);
+  const duty = e.pay === 'duty', rs = v => 'Rs ' + fm(v), ab = mk.filter(c => c === 'A').length;
+  B.head(cfg.name || 'Fuel station', 'Salary slip', monName(mon), [['Employee', e.name], ['Role', e.role || '-'], ['Days', `${q.full} full, ${q.half} half, ${ab} absent`], ['Net pay', rs(q.net)],
+    ['Pay', duty ? `${rs(n(e.amt) * 2)} a full shift (24 hrs), ${rs(n(e.amt))} a half shift (12 hrs)` : `${rs(n(e.amt))} a month (${rs(q.per)} a duty)`, 1]]);
+  // the month as a calendar, a week to a line
+  B.h2('Attendance', `${q.full} full - ${q.half} half - ${ab} absent`, 120);
+  const dow = new Date(mon + '-01T00:00').getDay(), cells = [...Array(dow).fill(''), ...ef.D.map(x => `${x.d}   ${mk[x.d - 1]}${x.ov ? ' *' : ''}`)], W7 = [];
+  while (cells.length % 7) cells.push('');
+  for (let i = 0; i < cells.length; i += 7) W7.push(cells.slice(i, i + 7));
+  B.table(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(l => ({l, w: 1})), W7);
+  B.note(`F = Full shift (24 hrs), H = Half shift (12 hrs), A = Absent. Days come from the shift sheets${ef.D.some(x => x.ov) ? '; * = marked by hand' : ''}.`);
+  // advances
+  const L = advList(e, mon, r), src = {shift: 'Shift sheet', cash: 'Cash in hand', bank: 'Bank / UPI', old: '-'};
+  B.h2('Advances', rs(q.adv));
+  if (L.length) B.table([{l: 'Date', w: 1.1}, {l: 'Details', w: 3}, {l: 'Paid from', w: 1.4}, {l: 'Amount (Rs)', w: 1.2, r: 1}], L.map(x => [x.d ? shortDate(x.d) : '-', x.t, src[x.src], fm(x.a)]), [['Total', '', '', fm(q.adv)]]);
+  else B.note('No advance this month.');
+  // shortages on this person's shifts as cashier
+  const SH = [...(a?.shorts || [])].sort((x, y) => x.date.localeCompare(y.date));
+  if (SH.length) {
+    B.h2('Cash short in shifts', rs(q.ded) + ' taken');
+    B.table([{l: 'Date', w: 1.1}, {l: 'Shift', w: 2.4}, {l: 'Short (Rs)', w: 1.2, r: 1}, {l: 'From salary', w: 1.3, r: 1}],
+      SH.map(x => [shortDate(x.date), x.shift, fm(x.a), shortOn(r, x.id) ? fm(x.a) : 'Not taken']), [['Total', '', fm(q.short), fm(q.ded)]]);
+  }
+  // the sum
+  B.h2('Salary', '', 150);
+  const top = B.sum([[`Earned (${q.full} full + ${q.half} half)`, fm(q.earned)], ...(n(r.adj) ? [[`Includes ${n(r.adj) > 0 ? '+' : ''}${fl(n(r.adj))} duties added by hand`, '']] : []),
+    ['Less advances', q.adv ? '- ' + fm(q.adv) : '-'], ['Less shortages', q.ded ? '- ' + fm(q.ded) : '-'], ['Net pay', rs(q.net), {big: 1}],
+    ...(q.salSh ? [['Salary paid from cash', fm(q.salSh)]] : []),
+    r.paid || q.toPay < 0.005 ? ['Salary paid', rs(q.paidAmt), {res: 'good'}] : [q.salSh ? 'Still to pay' : 'To pay', rs(q.toPay), {res: 'even'}]]);
+  B.sign(['Employee signature', 'Manager signature'], top);
+}
+function salPdf(ids, mon) {
+  const E = ids.map(empById).filter(Boolean); if (!E.length) return null;
+  const B = pdfBook(`${cfg.name || 'Fuel station'} - salary slip${E.length > 1 ? 's' : ' - ' + E[0].name} - ${monName(mon)}`);
+  E.forEach((e, i) => { if (i) B.newPage(); salSlip(B, e, mon); });
+  return B.out();
+}
+const salPdfSave = ids => { const d = salPdf(ids, attMon); if (!d) return; savePdf(ids.length > 1 ? `salary-slips-${attMon}` : `salary-${empById(ids[0]).name}-${attMon}`, d); };
+$('salPdfAll').onclick = () => { const E = attRows(attMon); if (!E.length) { toast('No employees this month'); return; } salPdfSave(E.map(e => e.id)); };
+$('adPdf').onclick = () => { if (adEmp) salPdfSave([adEmp]); };
+
 /* ---------- cashier report card ---------- */
 // every shift a person was cashier in a month: litres by product, sales, cash short and excess, advance taken
 function cashierCard(mon) {
@@ -3122,6 +3179,7 @@ function pdfBook(foot) {
       y = Math.min(y, yy + 40);
     },
     note(t) { pdfWrap(t, W, 0, 7.8).forEach(s => { need(11); txt(X, y - 9, s, {fs: 7.8, c: PDF_SOFT}); y -= 11; }); y -= 2; },
+    newPage() { page(); },
     out() {
       const N = pages.length;
       pages.forEach((p, i) => { cs = p; rule(X, X + W, M + 10, 0.85, 0.5); txt(X, M, pdfWrap(foot, W - 70, 0, 7.5)[0], {fs: 7.5, c: PDF_SOFT}); txt(X + W, M, `Page ${i + 1} of ${N}`, {fs: 7.5, c: PDF_SOFT, r: 1}); });
