@@ -258,7 +258,25 @@ button.wide{width:100%;margin-top:12px}
 .pos{color:var(--ok)}.neg{color:var(--bad)}.xt{color:light-dark(#a06a0c,#f0b429)}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 .note.warn{color:var(--bad);font-weight:600}
-#v_shift{padding-bottom:96px}
+#v_shift{padding-bottom:24px}
+.shd{padding:10px 16px}.shl{display:flex;align-items:center;gap:6px 14px}.shs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;flex:1;min-width:0;font-size:15px}.shs b{font-weight:700}
+.shl .lnk{flex:none;margin-left:auto;font-size:15px}#shForm{margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.sumb{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px 6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;margin-top:14px;box-shadow:0 1px 2px #0000000a}
+.sumb small{display:block;color:var(--mute);font-size:12px}.sumb b{display:block;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:2px}.sumb i{display:block;font-style:normal;font-size:11px;color:var(--mute)}
+.shtabs{position:sticky;top:0;z-index:4;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0 8px;margin-top:4px;background:var(--bg)}.shtabs::-webkit-scrollbar{display:none}
+.shtabs .chip{flex:none;white-space:nowrap;min-height:38px;font-size:14px}
+.shsec{margin-top:6px}
+#s_col + .note:empty{display:none}
+.nzr{padding:12px 0 12px 12px;border-bottom:1px solid var(--line);box-shadow:inset 3px 0 0 var(--pc,transparent)}.nzr:first-child{border-top:1px solid var(--line)}
+.nzh{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}.nzh .pb{font-size:14px}.nzh .x{flex:none}
+.nzt{margin-left:auto;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:16px}.nzt small{display:block;color:var(--mute);font-weight:500;font-size:12px}.nzt .note{display:inline!important;margin-left:4px!important}
+.nzi{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,.7fr);gap:8px;margin-top:8px}.nzi.rc{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.7fr)}
+.nzi label,.nzi .lb{display:block;margin:0 0 3px;font-size:13px;color:var(--mute);font-weight:500}.nzi input{width:100%}
+.nzr .ro{justify-content:flex-start;border-color:transparent;padding-left:0;min-height:44px}
+.nzfree{display:flex;gap:8px;flex-wrap:wrap}.nzfree>div{width:130px}.nzfree label{display:block;margin:0 0 3px;font-size:13px;color:var(--mute)}
+.nzf{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:12px}.nzf:empty{display:none}.nzf .tt{margin-left:auto;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+.shend details{margin-top:12px}.shend summary{cursor:pointer;color:var(--link);font-weight:700;min-height:32px;display:flex;align-items:center}.shend .sum{margin-top:6px}
+@media(max-width:600px){.shd{padding:10px 12px}.shs{font-size:14px;gap:2px 12px}.sumb{grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 4px}.sumb b{font-size:15px}.nzi.rc{grid-template-columns:1fr 1fr}.nzr{padding-left:10px}}
 .bar{position:fixed;left:260px;right:0;bottom:0;background:var(--nav);color:#fff;padding:12px clamp(16px,3vw,44px) calc(12px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 .bar div div{font-size:12px;color:#a9b4c9}
 .bar strong{font-size:20px;font-variant-numeric:tabular-nums}
@@ -445,73 +463,84 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
 <!-- ============ SHIFT CLOSING ============ -->
 <div id="v_shift" class="hide">
   <div class="top">
-    <div><h1 id="shiftH">New shift</h1><div class="sub" id="shiftSub"></div></div>
+    <div><h1 id="shiftH">New shift</h1><div class="sub" id="status"></div></div>
     <div class="tools">
       <button id="bNew">Next shift</button>
       <button class="p" id="bSave">Save shift</button>
     </div>
   </div>
 
-  <section style="margin-top:0">
-    <div class="grid">
+  <section class="shd" id="shd" style="margin-top:0">
+    <div class="shl"><div class="shs" id="shSum"></div><button class="lnk" id="shEdit" aria-expanded="false" aria-controls="shForm">✎ Change</button></div>
+    <div class="grid hide" id="shForm">
       <div><label for="f_date">Date</label><input id="f_date" type="date" data-f="date"></div>
       <div><label for="f_shift">Shift</label><select id="f_shift" data-f="shift"><option>Half shift (12 hrs)</option><option>Full shift (24 hrs)</option></select></div>
       <div><label for="f_cashier">Cashier</label><input id="f_cashier" data-f="cashier" list="empList" autocomplete="off"></div>
       <div class="pbx" id="pbBox"></div>
       <div style="grid-column:1/-1"><label id="nzLbl">Nozzles given to this cashier</label><div class="chips" id="nzChips" role="group" aria-labelledby="nzLbl"></div><p class="note" id="nzNote"></p></div>
     </div>
-    <p class="note" id="status"></p>
   </section>
 
-  <section>
+  <div class="sumb" id="sumb">
+    <div><small>Total sales</small><b id="sb_sales">₹0.00</b><i id="sb_L">0 L</i></div>
+    <div><small>UPI &amp; card</small><b id="sb_upi">₹0.00</b></div>
+    <div><small>Credit</small><b id="sb_cr">₹0.00</b></div>
+    <div><small>Cash collected</small><b id="sb_due">₹0.00</b></div>
+    <div><small id="sb_dl">Short / excess</small><b id="sb_diff">₹0.00</b></div>
+  </div>
+
+  <div id="shTabsTop"></div>
+  <div class="shtabs" id="shTabs" role="group" aria-label="Sections of this shift">
+    <button class="chip" data-tab="fuel" aria-pressed="true">Fuel</button><button class="chip" data-tab="lube" aria-pressed="false">Lube</button><button class="chip" data-tab="upi" aria-pressed="false">UPI &amp; card</button><button class="chip" data-tab="credit" aria-pressed="false">Credit</button><button class="chip" data-tab="exp" aria-pressed="false">Expense</button><button class="chip" data-tab="inc" aria-pressed="false">Income</button><button class="chip" data-tab="col" aria-pressed="false">Collection</button>
+  </div>
+
+  <section data-tab="fuel" class="shsec">
     <h2>Fuel sales <small>Litres <b id="t_fuelL">0</b> · ₹ <b id="t_fuel">0</b></small></h2>
     <div class="rates" id="rateLine"></div>
     <div id="rcBox"></div>
     <div id="s_fuel"></div>
-    <p class="note">Litres = closing reading − opening reading − testing. The opening is the last closing of that nozzle and is locked; it is typed in only for a nozzle's first shift. Rate comes from the rate table in Station setup.</p>
+    <div class="nzf" id="fuelBy"></div>
+    <p class="note">Type each nozzle's closing reading and the pump test. Litres = closing − opening − test. The opening is the last closing of that nozzle and is locked; it is typed in only for a nozzle's first shift. Rate comes from the rate table in Station setup.</p>
   </section>
 
-  <section>
+  <section data-tab="lube" class="shsec">
     <h2>Lube <small>₹ <b id="t_lube">0</b></small></h2>
     <div id="s_lube"></div>
     <p class="note">Sold = opening + receipt − closing. The opening is the stock left at the last closing and is locked; it is typed in only the first time an item is entered.</p>
   </section>
 
-  <section>
+  <section data-tab="upi" class="shsec">
     <h2>UPI &amp; card payments <small>₹ <b id="t_upi">0</b></small></h2>
     <div id="s_upi"></div>
     <p class="note" id="upiBy"></p>
   </section>
 
-  <section>
+  <section data-tab="credit" class="shsec">
     <h2>Credit <small>Litres <b id="t_crL">0</b> · ₹ <b id="t_cr">0</b></small></h2>
     <div id="s_credit"></div>
     <p class="note" id="crWarn"></p><p class="note" id="crDisc"></p>
   </section>
 
-  <div class="two">
-    <section><h2>Expense <small>₹ <b id="t_exp">0</b></small></h2><div id="s_exp"></div></section>
-    <section><h2>Income <small>₹ <b id="t_inc">0</b></small></h2><div id="s_inc"></div><p class="note">Pick the party when a credit customer pays at the bunk: it comes off their balance. Other income counts in total sales.</p></section>
-  </div>
+  <section data-tab="exp" class="shsec"><h2>Expense <small>₹ <b id="t_exp">0</b></small></h2><div id="s_exp"></div></section>
+  <section data-tab="inc" class="shsec"><h2>Income <small>₹ <b id="t_inc">0</b></small></h2><div id="s_inc"></div><p class="note">Pick the party when a credit customer pays at the bunk: it comes off their balance. Other income counts in total sales.</p></section>
 
-  <section>
-    <h2>Collection <small>₹ <b id="t_cash">0</b></small></h2>
+  <section data-tab="col" class="shsec">
+    <h2>Collection <small>₹ <b id="t_cash">0</b><span id="t_colD"></span></small></h2>
     <div id="s_col"></div>
     <p class="note" id="colNotes"></p>
   </section>
 
-  <section>
-    <h2>Summary</h2>
-    <div class="sum" id="sum"></div>
-    <div class="btns">
+  <section class="shend">
+    <div class="btns" style="margin-top:0">
       <button id="bCopy">Copy report</button>
       <button id="bPdf" class="hide dlonly">Save as PDF</button>
       <a class="btn" id="bWa" href="https://wa.me/" target="_blank" rel="noopener">Share on WhatsApp</a>
       <button id="bClear">Clear this shift</button>
     </div>
+    <details id="sumD"><summary>Full summary</summary><div class="sum" id="sum"></div></details>
   </section>
 
-  <div class="bar" id="bar">
+  <div class="bar hide" id="bar" aria-hidden="true">
     <div><div>Cash collected</div><strong id="b_due">0</strong></div>
     <div><div>Collection</div><strong id="b_cash">0</strong></div>
     <div class="res"><div>Short / excess</div><strong id="b_diff">0</strong></div>
@@ -1158,6 +1187,7 @@ function cellHtml(sec, c, row, i) {
     return `<td data-l="${c.l}"${c.w ? ` style="width:${c.w}"` : ''}><input ${attrs} value="${esc(row[c.k])}"${c.num ? ' type="number" inputmode="decimal" step="any"' : ''}${c.date ? ' type="date"' : ''}${c.list ? ` list="${c.list}"` : ''}${ph}></td>`;
 }
 function renderTable(sec) {
+  if (sec === 'fuel') return renderFuel();
   const d = T[sec], rows = S[sec];
   const head = d.cols.map(c => `<th${c.c ? ' class="r"' : ''}>${c.l}</th>`).join('') + '<th></th>';
   const body = rows.map((row, i) => (sec === 'fuel' || sec === 'credit' ? `<tr class="prow ${pcls(row.p)}">` : '<tr>') + d.cols.map(c => cellHtml(sec, c, row, i)).join('')
@@ -1201,7 +1231,44 @@ $('rcBox').addEventListener('click', e => {
   if (b.id === 'rcOff') { delete S.rc; S.fuel.forEach(r => delete r.mid); S.rates = rateFor(S.date); }
   renderRateLine(); renderTable('fuel'); calc();
 });
-function renderAll() { syncOpen(); renderHead(); Object.keys(T).forEach(renderTable); calc(); }
+function renderAll(fresh) { syncOpen(); if (fresh) shStart(); renderHead(); Object.keys(T).forEach(renderTable); calc(); applySh(); }
+// New shift shows one section at a time; shift details fold into one line
+let shTab = 'fuel', shOpen = false;
+function shStart(tab = 'fuel') { shTab = tab; shOpen = !String(S.cashier || '').trim(); }
+function paintShHead() {
+  const pb = pbNamesOf(S);
+  $('shSum').innerHTML = shOpen ? '<b>Shift details</b>' : [`<b>${esc(shortDate(S.date))}</b>`, esc(S.shift || ''), `Cashier <b>${esc(String(S.cashier || '').trim() || '—')}</b>`,
+    pb.length ? `Pump boy${pb.length > 1 ? 's' : ''} <b>${esc(pb.join(', '))}</b>` : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('');
+  const e = $('shEdit'); e.textContent = shOpen ? '✓ Done' : '✎ Change'; e.setAttribute('aria-expanded', shOpen);
+}
+function applySh() {
+  document.querySelectorAll('#shTabs [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === shTab));
+  document.querySelectorAll('#v_shift section[data-tab]').forEach(x => x.classList.toggle('hide', x.dataset.tab !== shTab));
+  $('shForm').classList.toggle('hide', !shOpen); paintShHead(); queueFit();
+}
+$('shEdit').onclick = () => { if (shOpen) pbRead(); shOpen = !shOpen; applySh(); if (!shOpen) calc(); };
+$('shTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  shTab = b.dataset.tab; applySh();
+  // keep the tabs at the top of the screen and the picked one in view
+  const y = $('shTabsTop').getBoundingClientRect().top; if (y < 0) window.scrollTo(0, scrollY + y);
+  const row = $('shTabs'), r = b.getBoundingClientRect(), pr = row.getBoundingClientRect();
+  if (r.left < pr.left || r.right > pr.right) row.scrollLeft += r.left - pr.left - 24;
+});
+// fuel: one compact block per nozzle (opening, closing, test), same inputs as the table
+function renderFuel() {
+  const cols = T.fuel.cols, C = k => cols.find(c => c.k === k);
+  const bare = (c, r, i) => cellHtml('fuel', c, r, i).replace(/^<td[^>]*>/, '').replace(/<\/td>$/, '');
+  const lab = (c, r, i) => c.fixed?.(r) ? `<span class="lb">${c.l}</span>` : `<label for="i_fuel_${i}_${c.k}">${c.l}</label>`;
+  const fld = (c, r, i) => `<div>${lab(c, r, i)}${bare(c, r, i)}</div>`;
+  $('s_fuel').innerHTML = S.fuel.length ? S.fuel.map((r, i) => {
+    const k = rowCalc('fuel', r), nm = r.nz ? rowNz(r) : 'row ' + (i + 1);
+    const head = r.nz ? `<span class="pb ${pcls(r.p)}" id="i_fuel_${i}_no">${esc(rowNz(r))}</span>` : `<span class="nzfree">${fld(C('no'), r, i)}${fld(C('p'), r, i)}</span>`;
+    const ins = ['or', 'mid', 'cr', 'test'].map(C).filter(Boolean).map(c => fld(c, r, i)).join('');
+    return `<div class="nzr prow ${pcls(r.p)}"><div class="nzh">${head}<span class="nzt"><b id="c_fuel_${i}_A">${fm(k.A)}</b><small><span id="c_fuel_${i}_L">${fl(k.L)} L</span> · ₹<span id="c_fuel_${i}_R">${fl(k.R)}</span></small></span>`
+      + `${isRO() ? '' : `<button class="x" data-del="fuel" data-i="${i}" aria-label="Remove ${esc(nm)}">×</button>`}</div><div class="nzi${S.rc ? ' rc' : ''}">${ins}</div></div>`;
+  }).join('') : `<p class="note">No nozzles picked for this cashier yet. Tap ✎ Change above and pick the nozzles.</p>`;
+}
 
 /* ---------- calculation ---------- */
 function totals() {
@@ -1228,7 +1295,9 @@ function calc() {
     const c = rowCalc(sec, r);
     for (const k of ['L', 'R', 'A']) { const e = $(`c_${sec}_${i}_${k}`); if (e) e.textContent = k === 'A' ? fm(c[k]) : fl(c[k]); }
     const lz = $(`c_${sec}_${i}_L`); if (lz && sec === 'fuel') lz.classList.toggle('neg', c.L < 0);
-    if (sec === 'fuel' && c.R2 !== undefined) {
+    // the nozzle blocks carry the unit, and say a rate-change split in one line
+    if (sec === 'fuel' && lz?.closest('.nzt')) { lz.textContent = fl(c.L) + ' L' + (c.R2 !== undefined ? ` (${fl(c.L1)} + ${fl(c.L2)})` : ''); if (c.R2 !== undefined) $(`c_fuel_${i}_R`).textContent = `${fm(c.R)} then ${fm(c.R2)}`; }
+    else if (sec === 'fuel' && c.R2 !== undefined) {
       const sm = t => `<small class="note" style="display:block;margin:0;font-weight:500">${t}</small>`;
       $(`c_fuel_${i}_R`).innerHTML = fm(c.R) + sm('then ' + fm(c.R2)); if (lz) lz.innerHTML = fl(c.L) + sm(`${fl(c.L1)} + ${fl(c.L2)}`);
     }
@@ -1262,7 +1331,16 @@ function calc() {
     + `<div class="res ${dc}"><span>${t.diff < -0.004 ? 'Short' : t.diff > 0.004 ? 'Excess' : 'Short / excess'}</span><span>${diffTxt(t.diff)}</span></div>`;
   $('b_due').textContent = fm(t.due); $('b_cash').textContent = fm(t.cash);
   const bd = $('b_diff'); bd.textContent = diffTxt(t.diff); bd.className = dc;
-  $('shiftSub').textContent = `${longDate(S.date)} · ${S.shift}`;
+  // the strip under the shift details, and the fuel by product line
+  const sb = (id, v) => $(id).textContent = '₹' + fm(v);
+  sb('sb_sales', t.sales); sb('sb_upi', t.digital); sb('sb_cr', t.cr); sb('sb_due', t.due);
+  $('sb_L').textContent = fl(t.fuelL) + ' L';
+  $('sb_dl').textContent = t.diff < -0.004 ? 'Short' : t.diff > 0.004 ? 'Excess' : 'Short / excess';
+  const sd = $('sb_diff'); sd.textContent = '₹' + fm(Math.abs(t.diff)); sd.className = dc;
+  $('t_colD').innerHTML = Math.abs(t.diff) > 0.004 ? ` · <b class="${dc}">${t.diff < 0 ? 'short' : 'excess'} ₹${fm(Math.abs(t.diff))}</b>` : '';
+  const bp = Object.entries(t.byP).filter(([, l]) => l);
+  $('fuelBy').innerHTML = bp.length > 1 ? bp.map(([p, l]) => `<span class="pb ${pcls(p)}">${esc(p)} ${fl(l)} L</span>`).join('') + `<span class="tt">₹${fm(t.fuel)}</span>` : '';
+  if ($('shSum')) paintShHead();
   lsSet(LS_DRAFT, S);
   return t;
 }
@@ -1301,7 +1379,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   if (e.target.matches('select[data-s]')) {
     setCell(e.target); calc();
-    if (e.target.dataset.k === 'p') { const c = pcls(e.target.value); e.target.className = 'pcsel ' + c; e.target.closest('tr').className = 'prow ' + c; }
+    if (e.target.dataset.k === 'p') { const c = pcls(e.target.value); e.target.className = 'pcsel ' + c; const w = e.target.closest('tr, .nzr'); if (w) w.className = (w.matches('.nzr') ? 'nzr ' : '') + 'prow ' + c; }
   }
   // a lube item entered before: its opening becomes the stock left last time, locked
   if (e.target.matches('input[data-s=lube][data-k=n]')) {
@@ -3626,7 +3704,7 @@ $('bCsv').onclick = async () => {
   const list = [...hist].sort((a, b) => (a.date + a.shift).localeCompare(b.date + b.shift));
   try { await dl.save({filename: 'dsr-shifts.csv', data: csvText(list)}); } catch { toast('Download was not saved'); }
 };
-$('bClear').onclick = async () => { if (await ask('Clear every entry on this shift? Saved shifts are not touched.')) { const id = S.id; S = blankShift(null, nzOf(S)); S.id = id; renderAll(); } };
+$('bClear').onclick = async () => { if (await ask('Clear every entry on this shift? Saved shifts are not touched.')) { const id = S.id; S = blankShift(null, nzOf(S)); S.id = id; renderAll(true); } };
 
 /* ---------- saving: this device first, then online ---------- */
 const strip = x => { const {_pending, ...doc} = x; return doc; };
@@ -3753,13 +3831,13 @@ $('bSave').onclick = async () => {
 };
 // the shift open in New shift was deleted: start a fresh one so none of its entries keep counting
 function dropOpen() {
-  S = blankShift(hist[0] || null); openFixed = null; lsSet(LS_DRAFT, S); renderAll(); statusLine();
+  S = blankShift(hist[0] || null); openFixed = null; lsSet(LS_DRAFT, S); renderAll(true); statusLine();
 }
 async function newShift() {
   const saved = hist.find(h => h.id === S.id);
   if (!saved && openHasData() && !await ask('This shift is not saved. Start a new one anyway?')) return false;
   const prev = saved || hist[0] || null;
-  S = blankShift(prev); renderAll(); statusLine();
+  S = blankShift(prev); renderAll(true); statusLine(); window.scrollTo(0, 0);
   toast(prev ? 'New shift — opening readings taken from last closing' : 'New shift started');
   return true;
 }
@@ -3767,7 +3845,7 @@ $('bNew').onclick = newShift;
 async function openShift(id) {
   const h = hist.find(x => x.id === id); if (!h) return;
   if (S.id !== id && !isSaved() && openHasData() && !await ask(`The shift you are entering now is not saved yet. If you ${isRO() ? 'open' : 'edit'} the shift of ${shortDate(h.date)}, what you entered is lost.`, '', {yes: isRO() ? 'Open shift' : 'Edit shift', no: 'Cancel'})) return;
-  S = norm(structuredClone(h)); openFixed = null; renderAll(); statusLine(); go('shift-closing'); window.scrollTo(0, 0);
+  S = norm(structuredClone(h)); openFixed = null; renderAll(true); statusLine(); go('shift-closing'); window.scrollTo(0, 0);
   if (monLocked(h.date)) toast(`${monName(h.date.slice(0, 7))} is locked · you can look at this shift but not change it`);
   else if (!isRO()) toast(`Editing the shift of ${shortDate(h.date)} · press Save changes when done`);
 }
@@ -3994,7 +4072,7 @@ const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({S, sf}));
 
 /* ---------- start ---------- */
-const start = d => { const s = d?.S || (d?.fuel ? d : null); if (s) S = norm(s); if (d?.sf) Object.assign(sf, d.sf); renderAll(); statusLine(); show(); };
+const start = d => { const s = d?.S || (d?.fuel ? d : null); if (s) S = norm(s); if (d?.sf) Object.assign(sf, d.sf); renderAll(true); statusLine(); show(); };
 hot?.ready ? hot.ready(start) : start(hot?.data);
 
 /* ---------- online storage ---------- */
