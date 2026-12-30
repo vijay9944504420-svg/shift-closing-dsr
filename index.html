@@ -87,7 +87,10 @@ tr.psub td{padding-top:0}
 .bk{display:flex;gap:10px;align-items:flex-start;min-width:0}
 a.back{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;color:var(--ink);flex:none;margin:-2px 0 0 -10px}
 a.back svg{width:24px;height:24px}a.back:hover{background:var(--in)}
-#caFilt{margin:18px 0 0}
+#caWait{max-width:360px;margin-bottom:16px}#caWait:disabled{cursor:default}#caWait[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+#caFilt{margin:0}
+#clrAc:not(.cashv) #cbPdf{display:none!important}
+.cbh{font-size:22px;margin:34px 0 14px;font-weight:800}
 .cadays{display:grid;gap:14px;margin-top:16px}
 details.cad{margin:0;padding:0;overflow:hidden}
 details.cad>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:18px 20px;color:var(--ink);font-weight:400;min-height:0}
@@ -308,7 +311,6 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
     <a href="#shift-closing" data-v="shift-closing"><span data-ic="pump"></span><span class="lg">New shift</span><span class="sh">New shift</span></a>
     <a href="#tank-stock" data-v="tank-stock"><span data-ic="drop"></span><span class="lg">Tank stock</span><span class="sh">Stock</span></a>
     <a href="#payment-clearing" data-v="payment-clearing" id="navClr"><span data-ic="swap"></span><span class="lg">Payment clearing</span><span class="sh">Clearing</span></a>
-    <a href="#cash-book" data-v="cash-book" id="navCash"><span data-ic="cash"></span><span class="lg">Cash book</span><span class="sh">Cash</span></a>
     <a href="#credit-parties" data-v="credit-parties"><span data-ic="users"></span><span class="lg">Credit parties</span><span class="sh">Parties</span></a>
     <a href="#attendance-salary" data-v="attendance-salary" id="navAtt"><span data-ic="cal"></span><span class="lg">Attendance &amp; salary</span><span class="sh">Attendance</span></a>
     <a href="#profit" data-v="profit" id="navPro"><span data-ic="rupee"></span><span class="lg">Profit</span><span class="sh">Profit</span></a>
@@ -478,11 +480,52 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
   <div id="clrAc" class="hide">
     <div class="top">
       <div class="bk"><a class="back" href="#payment-clearing" aria-label="Back to Payment clearing"><span data-ic="back"></span></a><div><h1 id="caTitle">Settlement</h1><div class="sub" id="caSub"></div></div></div>
-      <div class="tools"><span class="st bad hide" id="caLock">Month locked</span><input type="month" id="caMon" aria-label="Month"><button class="p" id="caAdd"></button></div>
+      <div class="tools"><span class="st bad hide" id="caLock">Month locked</span><input type="month" id="caMon" aria-label="Month"><button class="sm hide dlonly" id="cbPdf">Save as PDF</button><button class="p" id="caAdd"></button></div>
     </div>
-    <div class="stats" id="caStats"></div>
+    <button class="card stat" id="caWait"></button>
     <div class="chips" id="caFilt" role="group" aria-label="Show these days"></div>
     <div class="cadays" id="caDays"></div>
+    <div id="cashBk" class="hide">
+      <h2 class="cbh">Cash book</h2>
+  <div class="row2">
+      <div class="card" id="dpCard">
+        <div class="ch"><div><h2 id="dpTitle">Cash transaction</h2><p>Cash paid out of the station</p></div></div>
+        <div class="grid" style="margin-top:14px" id="dpForm">
+          <div><label for="dp_date">Date</label><input id="dp_date" type="date" data-dp="date"></div>
+          <div><label for="dp_kind">Type</label><select id="dp_kind" data-dp="kind"></select></div>
+          <div><label for="dp_cof">From the cash of</label><input id="dp_cof" type="date" data-dp="cof"><small class="hint">The day this cash was collected. The days above tally with it.</small></div>
+          <div id="dpX" style="display:contents"></div>
+          <div style="grid-column:1/-1"><div class="ngl">Notes paid out</div><div class="ngrid" id="dpNotes"></div><div class="ntot"><span>Amount</span><b id="dpTot">₹0.00</b></div><p class="note" id="dpOld" style="margin:4px 0 0"></p></div>
+          <div><label for="dp_ref">Slip / reference no</label><input id="dp_ref" data-dp="ref"></div>
+          <div style="grid-column:1/-1"><label for="dp_note">Note</label><input id="dp_note" data-dp="note"></div>
+        </div>
+        <p class="note" id="dpHelp"></p>
+        <div class="btns"><button class="p" id="dpSave">Save transaction</button><button id="dpReset">Clear form</button></div>
+      </div>
+      <div class="card" id="csCard">
+        <div class="ch"><div><h2>Cash in hand at start</h2><p>The cash at the station on the day this book starts</p></div></div>
+        <div class="grid" style="margin-top:14px">
+          <div><label for="cs_date">On the morning of</label><input id="cs_date" type="date"></div>
+          <div><label for="cs_amt">Cash in hand (₹)</label><input id="cs_amt" type="number" inputmode="decimal" step="any"></div>
+          <div style="grid-column:1/-1"><div class="ngl">Count by notes (fills the amount)</div><div class="ngrid" id="csNotes"></div></div>
+        </div>
+        <div class="btns"><button id="csSave">Save starting cash</button></div>
+        <p class="note" id="csNote"></p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div class="ch" style="border:0;padding-bottom:6px"><div><h2>Notes in hand</h2><p id="nhSub"></p></div></div>
+      <div class="scroll" id="nhTable"></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div class="ch" style="border:0;padding-bottom:6px"><div><h2>Day by day</h2><p>Days with cash in or out this month</p></div><button id="cbCopy">Copy cash book</button></div>
+      <div class="scroll" id="cbDays"></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div class="ch" style="border:0;padding-bottom:6px"><div><h2>Cash transactions</h2><p id="dpSub"></p></div></div>
+      <div class="scroll" id="dpList"></div>
+    </div>
+    </div>
   </div>
 </div>
 
@@ -495,53 +538,6 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
   <div class="stats" id="ptAge" style="margin-bottom:18px"></div>
   <div class="card"><div class="scroll" id="ptList"></div><p class="note" id="ptLoose"></p></div>
   <div id="ptDetail"></div>
-</div>
-
-<!-- ============ CASH BOOK ============ -->
-<div id="v_cash" class="hide">
-  <div class="top">
-    <div><h1>Cash book</h1><div class="sub">Cash from shifts and credit parties, less cash paid out</div></div>
-    <div class="tools"><span class="st mid hide" id="cbLock">Month locked</span><input id="cbMon" type="month" aria-label="Month"><button class="sm hide dlonly" id="cbPdf">Save as PDF</button></div>
-  </div>
-  <div class="stats" id="cbStats"></div>
-  <div class="row2">
-    <div class="card" id="dpCard">
-      <div class="ch"><div><h2 id="dpTitle">Cash transaction</h2><p>Cash paid out of the station</p></div></div>
-      <div class="grid" style="margin-top:14px" id="dpForm">
-        <div><label for="dp_date">Date</label><input id="dp_date" type="date" data-dp="date"></div>
-        <div><label for="dp_kind">Type</label><select id="dp_kind" data-dp="kind"></select></div>
-        <div><label for="dp_cof">From the cash of</label><input id="dp_cof" type="date" data-dp="cof"><small class="hint">The day this cash was collected. Payment clearing tallies each day with it.</small></div>
-        <div id="dpX" style="display:contents"></div>
-        <div style="grid-column:1/-1"><div class="ngl">Notes paid out</div><div class="ngrid" id="dpNotes"></div><div class="ntot"><span>Amount</span><b id="dpTot">₹0.00</b></div><p class="note" id="dpOld" style="margin:4px 0 0"></p></div>
-        <div><label for="dp_ref">Slip / reference no</label><input id="dp_ref" data-dp="ref"></div>
-        <div style="grid-column:1/-1"><label for="dp_note">Note</label><input id="dp_note" data-dp="note"></div>
-      </div>
-      <p class="note" id="dpHelp"></p>
-      <div class="btns"><button class="p" id="dpSave">Save transaction</button><button id="dpReset">Clear form</button></div>
-    </div>
-    <div class="card" id="csCard">
-      <div class="ch"><div><h2>Cash in hand at start</h2><p>The cash at the station on the day this book starts</p></div></div>
-      <div class="grid" style="margin-top:14px">
-        <div><label for="cs_date">On the morning of</label><input id="cs_date" type="date"></div>
-        <div><label for="cs_amt">Cash in hand (₹)</label><input id="cs_amt" type="number" inputmode="decimal" step="any"></div>
-        <div style="grid-column:1/-1"><div class="ngl">Count by notes (fills the amount)</div><div class="ngrid" id="csNotes"></div></div>
-      </div>
-      <div class="btns"><button id="csSave">Save starting cash</button></div>
-      <p class="note" id="csNote"></p>
-    </div>
-  </div>
-  <div class="card" style="margin-top:18px">
-    <div class="ch" style="border:0;padding-bottom:6px"><div><h2>Notes in hand</h2><p id="nhSub"></p></div></div>
-    <div class="scroll" id="nhTable"></div>
-  </div>
-  <div class="card" style="margin-top:18px">
-    <div class="ch" style="border:0;padding-bottom:6px"><div><h2>Day by day</h2><p>Days with cash in or out this month</p></div><button id="cbCopy">Copy cash book</button></div>
-    <div class="scroll" id="cbDays"></div>
-  </div>
-  <div class="card" style="margin-top:18px">
-    <div class="ch" style="border:0;padding-bottom:6px"><div><h2>Cash transactions</h2><p id="dpSub"></p></div></div>
-    <div class="scroll" id="dpList"></div>
-  </div>
 </div>
 
 <!-- ============ ATTENDANCE & SALARY ============ -->
@@ -1235,18 +1231,18 @@ async function copyText(txt, ok) {
 }
 
 /* ---------- views ---------- */
-const MGR_V = ['payment-clearing', 'cash-book', 'attendance-salary', 'profit'];
-const VIEWS = {'dashboard': 'v_dash', 'shift-closing': 'v_shift', 'tank-stock': 'v_stock', 'payment-clearing': 'v_clr', 'cash-book': 'v_cash', 'credit-parties': 'v_party', 'attendance-salary': 'v_att', 'profit': 'v_profit', 'saved-shifts': 'v_hist'};
+const MGR_V = ['payment-clearing', 'attendance-salary', 'profit'];
+const VIEWS = {'dashboard': 'v_dash', 'shift-closing': 'v_shift', 'tank-stock': 'v_stock', 'payment-clearing': 'v_clr', 'credit-parties': 'v_party', 'attendance-salary': 'v_att', 'profit': 'v_profit', 'saved-shifts': 'v_hist'};
 function show() {
   let h = location.hash.slice(1), sub = '';
   const m = h.match(/^payment-clearing\/(.+)$/); if (m) { h = 'payment-clearing'; try { sub = decodeURIComponent(m[1]); } catch { sub = ''; } }
+  if (h === 'cash-book') { h = 'payment-clearing'; sub = cashAcId(); history.replaceState(null, '', '#payment-clearing/' + encodeURIComponent(sub)); }
   if (h === 'rates') { openSetup(); history.replaceState(null, '', '#' + view); return; }
   view = VIEWS[h] ? h : 'dashboard';
   if (MGR_V.includes(view) && !isMgr()) view = 'dashboard';
   for (const [k, id] of Object.entries(VIEWS)) $(id).classList.toggle('hide', k !== view);
   document.querySelectorAll('.nav a[data-v]').forEach(a => { a.classList.toggle('on', a.dataset.v === view); a.toggleAttribute('aria-current', a.dataset.v === view); });
   if (view === 'payment-clearing') { if (sub !== clrAc) { clrOpen.clear(); clrFilt = 'all'; } clrAc = sub; }
-  if (view !== 'cash-book') dpBack = '';
   renderView(); queueFit();
   window.scrollTo(0, 0);
 }
@@ -1256,7 +1252,6 @@ function renderView() {
   if (view === 'payment-clearing') renderClr();
   if (view === 'credit-parties') renderParties();
   if (view === 'attendance-salary') renderAtt();
-  if (view === 'cash-book') renderCash();
   if (view === 'profit') renderProfit();
   if (view === 'saved-shifts') renderHist();
 }
@@ -1624,7 +1619,7 @@ const clrOpen = new Set();
 function renderClr() {
   const A = clrAcInfo(clrAc);
   if (clrAc && !A) { clrAc = ''; history.replaceState(null, '', '#payment-clearing'); }
-  $('clrHome').classList.toggle('hide', !!A); $('clrAc').classList.toggle('hide', !A);
+  $('clrHome').classList.toggle('hide', !!A); $('clrAc').classList.toggle('hide', !A); $('clrAc').classList.toggle('cashv', !!A?.cash); $('cashBk').classList.toggle('hide', !A?.cash);
   if (A) { renderClrAc(A); return; }
   const cash = cfg.accts.find(a => a.type === 'cash');
   $('acCards').innerHTML = [...(cash ? [{id: cash.id, type: 'cash'}] : []), ...banks()].map(a => {
@@ -1639,26 +1634,23 @@ function renderClr() {
 }
 function renderClrAc(A) {
   const cash = A.cash, first = clrMon + '-01', last = clrMon + '-' + String(daysIn(clrMon)).padStart(2, '0');
-  const PM = clrPeriods(A.id).filter(p => p.f <= last && p.t >= first), done = PM.filter(p => p.O.length), wait = PM.filter(p => !p.O.length);
-  const S = k => PM.reduce((t, p) => t + p[k], 0), dS = done.reduce((t, p) => t + p.d, 0), mon = monName(clrMon);
+  const PM = clrPeriods(A.id).filter(p => p.f <= last && p.t >= first), mon = monName(clrMon);
   $('caTitle').textContent = cash ? 'Cash in hand' : A.n + ' settlement';
-  $('caSub').textContent = A.sub;
+  $('caSub').textContent = cash ? `₹${fm(cashNow())} in hand now` : A.sub;
   $('caMon').value = clrMon; lockPill('caLock', clrMon);
   $('caAdd').innerHTML = ic('plus') + (cash ? ' Bank deposit' : ' Settlement');
-  const st = (c, i, l, v, sub) => `<div class="card stat"><div class="ico ${c}">${ic(i)}</div><div><div class="l">${l}</div><div class="v">${v}</div><div class="c">${esc(sub)}</div></div></div>`;
-  const dv = `<span class="${clrCls(dS, cash)}">${near0(dS) ? '₹0' : (dS > 0 ? '+' : '−') + '₹' + f0(Math.abs(dS))}</span>`;
-  $('caStats').innerHTML = [
-    st('tg', cash ? 'cash' : 'qr', 'Collected', '₹' + f0(S('c')), `${mon} · ${PM.filter(p => p.E.length).length} day${PM.filter(p => p.E.length).length === 1 ? '' : 's'}`),
-    st('tb', 'swap', cash ? 'Deposited or paid out' : 'Settled', '₹' + f0(S('g')), cash ? `₹${f0(PM.reduce((t, p) => t + p.O.filter(o => txKind(o.x) === 'deposit').reduce((a, o) => a + o.g, 0), 0))} to bank` : S('chg') ? `+ ₹${f0(S('chg'))} charges cut` : 'received in bank'),
-    st(near0(dS) ? 'tg' : 'tr', 'rupee', cash ? 'Difference on deposited days' : 'Difference on settled days', dv, near0(dS) ? (done.length ? 'all tallied' : 'nothing settled yet') : dS > 0 ? 'more than collected' : cash ? 'still in hand' : 'less than collected'),
-    st('ty', 'clock', cash ? 'Not deposited yet' : 'Waiting for settlement', '₹' + f0(wait.reduce((t, p) => t + p.c, 0)), `${wait.length} day${wait.length === 1 ? '' : 's'}`)
-  ].join('');
   const F = [['all', 'All'], ['wait', cash ? 'Not deposited' : 'No settlement yet'], ['short', cash ? 'In hand' : 'Short'], ['extra', 'Extra'], ['ok', 'Tallied']];
   const cnt = k => k === 'all' ? PM.length : PM.filter(p => p.st.k === k).length;
   if (clrFilt !== 'all' && !cnt(clrFilt)) clrFilt = 'all';
   $('caFilt').innerHTML = F.filter(([k]) => k === 'all' || cnt(k)).map(([k, l]) => `<button class="chip" data-caf="${k}" aria-pressed="${k === clrFilt}">${esc(l)} · ${cnt(k)}</button>`).join('');
+  // the one total: how many days are still not settled
+  const w = cnt('wait');
+  $('caWait').innerHTML = `<div class="ico ${w ? 'ty' : 'tg'}">${ic('clock')}</div><div><div class="l">${cash ? 'Days not deposited' : 'Days not settled'}</div><div class="v">${w} day${w === 1 ? '' : 's'}</div><div class="c">${w ? `in ${esc(mon)} · tap to see them` : `every day ${cash ? 'deposited' : 'settled'} in ${esc(mon)}`}</div></div>`;
+  $('caWait').setAttribute('aria-pressed', String(clrFilt === 'wait'));
+  $('caWait').disabled = !w;
   const L = PM.filter(p => clrFilt === 'all' || p.st.k === clrFilt);
   $('caDays').innerHTML = L.length ? L.map(p => clrCard(A, p)).join('') : `<p class="empty">Nothing collected or ${cash ? 'deposited' : 'settled'} in ${esc(mon)}.</p>`;
+  if (cash) { cbMon = clrMon; renderCash(); }
 }
 function clrCard(A, p) {
   const cash = A.cash, multi = p.f !== p.t;
@@ -1709,6 +1701,7 @@ function clrCard(A, p) {
 function clrNext(A) { const P = clrPeriods(A.id), w = P.find(p => !p.O.length && p.c > 0.004); return w ? [w.f, w.t] : [today(), today()]; }
 $('acCards').addEventListener('click', e => { const b = e.target.closest('[data-clr]'); if (b) go('payment-clearing/' + encodeURIComponent(b.dataset.clr)); });
 $('caMon').addEventListener('input', e => { if (e.target.value) { clrMon = e.target.value; clrFilt = 'all'; renderClr(); } });
+$('caWait').onclick = () => { clrFilt = clrFilt === 'wait' ? 'all' : 'wait'; renderClr(); };
 $('caFilt').addEventListener('click', e => { const b = e.target.closest('[data-caf]'); if (b) { clrFilt = b.dataset.caf; renderClr(); } });
 $('caDays').addEventListener('toggle', e => { const d = e.target.closest?.('details.cad'); if (d) d.open ? clrOpen.add(d.dataset.k) : clrOpen.delete(d.dataset.k); }, true);
 $('caAdd').onclick = () => { const A = clrAcInfo(clrAc); if (!A) return; const [f, t] = clrNext(A); A.cash ? cashFromClr(t) : openSet({from: f, to: t}); };
@@ -1717,7 +1710,7 @@ $('caDays').addEventListener('click', async e => {
   const A = clrAcInfo(clrAc); if (!A) return;
   if (b.dataset.caadd) { const [f, t] = b.dataset.caadd.split('|'); A.cash ? cashFromClr(t) : openSet({from: f, to: t}); return; }
   const id = b.dataset.caedit || b.dataset.cadel, x = id && store.settles.find(y => y.id === id); if (!x) return;
-  if (A.cash) { dpBack = location.hash.slice(1); b.dataset.caedit ? dpEdit(id) : dpDel(id); return; }
+  if (A.cash) { b.dataset.caedit ? dpEdit(id) : dpDel(id); return; }
   if (b.dataset.caedit) { openSet({id: x.id, ac: x.ac, from: x.from || x.date, to: x.to || x.from || x.date, date: x.date, net: x.net ?? '', chg: x.chg ?? '', ref: x.ref || ''}); return; }
   if (lockStop(x.date)) return;
   if (await ask('Delete this settlement? Those days go back to waiting for settlement.', '', {yes: 'Delete', no: 'Cancel'})) { await del('settles', id); toast('Settlement deleted'); }
@@ -1725,8 +1718,7 @@ $('caDays').addEventListener('click', async e => {
 // a bank deposit from a day's cash: the cash book form, with the day filled in
 function cashFromClr(day) {
   Object.assign(dp, DP0(), {kind: 'deposit', date: today() > day ? today() : day, cof: day});
-  dpBack = location.hash.slice(1); fillDp(); go('cash-book');
-  setTimeout(() => { $('dpCard').scrollIntoView({behavior: 'smooth', block: 'start'}); $('dp_bank')?.focus({preventScroll: true}); }, 80);
+  fillDp(); $('dpCard').scrollIntoView({behavior: 'smooth', block: 'start'}); $('dp_bank')?.focus({preventScroll: true});
 }
 // the settlement form
 const stf = {id: '', ac: '', from: '', to: '', date: '', net: '', chg: '', ref: ''};
@@ -1787,7 +1779,6 @@ function notesAt(date, skipId) {
 }
 // count inputs for each note; hints show what is in hand
 const noteGrid = (pfx, o) => NK.map(k => `<div><label for="${pfx}_${k}">${k === 'coins' ? 'Coins ₹' : nkL(k) + ' ×'}</label><input id="${pfx}_${k}" type="number" inputmode="${k === 'coins' ? 'decimal' : 'numeric'}" min="0" step="${k === 'coins' ? 'any' : '1'}" data-nk="${k}" value="${esc(o?.[k] ?? '')}"><small id="${pfx}_h_${k}"></small></div>`).join('');
-let dpBack = '';
 const DP0 = () => ({id: '', kind: 'deposit', date: today(), cof: '', net: '', bank: '', ref: '', note: '', party: '', et: '', emp: '', mon: '', uac: '', uk: '', tid: '', ...Object.fromEntries(NK.map(k => [k, '']))});
 const dp = DP0();
 const isCashAc = id => id === 'cash' || acct(id)?.type === 'cash';
@@ -1864,16 +1855,8 @@ function fillDp() {
   $('dpSave').textContent = dp.id ? 'Save changes' : 'Save transaction';
 }
 function renderCash() {
-  $('cbMon').value = cbMon; lockPill('cbLock', cbMon);
   const B = cashBook(cbMon), mon = new Date(cbMon + '-01T00:00').toLocaleDateString('en-IN', {month: 'long', year: 'numeric'});
   const D = cashTx().filter(x => x.date.slice(0, 7) === cbMon).sort((a, b) => b.date.localeCompare(a.date) || String(b.savedAt).localeCompare(String(a.savedAt)));
-  const toBank = D.filter(x => txKind(x) === 'deposit').reduce((a, x) => a + n(x.net), 0);
-  $('cbStats').innerHTML = [
-    ['ty', 'cash', 'Cash in hand now', '₹' + f0(cashNow()), 'not yet paid out'],
-    ['tg', 'pump', 'From shifts', '₹' + f0(B.tin), 'collections in ' + mon],
-    ['tb', 'users', 'From credit parties', '₹' + f0(B.tparty), 'cash payments in ' + mon],
-    ['tr', 'swap', 'Cash out', '₹' + f0(B.tout), `₹${f0(toBank)} to bank · ${D.length} transaction${D.length === 1 ? '' : 's'}`]
-  ].map(([c, i, l, v, sub]) => `<div class="card stat"><div class="ico ${c}">${ic(i)}</div><div><div class="l">${l}</div><div class="v">${v}</div><div class="c">${esc(sub)}</div></div></div>`).join('');
   $('cbDays').innerHTML = B.rows.length ? `<table class="tbl stack"><thead><tr><th>Date</th><th class="r">Opening</th><th class="r">From shifts</th><th class="r">From parties</th><th class="r">Cash out</th><th class="r">Cash in hand</th></tr></thead><tbody>`
     + B.rows.map(r => `<tr><td data-l="Date">${esc(shortDate(r.d))}</td><td class="r" data-l="Opening">${fm(r.op)}</td><td class="r" data-l="From shifts">${r.in ? fm(r.in) : '-'}</td><td class="r" data-l="From parties">${r.party ? fm(r.party) : '-'}</td><td class="r" data-l="Cash out">${r.out ? fm(r.out) : '-'}</td><td class="r" data-l="Cash in hand"><b>${fm(r.cl)}</b></td></tr>`).join('')
     + `<tr class="tot"><td data-l="">Total</td><td class="r" data-l="Opening">${fm(B.open)}</td><td class="r" data-l="From shifts">${fm(B.tin)}</td><td class="r" data-l="From parties">${fm(B.tparty)}</td><td class="r" data-l="Cash out">${fm(B.tout)}</td><td class="r" data-l="Cash in hand"><b>${fm(B.close)}</b></td></tr></tbody></table>`
@@ -1900,7 +1883,6 @@ function renderCash() {
   $('csNote').textContent = cfg.cash?.date ? `The book counts from ${shortDate(cfg.cash.date)}, starting with ₹${fm(n(cfg.cash.amt))}.` : 'Without a starting amount, the book counts every collection from the first shift, starting at ₹0.';
   if (!$('dpForm').contains(document.activeElement)) { renderDpX(); dpNotesPaint(); }
 }
-$('cbMon').addEventListener('input', e => { if (e.target.value) { cbMon = e.target.value; renderCash(); } });
 $('dpForm').addEventListener('input', e => {
   const nk = e.target.dataset.nk; if (nk) { dp[nk] = e.target.value; dpNotesPaint(); return; }
   const k = e.target.dataset.dp; if (!k) return; const v = e.target.value;
@@ -1910,7 +1892,7 @@ $('dpForm').addEventListener('input', e => {
   if (k === 'et') { const was = payKind(dp.et); dp.et = v; const pk = payKind(v); if (pk !== was) { dp.emp = ''; dp.mon = pk ? payMonDefault(pk, dp.date || today()) : ''; renderDpX(); if (pk) $('dp_emp')?.focus(); } else renderDpX(); return; }
   dp[k] = v;
 });
-$('dpReset').onclick = () => { Object.assign(dp, DP0()); dpBack = ''; fillDp(); };
+$('dpReset').onclick = () => { Object.assign(dp, DP0()); fillDp(); };
 $('dpSave').onclick = async () => {
   const k = dp.kind, pk = payKind(dp.et), old0 = dp.id && store.settles.find(x => x.id === dp.id), amt = notesAmt(dp);
   if (NK.some(f => n(dp[f]) < 0)) { toast('Note counts cannot be below 0'); return; }
@@ -1929,15 +1911,12 @@ $('dpSave').onclick = async () => {
   ['bank', 'party', 'et', 'emp', 'mon', 'uac', 'uk', 'tid'].forEach(f => { if (keep.includes(f)) rec[f] = String(dp[f] || '').trim(); else delete rec[f]; });
   NK.forEach(f => { if (n(dp[f])) rec[f] = String(dp[f]); else delete rec[f]; });
   await put('settles', rec);
-  toast(CK[k] + ' saved'); const back = dpBack; $('dpReset').onclick(); if (back) go(back);
+  toast(CK[k] + ' saved'); $('dpReset').onclick();
 };
 function dpEdit(id) {
   const x = store.settles.find(y => y.id === id); if (!x) return;
-  const back = dpBack;
   Object.assign(dp, DP0(), {id: x.id, kind: txKind(x), date: x.date, cof: x.from && x.from !== x.date ? x.from : '', net: x.net, ref: x.ref || '', note: x.note || '', bank: x.bank || '', party: x.party || '', et: x.et || '', emp: x.emp || '', mon: x.mon || '', uac: x.uac || '', uk: x.uk || '', tid: x.tid || '', ...Object.fromEntries(NK.map(k => [k, x[k] || '']))});
-  fillDp();
-  if (view !== 'cash-book') { dpBack = back; go('cash-book'); }
-  setTimeout(() => $('dpCard').scrollIntoView({behavior: 'smooth', block: 'start'}), view === 'cash-book' ? 0 : 80);
+  fillDp(); $('dpCard').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 async function dpDel(id) {
   const x = store.settles.find(y => y.id === id), k = x ? txKind(x) : 'deposit';
