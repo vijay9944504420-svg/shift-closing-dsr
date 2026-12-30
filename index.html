@@ -308,6 +308,20 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-
 
 .ctip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px #0002;white-space:nowrap;z-index:2;font-variant-numeric:tabular-nums}
 /* tanks in Station setup */
+.ptw{container-type:inline-size}.ptm{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:18px;align-items:start}
+.ptl{padding:10px}.ptl input{margin-bottom:8px}.ptl .note{margin:8px 6px 4px}
+.ptli{list-style:none;margin:0;padding:0;counter-reset:pt}.ptli li{counter-increment:pt}
+.pti{width:100%;display:flex;align-items:center;gap:10px;border:0;border-radius:10px;background:none;padding:10px;min-height:52px;text-align:left}
+.pti::before{content:counter(pt) '.';color:var(--mute);font-size:14px;min-width:20px}.pti .pn{flex:1;font-weight:600;min-width:0;overflow-wrap:anywhere}.pti .pn small{display:block;font-weight:500;font-size:12px}
+.pti b{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}.pti:hover{background:var(--in)}.pti[aria-current=true]{background:var(--gt);box-shadow:inset 3px 0 0 var(--acc)}
+.ptbk{border:0;background:none;padding:0 4px;min-height:40px;color:var(--link);font-weight:600;display:inline-flex;align-items:center;gap:4px;margin-bottom:6px}.ptbk svg{width:18px;height:18px}.ptall{display:none}
+.pcard .pct{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.pcard small{display:block;color:var(--mute);font-size:13px}
+.pnm{font-size:22px;display:inline-flex;align-items:center;gap:4px;min-height:40px}.pnm svg{width:20px;height:20px}
+.ppl{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute)}.ppa{width:54px;height:54px;min-height:54px;border-radius:50%;padding:0;font-size:30px;line-height:1;font-weight:500}
+.pcg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px 16px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.pcg b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.pcg div:last-child b{font-size:22px}
+.ptm.full{grid-template-columns:minmax(0,1fr)}.ptm.full .ptl{display:none}
+@container (max-width:620px){.ptm{grid-template-columns:1fr}.ptm.sel .ptl{display:none}.ptm:not(.sel) #ptDetail{display:none}.ptall{display:inline-flex}}
 .stf{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.stf>div{flex:1 1 150px;max-width:220px}.stf label{margin:0 0 4px}
 .sts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px 4px;background:var(--in);border-radius:12px;padding:12px 8px;margin-top:14px;text-align:center}
 .sts small{display:block;color:var(--mute);font-size:13px}.sts b{display:block;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}.sts i{display:block;font-style:normal;color:var(--mute);font-size:12px;margin-top:2px}
@@ -598,8 +612,10 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
     <div><h1>Credit parties</h1><div class="sub" id="ptSub"></div></div>
     <div class="tools"><button class="hide dlonly" id="ptPdf" data-pdf="dues"><span data-ic="file"></span> PDF</button><a class="btn" id="ptWa" data-wa="dues" href="https://wa.me/" target="_blank" rel="noopener"><span data-ic="chat"></span> WhatsApp</a><button class="hide fsonly" id="ptShare" data-spdf="dues"><span data-ic="share"></span> Share PDF</button><button class="p" id="ptAdd">+ Add party</button></div>
   </div>
-  <div class="card"><div class="scroll" id="ptList"></div><p class="note" id="ptLoose"></p></div>
-  <div id="ptDetail"></div>
+  <div class="ptw"><div class="ptm" id="ptMain">
+    <div class="card ptl"><input type="search" id="ptFind" class="hide" placeholder="Find a party" aria-label="Find a party"><div id="ptList"></div><p class="note" id="ptLoose"></p></div>
+    <div id="ptDetail"></div>
+  </div></div>
 </div>
 
 <!-- ============ ATTENDANCE & SALARY ============ -->
@@ -698,6 +714,16 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
   </div>
 </dialog>
 
+<dialog id="dPay" aria-labelledby="ppTitle" style="max-width:min(480px,96vw)">
+  <div class="adh"><div><h2 id="ppTitle">Record a payment</h2><p class="note" id="ppSub"></p></div><button class="x" id="ppClose" aria-label="Close">×</button></div>
+  <div class="grid" style="margin-top:4px">
+    <div><label for="pp_date">Date</label><input id="pp_date" type="date"></div>
+    <div><label for="pp_amt">Amount (₹)</label><input id="pp_amt" type="number" inputmode="decimal" step="any"></div>
+    <div><label for="pp_mode">Mode</label><select id="pp_mode"></select></div>
+    <div><label for="pp_ref">Reference</label><input id="pp_ref" placeholder="Cheque / UTR no"></div>
+  </div>
+  <div class="btns"><button class="p" id="ppSave">Save payment</button><button id="ppCancel">Cancel</button></div>
+</dialog>
 <dialog id="dAtt" aria-labelledby="adTitle" style="max-width:min(640px,96vw)">
   <div class="adh"><div><h2 id="adTitle">Employee</h2><p class="note" id="adSub"></p></div><button class="x" id="adClose" aria-label="Close">×</button></div>
   <h3 class="adt">Attendance</h3>
@@ -1316,8 +1342,11 @@ function show() {
   const m = h.match(/^payment-clearing\/(.+)$/); if (m) { h = 'payment-clearing'; try { sub = decodeURIComponent(m[1]); } catch { sub = ''; } }
   if (h === 'cash-book') { h = 'payment-clearing'; sub = cashAcId(); history.replaceState(null, '', '#payment-clearing/' + encodeURIComponent(sub)); }
   if (h === 'rates') { openSetup(); history.replaceState(null, '', '#' + view); return; }
+  const was = view;
   view = VIEWS[h] ? h : 'dashboard';
   if (MGR_V.includes(view) && !isMgr()) view = 'dashboard';
+  // Credit parties always opens on the list
+  if (view === 'credit-parties' && was !== view) try { selP = null; ptMode = 'card'; } catch {}
   for (const [k, id] of Object.entries(VIEWS)) $(id).classList.toggle('hide', k !== view);
   document.querySelectorAll('.nav a[data-v]').forEach(a => { a.classList.toggle('on', a.dataset.v === view); a.toggleAttribute('aria-current', a.dataset.v === view); });
   if (view === 'payment-clearing') { if (sub !== clrAc) { clrOpen.clear(); clrFilt = 'all'; } clrAc = sub; }
@@ -2077,24 +2106,81 @@ function renderParties() {
   const tot2 = ps.reduce((t, p) => t + ptBal(p), 0);
   $('ptSub').textContent = ps.length ? `${ps.length} part${ps.length === 1 ? 'y' : 'ies'} · ₹${fm(tot2)} outstanding` : 'Add the transporters and fleet customers you give credit to';
   $('ptAdd').classList.toggle('hide', !isMgr());
-  $('ptList').innerHTML = ps.length ? `<table class="tbl stack"><thead><tr><th>Party</th><th>Phone</th><th class="r">Vehicles</th><th class="r">Credit limit</th><th>Discount now</th><th class="r">Balance</th><th>Last sale</th></tr></thead><tbody>` + ps.map(p => {
-    const b = ptBal(p), last = ptSales(p).map(x => x.d).sort().pop(), over = n(p.limit) > 0 && b > n(p.limit);
-    return `<tr><td data-l="Party"><button class="lnk" data-pick="${esc(p.id)}">${esc(p.name)}</button></td><td data-l="Phone">${esc(p.phone || '-')}</td><td class="r" data-l="Vehicles">${vehicles(p).length}</td><td class="r" data-l="Credit limit">${n(p.limit) ? fm(n(p.limit)) : '-'}</td><td data-l="Discount now">${discNow(p)}</td><td class="r ${over ? 'neg' : ''}" data-l="Balance"><b>${fm(b)}</b>${over ? '<br><small>over limit</small>' : ''}</td><td data-l="Last sale">${esc(shortDate(last) || '-')}</td></tr>`;
-  }).join('') + '</tbody></table>' : '<p class="empty">No credit parties yet.</p>';
+  renderPtList(ps);
   const loose = shiftsAll().flatMap(s => (s.credit || []).filter(r => n(r.l) && !r.party && !store.parties.some(p => (p.name || '').trim().toLowerCase() === (r.t || '').trim().toLowerCase())).map(r => creditAmt(s, r)));
   $('ptLoose').textContent = loose.length ? `₹${fm(loose.reduce((a, b) => a + b, 0))} of credit in ${loose.length} shift ${loose.length === 1 ? 'entry has' : 'entries have'} no party picked. Open those shifts and pick the party.` : '';
-  if (selP && selP !== 'new' && !partyById(selP)) { selP = null; $('ptDetail').innerHTML = ''; }
-  if (selP && selP !== 'new') renderStmt();
+  if (selP && selP !== 'new' && !partyById(selP)) selP = null;
+  // an open form is left alone while it is being filled in
+  if (ptMode === 'stmt' && selP && $('ptStmt')) renderStmt(); else if (ptMode !== 'edit' || !selP) renderPtDetail();
 }
+// the list of parties: tap one to see it
+function renderPtList(ps = [...store.parties].sort((a, b) => a.name.localeCompare(b.name))) {
+  const q = ($('ptFind').value || '').trim().toLowerCase(), L = q ? ps.filter(p => (p.name + ' ' + (p.phone || '') + ' ' + (p.veh || '')).toLowerCase().includes(q)) : ps;
+  $('ptFind').classList.toggle('hide', ps.length <= 8 && !q);
+  $('ptList').innerHTML = ps.length ? (L.length ? `<ol class="ptli">` + L.map(p => {
+    const b = ptBal(p), over = n(p.limit) > 0 && b > n(p.limit);
+    return `<li><button class="pti" data-pick="${esc(p.id)}" aria-current="${p.id === selP}"><span class="pn">${esc(p.name)}${over ? '<small class="neg">over limit</small>' : ''}</span><b class="${over ? 'neg' : ''}">₹${fm(b)}</b></button></li>`;
+  }).join('') + '</ol>' : '<p class="empty">No party found.</p>') : '<p class="empty">No credit parties yet.</p>';
+  $('ptMain').classList.toggle('sel', !!selP); $('ptMain').classList.toggle('full', !!selP && ptMode !== 'card');
+}
+// the picked party: its card, its details, or its statement
+let ptMode = 'card';
+function showParty(id, mode = 'card') {
+  if (selP !== id) stF = null;
+  selP = id; ptMode = id === 'new' ? 'edit' : mode;
+  renderPtList(); renderPtDetail();
+  if (matchMedia('(max-width:900px)').matches || mode !== 'card') $('ptDetail').scrollIntoView({block: 'start'});
+}
+function renderPtDetail() {
+  const box = $('ptDetail'), p = selP && selP !== 'new' ? partyById(selP) : null;
+  $('ptMain').classList.toggle('sel', !!selP); $('ptMain').classList.toggle('full', !!selP && ptMode !== 'card');
+  if (!selP || (!p && selP !== 'new')) { selP = null; box.innerHTML = store.parties.length ? '<div class="card ptph"><p class="empty">Tap a party to see its balance, record a payment or open its statement.</p></div>' : ''; return; }
+  if (ptMode === 'edit') { openParty(selP); return; }
+  const back = `<button class="ptbk" data-pmode="card">${ic('back')} ${esc(p.name)}</button>`;
+  if (ptMode === 'stmt') { box.innerHTML = back + '<div class="card" id="ptStmt"></div>'; renderStmt(); return; }
+  const b = ptBal(p), over = n(p.limit) > 0 && b > n(p.limit), lp = ptPays(p).map(x => x.date).sort().pop();
+  const cell = (l, v, c = '') => `<div><small>${l}</small><b class="${c}">${v}</b></div>`;
+  box.innerHTML = `<button class="ptbk ptall" data-pmode="list">${ic('back')} All parties</button><div class="card pcard">
+    <div class="pct"><div><small>Party</small><button class="lnk pnm" data-pmode="edit" title="Customer details">${esc(p.name)} ${ic('chev')}</button></div>
+      ${isMgr() ? `<div class="ppl"><button class="p ppa" id="ptPay" aria-label="Record a payment">+</button><span>Payment</span></div>` : ''}</div>
+    <div class="pcg">${cell('Phone', esc(p.phone || '-'))}${cell('Credit limit', n(p.limit) ? fm(n(p.limit)) : '-')}${cell('Discount now', discNow(p))}${cell('Balance', '₹' + fm(b), over ? 'neg' : '')}</div>
+    ${over ? `<p class="note warn" style="margin:12px 0 0">Over the credit limit by ₹${fm(b - n(p.limit))}.</p>` : ''}
+    <p class="note" style="margin:12px 0 0">${lp ? `Last payment ${esc(shortDate(lp))}` : 'No payment yet'}</p>
+    <div class="btns"><button class="p" data-pmode="stmt">${ic('file')} Statement</button><button data-pmode="edit">Customer details</button></div>
+  </div>`;
+}
+$('ptFind').addEventListener('input', () => renderPtList());
+$('ptDetail').addEventListener('click', e => {
+  const b = e.target.closest('[data-pmode]'); if (!b) return;
+  const m = b.dataset.pmode;
+  if (m === 'list') { selP = null; renderPtList(); renderPtDetail(); $('ptMain').scrollIntoView({block: 'start'}); return; }
+  ptMode = m; renderPtDetail(); $('ptDetail').scrollIntoView({block: 'start'});
+});
+// + record a payment
+function openPay() {
+  const p = partyById(selP); if (!p || !isMgr()) return;
+  $('ppSub').textContent = `${p.name} · balance ₹${fm(ptBal(p))}`;
+  $('pp_mode').innerHTML = MODES.map(m => `<option>${m}</option>`).join('');
+  $('pp_date').value = today(); $('pp_amt').value = ''; $('pp_ref').value = '';
+  $('dPay').showModal(); $('pp_amt').focus();
+}
+$('ptDetail').addEventListener('click', e => { if (e.target.closest('#ptPay')) openPay(); });
+$('ppClose').onclick = $('ppCancel').onclick = () => $('dPay').close();
+$('ppSave').onclick = async () => {
+  const amt = $('pp_amt').value, d = $('pp_date').value || today(); if (!n(amt)) { toast('Enter the amount'); $('pp_amt').focus(); return; }
+  if (lockStop(d)) return;
+  await put('pays', {id: uid(), party: selP, date: d, amt, mode: $('pp_mode').value, ref: $('pp_ref').value, savedAt: new Date().toISOString()});
+  $('dPay').close(); toast(`Payment of ₹${fm(n(amt))} saved`);
+};
 function openParty(id) {
   if (selP !== id) stF = null;
-  selP = id;
+  selP = id; ptMode = 'edit'; $('ptMain').classList.add('sel', 'full');
   const p = id === 'new' ? {name: '', phone: '', gst: '', limit: '', ob: '', obDate: today(), veh: '', note: ''} : partyById(id);
   if (!p) return;
   const dis = isMgr() ? '' : ' disabled';
   const f = (k, l, extra = '') => `<div><label for="pf_${k}">${l}</label><input id="pf_${k}" value="${esc(p[k] ?? '')}"${extra}${dis}></div>`;
-  $('ptDetail').innerHTML = `${id !== 'new' ? '<div class="card" id="ptStmt" style="margin-bottom:18px"></div>' : ''}<div class="row2">
-    <div class="card"><div class="ch"><div><h2>${id === 'new' ? 'New party' : esc(p.name)}</h2><p>Start from today's balance; there is no need to enter old history</p></div></div>
+  $('ptDetail').innerHTML = `${id !== 'new' ? `<button class="ptbk" data-pmode="card">${ic('back')} ${esc(p.name)}</button>` : ''}
+    <div class="card"><div class="ch"><div><h2>${id === 'new' ? 'New party' : 'Customer details'}</h2><p>${id === 'new' ? 'Start from today\'s balance; there is no need to enter old history' : esc(p.name)}</p></div></div>
       <div class="grid" style="margin-top:14px">
         ${f('name', 'Party name')}${f('phone', 'Phone', ' inputmode="tel"')}${f('gst', 'GSTIN')}
         ${f('limit', 'Credit limit (₹)', ' type="number" inputmode="decimal" step="any"')}
@@ -2109,19 +2195,8 @@ function openParty(id) {
       ${isMgr() ? '<button class="add" id="pdAdd">+ Add discount</button>' : ''}
       ${isMgr() ? `<div class="btns"><button class="p" id="pfSave">Save party</button>${id !== 'new' ? '<button id="pfDel">Delete party</button>' : ''}<button id="pfClose">Close</button></div>` : '<div class="btns"><button id="pfClose">Close</button></div>'}
     </div>
-    ${id !== 'new' && isMgr() ? `<div class="card"><div class="ch"><div><h2>Record a payment</h2><p>Money received from this party</p></div></div>
-      <div class="grid" style="margin-top:14px">
-        <div><label for="pp_date">Date</label><input id="pp_date" type="date" value="${today()}"></div>
-        <div><label for="pp_amt">Amount (₹)</label><input id="pp_amt" type="number" inputmode="decimal" step="any"></div>
-        <div><label for="pp_mode">Mode</label><select id="pp_mode">${MODES.map(m => `<option>${m}</option>`).join('')}</select></div>
-        <div><label for="pp_ref">Reference</label><input id="pp_ref" placeholder="Cheque / UTR no"></div>
-      </div>
-      <div class="btns"><button class="p" id="ppSave">Record payment</button></div></div>` : ''}
-  </div>
 `;
   pdDraft = structuredClone(p.disc || []); renderDiscRows();
-  if (id !== 'new') renderStmt();
-  $('ptDetail').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 function stmtRows(p) {
   const R = [];
@@ -2230,11 +2305,11 @@ function remindText(p) {
   const bal = ptBal(p);
   return `Dear ${p.name}, your balance with ${cfg.name || 'our fuel station'} is ₹${fm(bal)} as on ${shortDate(today())}. Kindly arrange the payment. Thank you.`;
 }
-$('ptAdd').onclick = () => openParty('new');
-$('ptList').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) openParty(b.dataset.pick); });
+$('ptAdd').onclick = () => showParty('new');
+$('ptList').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) showParty(b.dataset.pick); });
 $('ptDetail').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.id === 'pfClose') { selP = null; $('ptDetail').innerHTML = ''; }
+  if (b.id === 'pfClose') { if (selP === 'new') selP = null; ptMode = 'card'; renderPtList(); renderPtDetail(); }
   if (b.id === 'pdAdd') { pdDraft.push({from: today(), p: '', d: ''}); renderDiscRows(); $('pf_disc').querySelector('tbody tr:last-child input[data-pk=d]')?.focus(); }
   if (b.dataset.pddel !== undefined) { pdDraft.splice(+b.dataset.pddel, 1); renderDiscRows(); }
   if (b.id === 'pfSave') {
@@ -2246,18 +2321,12 @@ $('ptDetail').addEventListener('click', async e => {
     if (disc.some(x => n(x.d) < 0)) { toast('A discount cannot be below zero'); return; }
     disc.sort((a, b) => a.from.localeCompare(b.from) || (a.p || '').localeCompare(b.p || ''));
     const p = {...old, id: old.id || uid(), name: v('name').trim(), phone: v('phone'), gst: v('gst'), limit: v('limit'), ob: v('ob'), obDate: v('obDate'), veh: v('veh'), note: v('note'), disc};
-    await put('parties', p); toast('Party saved'); openParty(p.id);
+    selP = p.id; ptMode = 'card'; await put('parties', p); toast('Party saved'); renderPtList(); renderPtDetail();
   }
   if (b.id === 'pfDel') {
     const p = partyById(selP);
     if (p && lockStop(...store.pays.filter(x => x.party === p.id).map(x => x.date), ...cashTx().filter(x => x.party === p.id).map(x => x.date))) return;
-    if (p && await ask(`Delete ${p.name}? Their credit sales stay in the shifts but will show as having no party.`)) { await del('parties', p.id); store.pays.filter(x => x.party === p.id).forEach(x => del('pays', x.id)); selP = null; $('ptDetail').innerHTML = ''; }
-  }
-  if (b.id === 'ppSave') {
-    const amt = $('pp_amt').value; if (!n(amt)) { toast('Enter the amount'); $('pp_amt').focus(); return; }
-    if (lockStop($('pp_date').value || today())) return;
-    await put('pays', {id: uid(), party: selP, date: $('pp_date').value || today(), amt, mode: $('pp_mode').value, ref: $('pp_ref').value, savedAt: new Date().toISOString()});
-    $('pp_amt').value = ''; $('pp_ref').value = ''; toast('Payment recorded');
+    if (p && await ask(`Delete ${p.name}? Their credit sales stay in the shifts but will show as having no party.`)) { await del('parties', p.id); store.pays.filter(x => x.party === p.id).forEach(x => del('pays', x.id)); selP = null; ptMode = 'card'; renderPtList(); renderPtDetail(); }
   }
   if (b.id === 'stCopy') { const p = partyById(selP); if (p) copyText(stmtText(p, stFor(p)), 'Statement copied'); }
   if (b.dataset.pdel && lockStop(store.pays.find(x => x.id === b.dataset.pdel)?.date)) return;
@@ -3869,7 +3938,7 @@ function applyRole() {
   $('bSave').classList.toggle('hide', isRO()); $('bNew').classList.toggle('hide', isRO());
   $('roNote').classList.toggle('hide', !isRO());
   if (MGR_V.includes(view) && !isMgr()) go('dashboard');
-  if (selP) openParty(selP);
+  if (selP) renderPtDetail();
   refresh();
 }
 async function loadRole() {
