@@ -993,7 +993,7 @@ function blankShift(prev, keep) {
     id: uid(), date: today(), shift: prev?.shift || HALF, cashier: '', pumpboy: '', staff: [], rates: rateFor(today()),
     fuel: (ids.length ? ids : cfg.nozzles).map(z => nzRow(z, null)),
     lube: cfg.lubes.map(l => ({n: l.n, op: lastLube(l.n, null), rc: '', cl: '', r: l.r})),
-    upi: [{dt:today(),ac:'',k:'',m:'',tid:'',a:''}], credit: [{dt:today(),party:'',t:'',truck:'',p:'DIESEL',l:'',r:''}],
+    upi: [{dt:today(),ac:'',k:'',m:'',tid:'',bt:'',a:''}], credit: [{dt:today(),party:'',t:'',truck:'',p:'DIESEL',l:'',r:''}],
     exp: [{t:'',n:'',a:''}], inc: [{dt:today(),party:'',t:'',n:'',a:''}], col: [blankCol(today())]
   };
 }
@@ -1118,7 +1118,7 @@ const T = {
     {k:'n', l:'Product', list:'lubeList', fixed: r => lastLube(r.n, S) !== ''}, {k:'op', l:'Opening', num:1, fixed: r => lastLube(r.n, S) !== ''}, {k:'rc', l:'Receipt', num:1},
     {k:'cl', l:'Closing', num:1}, {c:'L', l:'Sold'}, {k:'r', l:'Rate', num:1}, {c:'A', l:'Amount'}
   ], blank: () => ({n:'', op:'', rc:'', cl:'', r:''})},
-  upi: {cols: [{k:'dt', l:'Date', date:1}, {k:'mk', l:'Bank', opts: upiOpts, w:'190px'}, {k:'tid', l:'TID / QR', opts: tidOpts, w:'170px'}, {k:'a', l:'Amount', num:1}], blank: () => ({dt:S.date, ac:'', k:'', m:'', tid:'', a:''})},
+  upi: {cols: [{k:'dt', l:'Date', date:1}, {k:'mk', l:'Bank', opts: upiOpts, w:'190px'}, {k:'tid', l:'TID / QR', opts: tidOpts, w:'170px'}, {k:'bt', l:'Batch no', w:'120px', ph: () => 'Optional'}, {k:'a', l:'Amount', num:1}], blank: () => ({dt:S.date, ac:'', k:'', m:'', tid:'', bt:'', a:''})},
   credit: {get cols() { return [
     {k:'dt', l:'Date', date:1}, {k:'party', l:'Party', opts: partyOpts, w:'200px'}, {k:'truck', l:'Vehicle no', list:'vehList'},
     {k:'p', l:'Product', sel: prodOpts}, {k:'l', l:'Litres', num:1}, {k:'r', l:'Rate', num:1, ph: row => RT()[row.p] ?? ''}, {c:'A', l:'Amount'},
@@ -3202,7 +3202,7 @@ function reportText() {
   if (t.incP) { L.push(`PAID BY CREDIT PARTIES: ${fm(t.incP)}`); S.inc.filter(r => n(r.a) && r.party).forEach(r => L.push(`  ${r.dt || ''} ${partyById(r.party)?.name || r.t || '-'}${r.n ? ' ' + r.n : ''}: ${fm(n(r.a))}`)); L.push(''); }
   L.push(`UPI & CARD: ${fm(t.upi)}`);
   Object.entries(t.byAc).forEach(([k, v]) => L.push(`  ${k === '_none' ? 'No bank picked' : acName(k)}: ${fm(v)}`));
-  S.upi.filter(r => n(r.a)).forEach(r => L.push(`  ${r.dt || ''} ${acName(r.ac) || ''} ${upiKind(r) || '-'} TID/QR ${upiTid(r) || '-'}: ${fm(n(r.a))}`));
+  S.upi.filter(r => n(r.a)).forEach(r => L.push(`  ${r.dt || ''} ${acName(r.ac) || ''} ${upiKind(r) || '-'} TID/QR ${upiTid(r) || '-'}${String(r.bt || '').trim() ? ` Batch ${String(r.bt).trim()}` : ''}: ${fm(n(r.a))}`));
   L.push(`Credit: ${fm(t.cr)} (${fl(t.crL)} L)`);
   S.credit.filter(r => n(r.l)).forEach(r => { const b = crBill(S, r); L.push(`  ${r.dt || ''} ${partyById(r.party)?.name || r.t || '-'} ${r.truck || ''} ${r.p} ${r.l} L = ${fm(b.full)}${b.dpl ? ` (less ₹${fm(b.dpl)}/L, party pays ${fm(b.net)})` : ''}`); });
   L.push(`Expense: ${fm(t.exp)}`); S.exp.filter(r => n(r.a)).forEach(r => L.push(`  ${[r.t, expDesc(r)].filter(Boolean).join(' ') || '-'}: ${fm(n(r.a))}`));
@@ -3368,9 +3368,10 @@ function shiftPdf() {
   const up = S.upi.filter(r => n(r.a)), acs = Object.entries(t.byAc);
   if (up.length) {
     B.h2('UPI & card payments', rs(t.upi));
-    B.table([{l: 'Date', w: 1.1}, {l: 'Bank', w: 2.6}, {l: 'TID / QR', w: 1.8}, {l: 'Amount (Rs)', w: 1.3, r: 1}],
-      up.map(r => [shortDate(r.dt || S.date), [acName(r.ac), upiKind(r)].filter(Boolean).join(' - ') || '-', upiTid(r) || '-', fm(n(r.a))]),
-      [...(acs.length > 1 ? acs.map(([k, v]) => ['', k === '_none' ? 'No bank picked' : acName(k) || 'Removed account', '', fm(v)]) : []), ['', 'Total', '', fm(t.upi)]]);
+    const hb = up.some(r => String(r.bt || '').trim()), bt = r => hb ? [String(r.bt || '').trim() || '-'] : [], e = hb ? [''] : [];
+    B.table([{l: 'Date', w: 1.1}, {l: 'Bank', w: hb ? 2.2 : 2.6}, {l: 'TID / QR', w: hb ? 1.4 : 1.8}, ...(hb ? [{l: 'Batch no', w: 1.1}] : []), {l: 'Amount (Rs)', w: 1.3, r: 1}],
+      up.map(r => [shortDate(r.dt || S.date), [acName(r.ac), upiKind(r)].filter(Boolean).join(' - ') || '-', upiTid(r) || '-', ...bt(r), fm(n(r.a))]),
+      [...(acs.length > 1 ? acs.map(([k, v]) => ['', k === '_none' ? 'No bank picked' : acName(k) || 'Removed account', '', ...e, fm(v)]) : []), ['', 'Total', '', ...e, fm(t.upi)]]);
   }
   const cr = S.credit.filter(r => n(r.l)), dsc = cr.some(r => crBill(S, r).dpl);
   if (cr.length) {
@@ -3444,9 +3445,10 @@ function dashPdf() {
   const U = L.flatMap(s => s.upi.filter(r => n(r.a)).map(r => ({s, r})));
   if (U.length) {
     B.h2('UPI & card payments', `${U.length} entr${U.length === 1 ? 'y' : 'ies'} - ${rs(g.digital)}`);
-    B.table([{l: 'Date', w: 1.05}, {l: 'Cashier', w: 1.35}, {l: 'Bank', w: 1.7}, {l: 'POS / QR', w: 0.95}, {l: 'TID / QR', w: 1.25}, {l: 'Amount (Rs)', w: 1.25, r: 1}],
-      U.map(({s, r}) => [shortDate(r.dt || s.date), cn(s), acName(acctOf(r)) || 'No bank picked', upiKind(r) || '-', upiTid(r) || '-', fm(n(r.a))]),
-      [['Total', '', '', '', `${U.length} entr${U.length === 1 ? 'y' : 'ies'}`, fm(g.digital)]]);
+    const hb = U.some(({r}) => String(r.bt || '').trim());
+    B.table([{l: 'Date', w: 1.05}, {l: 'Cashier', w: 1.35}, {l: 'Bank', w: hb ? 1.45 : 1.7}, {l: 'POS / QR', w: 0.95}, {l: 'TID / QR', w: hb ? 1.0 : 1.25}, ...(hb ? [{l: 'Batch no', w: 0.95}] : []), {l: 'Amount (Rs)', w: 1.25, r: 1}],
+      U.map(({s, r}) => [shortDate(r.dt || s.date), cn(s), acName(acctOf(r)) || 'No bank picked', upiKind(r) || '-', upiTid(r) || '-', ...(hb ? [String(r.bt || '').trim() || '-'] : []), fm(n(r.a))]),
+      [['Total', '', '', '', ...(hb ? [''] : []), `${U.length} entr${U.length === 1 ? 'y' : 'ies'}`, fm(g.digital)]]);
   }
   // every credit sale as typed in New shift
   const C = L.flatMap(s => s.credit.filter(r => n(r.l)).map(r => ({s, r, b: inS(s, () => crBill(s, r)), rate: inS(s, () => r.r !== '' && r.r != null ? n(r.r) : n(RT()[r.p]))})));
@@ -3973,7 +3975,8 @@ function fitTables() {
   document.querySelectorAll('table.stack').forEach(t => {
     const box = t.closest('.scroll') || t.parentElement; if (!box.offsetParent) return;
     if (phone) { t.classList.add('stacked'); return; }
-    if (t.contains(document.activeElement)) return;   // don't change the layout under someone typing
+    // while someone types, a table may still fold up if it got too wide (a new row), but never unfolds
+    if (t.contains(document.activeElement)) { if (!t.classList.contains('stacked') && box.scrollWidth > box.clientWidth + 1) t.classList.add('stacked'); return; }
     t.classList.remove('stacked');
     if (innerWidth <= 600 || box.scrollWidth > box.clientWidth + 1) t.classList.add('stacked');
   });
