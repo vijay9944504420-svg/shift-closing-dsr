@@ -3,15 +3,13 @@
 A fuel station app with these pages:
 - New shift
 - Tank stock with the density register
-- Cash book
+- Payment clearing, with cash in hand
 - Credit parties
 - Attendance & salary, with the cashier report card
 - Profit, with the month-end report and month lock
 - Dashboard reports
 
 The whole app is one file, `index.html`. It runs in Chrome or Edge, and it can be installed as an app on a computer or a phone.
-
-**Open the app:** https://vijay9944504420-svg.github.io/shift-closing-dsr/ (once GitHub Pages is turned on, see step 4 below).
 
 ## What you need
 
@@ -77,6 +75,24 @@ To try the app on a phone without installing it:
 2. On a phone on the same Wi-Fi, open the "On a phone" address it shows.
 
 It works in the phone's browser, but can't be installed from that address.
+
+## Manager mode
+
+Manager mode lets your manager use only the **New shift** page on a device.
+
+1. Open **Station setup** and scroll down to **Manager access**.
+2. Type a PIN of 4 to 6 digits and press **Turn on manager mode**.
+
+Every other page is now closed. The manager types a shift and saves it, and can't change it after that. To open all pages again, press **Owner login** and type your PIN.
+
+If you forget the PIN:
+1. Open the app in Chrome on a computer, press **F12** and choose **Console**.
+2. Type `localStorage.removeItem('dsr_lock_v1')` and press Enter.
+3. Reload the page.
+
+A phone has no such console, so write your PIN down. Clearing the browser's data also removes the lock, but it deletes your shifts too.
+
+Manager mode is only a screen lock. Someone who knows these steps can open the other pages.
 
 ## Your data: please read
 

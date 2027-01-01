@@ -260,6 +260,11 @@ button.wide{width:100%;margin-top:12px}
 .note.warn{color:var(--bad);font-weight:600}
 #v_shift{padding-bottom:24px}
 .shd{padding:10px 16px}.shl{display:flex;align-items:center;gap:6px 14px}.shs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;flex:1;min-width:0;font-size:15px}.shs b{font-weight:700}
+.fld{border:0;margin:0;padding:0;min-width:0}
+#v_shift.done :is(.x,.add,#pbAdd,#shEdit,#bClear){display:none}
+.pinb{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end;margin-top:10px}.pinb>div{flex:0 1 190px}dialog .pinb label{margin:0 0 4px}
+.bkb ol{margin:8px 0 0;padding-left:20px;font-size:14px}.bkb ol li{margin:3px 0}.bkb h3{margin:0;font-size:15px}
+#pin_in{-webkit-text-security:disc;font-size:24px;letter-spacing:.35em;text-align:center;margin-top:6px}
 .shl .lnk{flex:none;margin-left:auto;font-size:15px}#shForm{margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
 .sumb{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px 6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center;margin-top:14px;box-shadow:0 1px 2px #0000000a}
 .sumb small{display:block;color:var(--mute);font-size:12px}.sumb b{display:block;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:2px}.sumb i{display:block;font-style:normal;font-size:11px;color:var(--mute)}
@@ -390,7 +395,7 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
   .nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:4px}
   .nav a{flex-direction:column;justify-content:center;gap:3px;min-height:58px;padding:6px 2px;font-size:12.5px;line-height:1.15;text-align:center}
   .nav .lg{display:none}.nav .sh{display:inline}
-  .foot{display:none}
+  .foot{display:none}.app{align-content:start}.app.one .nav{display:none}
   .content{padding-top:22px}
   .bar{left:0}
 }
@@ -412,12 +417,13 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
     <a href="#profit" data-v="profit" id="navPro"><span data-ic="rupee"></span><span class="lg">Profit</span><span class="sh">Profit</span></a>
     <a href="#saved-shifts" data-v="saved-shifts"><span data-ic="list"></span><span class="lg">Saved shifts</span><span class="sh">Saved</span></a>
     <a href="#rates" id="navSet"><span data-ic="tag"></span><span class="lg">Station setup</span><span class="sh">Setup</span></a>
+    <a href="#owner" id="navOwn" class="hide"><span data-ic="lock"></span><span class="lg">Owner login</span><span class="sh">Owner</span></a>
   </nav>
   <div class="foot"><span class="dot" id="footDot"></span><div><b id="footT">This device</b><small id="footS">Shifts saved here only</small></div></div>
 </aside>
 
 <div class="content">
-<div class="ro-note hide" id="roNote">You can view this app but not change it. Ask the owner for Contributor access (cashier) or Editor access (manager).</div>
+<div class="ro-note hide" id="roNote" role="status"></div>
 
 <!-- ============ DASHBOARD ============ -->
 <div id="v_dash">
@@ -456,6 +462,7 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
   </div>
   <div class="card" style="margin-top:18px">
     <div class="ch" style="border:0;padding-bottom:6px"><div><h2>Shifts</h2><p id="recSub">Saved shifts</p></div><a class="textlink" href="#saved-shifts">View all</a></div>
+    <p class="note warn hide" id="inNote"></p>
     <div class="scroll" id="recent"></div>
   </div>
 </div>
@@ -472,13 +479,13 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
 
   <section class="shd" id="shd" style="margin-top:0">
     <div class="shl"><div class="shs" id="shSum"></div><button class="lnk" id="shEdit" aria-expanded="false" aria-controls="shForm">✎ Change</button></div>
-    <div class="grid hide" id="shForm">
+    <fieldset class="fld" id="fsHead" aria-label="Shift details"><div class="grid hide" id="shForm">
       <div><label for="f_date">Date</label><input id="f_date" type="date" data-f="date"></div>
       <div><label for="f_shift">Shift</label><select id="f_shift" data-f="shift"><option>Half shift (12 hrs)</option><option>Full shift (24 hrs)</option></select></div>
       <div><label for="f_cashier">Cashier</label><input id="f_cashier" data-f="cashier" list="empList" autocomplete="off"></div>
       <div class="pbx" id="pbBox"></div>
       <div style="grid-column:1/-1"><label id="nzLbl">Nozzles given to this cashier</label><div class="chips" id="nzChips" role="group" aria-labelledby="nzLbl"></div><p class="note" id="nzNote"></p></div>
-    </div>
+    </div></fieldset>
   </section>
 
   <div class="sumb" id="sumb">
@@ -494,6 +501,7 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
     <button class="chip" data-tab="fuel" aria-pressed="true">Fuel</button><button class="chip" data-tab="lube" aria-pressed="false">Lube</button><button class="chip" data-tab="upi" aria-pressed="false">UPI &amp; card</button><button class="chip" data-tab="credit" aria-pressed="false">Credit</button><button class="chip" data-tab="exp" aria-pressed="false">Expense</button><button class="chip" data-tab="inc" aria-pressed="false">Income</button><button class="chip" data-tab="col" aria-pressed="false">Collection</button>
   </div>
 
+  <fieldset class="fld" id="fsRows" aria-label="Shift entries">
   <section data-tab="fuel" class="shsec">
     <h2>Fuel sales <small>Litres <b id="t_fuelL">0</b> · ₹ <b id="t_fuel">0</b></small></h2>
     <div class="rates" id="rateLine"></div>
@@ -529,6 +537,7 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
     <div id="s_col"></div>
     <p class="note" id="colNotes"></p>
   </section>
+  </fieldset>
 
   <section class="shend">
     <div class="btns" style="margin-top:0">
@@ -738,6 +747,19 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
   <button class="add" id="addRen">+ Add licence or renewal</button>
   <p class="note">The dashboard warns you 30 days before each due date, and when it is overdue. After you renew, change the due date here.</p>
   <datalist id="renList"><option>Explosive licence (PESO)</option><option>Weights &amp; Measures stamping</option><option>Fire extinguisher refill</option><option>Fire NOC</option><option>Trade licence</option><option>Pollution certificate (PCB)</option><option>Insurance</option><option>Dealership agreement</option></datalist>
+  <label id="setMgL">Manager access</label>
+  <p class="note" style="margin-top:2px">Your manager can open only New shift: they type a shift and save it. After that only you can change it. Every other page stays closed to them.</p>
+  <div class="bkb" id="mgShare">
+    <h3>On the manager's own phone</h3>
+    <ol><li>Open this app on claude.ai on a computer and press <b>Share</b>.</li><li>Type the manager's email.</li><li>Choose <b>Editor</b>, then press <b>Invite</b>. With Viewer they can't save.</li></ol>
+    <p class="note">They open it with their own Claude login. Their shifts come into your app the next time you open it.</p>
+  </div>
+  <div class="bkb">
+    <h3>On this device</h3>
+    <p class="note">For a tablet kept at the bunk. Manager mode closes every other page here until you type your PIN. It is only a screen lock<span id="mgSign">: the device stays signed in as you</span>.</p>
+    <div class="pinb"><div><label for="set_pin">Your PIN (4 to 6 digits)</label><input id="set_pin" inputmode="numeric" autocomplete="off" maxlength="6"></div><button id="mgOn">Turn on manager mode</button></div>
+    <p class="note warn" id="mgMsg"></p>
+  </div>
   <div class="btns" style="justify-content:flex-end;margin-top:18px">
     <button id="setCancel">Cancel</button>
     <button class="p" id="setOk">Save setup</button>
@@ -839,6 +861,14 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
   <h3 style="margin:18px 0 6px;font-size:16px">Shifts</h3>
   <div class="scroll" id="crcShifts"></div>
   <div class="btns" style="justify-content:flex-end;margin-top:18px"><button id="crcClose">Close</button><button class="p hide dlonly" id="crcPdf">Save as PDF</button></div>
+</dialog>
+
+<dialog id="dPin" aria-labelledby="pinT" style="max-width:min(380px,94vw)">
+  <div class="adh"><div><h2 id="pinT">Owner PIN</h2><p class="note">Type your PIN to open all pages on this device.</p></div><button class="x" id="pinNo" aria-label="Close">×</button></div>
+  <input id="pin_in" inputmode="numeric" autocomplete="off" maxlength="6" aria-labelledby="pinT">
+  <p class="note warn" id="pinMsg" role="alert"></p>
+  <button class="p wide" id="pinOk">Open all pages</button>
+  <p class="note" id="pinHelp"></p>
 </dialog>
 
 <dialog id="dAsk">
@@ -1006,10 +1036,18 @@ let hist = (lsGet(LS_HIST) || []).map(norm);
 // other shared lists: credit parties, party payments, settlements
 const COLS = {parties: ['parties', 'dsr_parties_v1'], pays: ['payments', 'dsr_pay_v1'], settles: ['clearing', 'dsr_settle_v1'], staff: ['staff', 'dsr_staff_v1'], payroll: ['payroll', 'dsr_payroll_v1'], tanks: ['tankstock', 'dsr_tank_v1']};
 const store = Object.fromEntries(Object.entries(COLS).map(([k, [, key]]) => [k, lsGet(key) || []]));
-let db = null, cfgRead = false, view = 'dashboard', dashFrom = today(), dashTo = today(), role = 'local';
-const ROLE_L = {local: 'This device', owner: 'Owner', manager: 'Manager', cashier: 'Cashier', viewer: 'View only'};
-const isMgr = () => ['local', 'owner', 'manager'].includes(role);
-const isRO = () => role === 'viewer';
+let db = null, cfgRead = false, view = 'dashboard', dashFrom = today(), dashTo = today();
+// who is using the app. local: no login, everything stays on this device. owner: every page.
+// manager: a person the owner invited; only New shift, and a shift they saved stays as it is.
+// viewer: invited, but may not save. wait: the login has not answered yet.
+const LS_ROLE = 'dsr_role_v1', LS_LOCK = 'dsr_lock_v1', LS_DESK = 'dsr_desk_v1', LS_ENT = 'dsr_entry_v1';
+const ROLE_L = {local: 'This device', owner: 'Owner', manager: 'Manager', viewer: 'No access yet', wait: 'Connecting'};
+let role = window.claude?.use ? (['owner', 'manager'].includes(lsGet(LS_ROLE)) ? lsGet(LS_ROLE) : 'wait') : 'local';
+// manager mode: the owner closed every page but New shift on this device; the owner's PIN opens them again
+let devLock = lsGet(LS_LOCK);
+const limited = () => !!devLock || (role !== 'local' && role !== 'owner');
+const isMgr = () => !limited();
+const isRO = () => limited() && isSaved();
 
 // fuel rates at a moment: the latest change at or before it
 const rateAt = dt => { const H = cfg.rateHist || []; const x = H.filter(h => (h.at || '') <= dt).pop() || H[0]; return {...(x ? x.rates : cfg.rates)}; };
@@ -1066,7 +1104,7 @@ function crBill(s, r, p = rowParty(r)) {
   const full = creditAmt(s, r), dpl = discOf(p, r.dt || s.date, r.p), off = n(r.l) * dpl;
   return {full, dpl, off, net: full - off};
 }
-const anyDisc = () => store.parties.some(p => (p.disc || []).some(x => n(x.d)));
+const anyDisc = () => !limited() && store.parties.some(p => (p.disc || []).some(x => n(x.d)));
 
 /* ---------- table definitions ---------- */
 const prodOpts = () => Object.keys(RT());
@@ -1118,7 +1156,7 @@ function expPay(row, i, cs) {
   return `<tr class="psub"><td colspan="${cs}"><div class="epay">`
     + `<div><label for="i_exp_${i}_emp">${k === 'adv' ? 'Advance to' : 'Salary paid to'}</label><select id="i_exp_${i}_emp" data-s="exp" data-i="${i}" data-k="emp"><option value="">${st.length ? 'Select employee' : 'No employees yet'}</option>${st.map(e => `<option value="${esc(e.id)}"${e.id === row.emp ? ' selected' : ''}>${esc(e.name)}${e.role ? ' · ' + esc(e.role) : ''}</option>`).join('')}${row.emp && !empById(row.emp) ? `<option value="${esc(row.emp)}" selected>Removed employee</option>` : ''}</select></div>`
     + `<div><label for="i_exp_${i}_mon">${k === 'adv' ? 'Deduct from salary of' : 'Salary for'}</label><select id="i_exp_${i}_mon" data-s="exp" data-i="${i}" data-k="mon">${mons.map(m => `<option value="${m}"${m === row.mon ? ' selected' : ''}>${esc(monName(m))}</option>`).join('')}</select></div>`
-    + (st.length ? '' : '<p class="note" style="grid-column:1/-1;margin:0">Add employees in Attendance & salary first.</p>')
+    + (st.length ? '' : `<p class="note" style="grid-column:1/-1;margin:0">${limited() ? 'Ask the owner to add the employees.' : 'Add employees in Attendance & salary first.'}</p>`)
     + `</div></td></tr>`;
 }
 // salary and advances paid out of shift expenses, by employee, for one salary month
@@ -1304,7 +1342,7 @@ function calc() {
     const pn = sec === 'credit' && $(`c_credit_${i}_N`);
     if (pn) { const b = crBill(S, r); pn.innerHTML = fm(b.net) + (b.dpl ? `<small class="note" style="display:block;margin:0;font-weight:500">₹${fm(b.dpl)}/L off</small>` : ''); }
   });
-  const offs = S.credit.map(r => crBill(S, r)).filter(b => b.off);
+  const offs = limited() ? [] : S.credit.map(r => crBill(S, r)).filter(b => b.off);
   $('crDisc').textContent = offs.length ? `Party discount on this shift: ₹${fm(offs.reduce((a, b) => a + b.off, 0))}. Parties are billed ₹${fm(offs.reduce((a, b) => a + b.net, 0))} for these sales; cash collected does not change.` : '';
   const nc = NOTES.map(v => [v, S.col.reduce((a, r) => a + n(r['c' + v]), 0)]).filter(x => x[1]);
   const coins = S.col.reduce((a, r) => a + n(r.coins), 0);
@@ -1317,7 +1355,7 @@ function calc() {
   $('upiBy').textContent = Object.keys(t.byAc).length ? byAcTxt(t.byAc) : 'Pick the bank each payment came on, so Payment clearing can match the settlement.';
   // parties in this shift that are over their credit limit
   const over = [...new Set(S.credit.map(r => r.party).filter(Boolean))].map(partyById).filter(p => p && n(p.limit) > 0).map(p => [p, ptBal(p)]).filter(([p, b]) => b > n(p.limit));
-  $('crWarn').textContent = over.length ? 'Over credit limit: ' + over.map(([p, b]) => `${p.name} (balance ₹${fm(b)}, limit ₹${fm(n(p.limit))})`).join('; ') : '';
+  $('crWarn').textContent = over.length ? 'Over credit limit: ' + over.map(([p, b]) => limited() ? p.name : `${p.name} (balance ₹${fm(b)}, limit ₹${fm(n(p.limit))})`).join('; ') : '';
   $('crWarn').className = 'note' + (over.length ? ' warn' : '');
   const lines = [
     ...Object.entries(t.byP).map(([p, l]) => [p + ' (litres)', fl(l), '', pcls(p)]),
@@ -1414,19 +1452,20 @@ async function copyText(txt, ok) {
 }
 
 /* ---------- views ---------- */
-const MGR_V = ['payment-clearing', 'attendance-salary', 'profit'];
 const VIEWS = {'dashboard': 'v_dash', 'shift-closing': 'v_shift', 'tank-stock': 'v_stock', 'payment-clearing': 'v_clr', 'credit-parties': 'v_party', 'attendance-salary': 'v_att', 'profit': 'v_profit', 'saved-shifts': 'v_hist'};
 function show() {
   let h = location.hash.slice(1), sub = '';
+  // the manager has one page, whatever address is opened
+  const shut = shutWhy();
+  if (limited()) { if (role !== 'wait' && h !== 'shift-closing') history.replaceState(null, '', '#shift-closing'); h = 'shift-closing'; }
   const m = h.match(/^payment-clearing\/(.+)$/); if (m) { h = 'payment-clearing'; try { sub = decodeURIComponent(m[1]); } catch { sub = ''; } }
   if (h === 'cash-book') { h = 'payment-clearing'; sub = cashAcId(); history.replaceState(null, '', '#payment-clearing/' + encodeURIComponent(sub)); }
   if (h === 'rates') { openSetup(); history.replaceState(null, '', '#' + view); return; }
   const was = view;
   view = VIEWS[h] ? h : 'dashboard';
-  if (MGR_V.includes(view) && !isMgr()) view = 'dashboard';
   // Credit parties always opens on the list
   if (view === 'credit-parties' && was !== view) try { selP = null; ptMode = 'card'; } catch {}
-  for (const [k, id] of Object.entries(VIEWS)) $(id).classList.toggle('hide', k !== view);
+  for (const [k, id] of Object.entries(VIEWS)) $(id).classList.toggle('hide', k !== view || !!shut);
   document.querySelectorAll('.nav a[data-v]').forEach(a => { a.classList.toggle('on', a.dataset.v === view); a.toggleAttribute('aria-current', a.dataset.v === view); });
   if (view === 'payment-clearing') { if (sub !== clrAc) { clrOpen.clear(); clrFilt = 'all'; } clrAc = sub; }
   renderView(); queueFit();
@@ -1448,7 +1487,7 @@ $('navSet').onclick = e => { e.preventDefault(); if (isMgr()) openSetup(); };
 /* ---------- dashboard ---------- */
 const EXTRA = ['#8b5cf6', '#0ea5a4', '#d97706', '#64748b'];
 const PVAR = {'pc-pet': 'var(--pet)', 'pc-die': 'var(--die)', 'pc-pow': 'var(--pow)'};
-const isSaved = () => hist.some(h => h.id === S.id);
+const isSaved = () => hist.some(h => h.id === S.id) || (limited() && !!S.done);
 const openHasData = () => S.fuel.some(f => f.cr !== '') || ['upi', 'exp', 'inc'].some(k => S[k].some(r => n(r.a))) || S.credit.some(r => n(r.l)) || S.col.some(r => rowCalc('col', r).A);
 function shiftsAll() {
   const L = hist.filter(h => h.id !== S.id);
@@ -1495,6 +1534,8 @@ function renderDash() {
   dnut = {prods, a};
   const RL = hist.filter(inDash).sort((a, b) => (b.date + (b.savedAt || '')).localeCompare(a.date + (a.savedAt || '')));
   $('recSub').textContent = `Saved ${one ? 'on' : 'in'} ${rangeTxt(dashFrom, dashTo)}` + (RL.length ? ` · ${RL.length}` : '');
+  const hm = [...new Set(held.map(x => monName(x.date.slice(0, 7))))].join(', ');
+  $('inNote').textContent = held.length ? `${held.length} shift${held.length === 1 ? '' : 's'} from your manager ${held.length === 1 ? 'is' : 'are'} for a locked month (${hm}). Unlock it on the Profit page to add ${held.length === 1 ? 'it' : 'them'}.` : ''; $('inNote').classList.toggle('hide', !held.length);
   $('recent').innerHTML = RL.length ? shiftTable(RL, false) : `<p class="empty">No saved shifts ${one ? 'on this day' : 'in these days'}. Pick other dates above, or see <a href="#saved-shifts">Saved shifts</a>.</p>`;
   renderTkNow(); renderChart(); renderCpie(); renderRenew();
 }
@@ -1726,7 +1767,7 @@ chRO.observe($('chBox'));
 function shiftTable(list, del) {
   if (!list.length) return '<p class="empty">No saved shifts yet. Close a shift and press Save shift.</p>';
   return `<table class="tbl stack"><thead><tr><th>Date</th><th>Shift</th><th>Cashier</th><th class="r">Fuel</th><th class="r">Total sales</th><th class="r">Short / excess</th><th></th></tr></thead><tbody>` +
-    list.map(h => { const t = tot(h); return `<tr><td data-l="Date"><button class="lnk" data-open="${esc(h.id)}">${esc(shortDate(h.date))}</button></td><td data-l="Shift">${esc(h.shift)}</td><td data-l="Cashier">${esc(h.cashier || '-')}${nzList(h) ? `<div class="note" style="margin:2px 0 0">${esc(nzList(h))}</div>` : ''}</td><td class="r" data-l="Fuel">${fl(t.fuelL)} L</td><td class="r" data-l="Total sales"><b>₹${fm(t.sales)}</b></td><td class="r ${diffCls(t.diff)}" data-l="Short / excess">${diffTxt(t.diff)}</td><td class="del" style="white-space:nowrap"><button class="sm" data-open="${esc(h.id)}" aria-label="${isRO() || monLocked(h.date) ? 'View' : 'Edit'} shift of ${esc(shortDate(h.date))}, ${esc(h.shift)}">${isRO() || monLocked(h.date) ? 'View' : 'Edit'}</button>${monLocked(h.date) ? ' <span class="st no" title="This month is locked">Locked</span>' : del && isMgr() ? ` <button class="sm" data-hdel="${esc(h.id)}">Delete</button>` : ''}</td></tr>`; }).join('') + '</tbody></table>';
+    list.map(h => { const t = tot(h), sub = [nzList(h), h.by === 'manager' ? 'entered by manager' : ''].filter(Boolean).join(' · '); return `<tr><td data-l="Date"><button class="lnk" data-open="${esc(h.id)}">${esc(shortDate(h.date))}</button></td><td data-l="Shift">${esc(h.shift)}</td><td data-l="Cashier">${esc(h.cashier || '-')}${sub ? `<div class="note" style="margin:2px 0 0">${esc(sub)}</div>` : ''}</td><td class="r" data-l="Fuel">${fl(t.fuelL)} L</td><td class="r" data-l="Total sales"><b>₹${fm(t.sales)}</b></td><td class="r ${diffCls(t.diff)}" data-l="Short / excess">${diffTxt(t.diff)}</td><td class="del" style="white-space:nowrap"><button class="sm" data-open="${esc(h.id)}" aria-label="${monLocked(h.date) ? 'View' : 'Edit'} shift of ${esc(shortDate(h.date))}, ${esc(h.shift)}">${monLocked(h.date) ? 'View' : 'Edit'}</button>${monLocked(h.date) ? ' <span class="st no" title="This month is locked">Locked</span>' : del && isMgr() ? ` <button class="sm" data-hdel="${esc(h.id)}">Delete</button>` : ''}</td></tr>`; }).join('') + '</tbody></table>';
 }
 // From after To moves To along, and the other way round
 $('dashFrom').addEventListener('change', e => { const v = e.target.value; if (!v) return; dashFrom = v; if (dashTo < v) dashTo = v; renderDash(); });
@@ -2114,11 +2155,7 @@ $('dpList').addEventListener('click', e => {
   if (b.dataset.dpedit) dpEdit(b.dataset.dpedit);
   if (b.dataset.dpdel) dpDel(b.dataset.dpdel);
 });
-async function saveCfg(msg) {
-  lsSet(LS_CFG, cfg);
-  if (db && cfgRead) { try { await db.doc('config/main').set(cfg); } catch { toast('Saved on this device only'); return; } }
-  toast(msg);
-}
+async function saveCfg(msg) { toast(await sendCfg() ? msg : 'Saved on this device. It goes online when the internet is back'); }
 // the starting count fills the amount
 function csPaint() {
   const o = Object.fromEntries(NK.map(k => [k, $('cs_' + k)?.value || ''])), has = hasNotes(o);
@@ -2447,11 +2484,15 @@ $('pbBox').addEventListener('click', e => {
 });
 // openings always follow the previous closing; only a nozzle's or item's first reading is typed in
 let openFixed = null;
-function syncOpen() {
+function openOf(s) {
   let ch = 0;
-  S.fuel.forEach(r => { if (!r.nz) return; const v = lastClosing(r.nz, S); if (v !== '' && String(r.or) !== String(v)) { r.or = v; ch++; } });
-  S.lube.forEach(r => { const v = lastLube(r.n, S); if (v !== '' && String(r.op) !== String(v)) { r.op = v; ch++; } });
-  if (ch && isSaved()) openFixed = S.id;
+  s.fuel.forEach(r => { if (!r.nz) return; const v = lastClosing(r.nz, s); if (v !== '' && String(r.or) !== String(v)) { r.or = v; ch++; } });
+  s.lube.forEach(r => { const v = lastLube(r.n, s); if (v !== '' && String(r.op) !== String(v)) { r.op = v; ch++; } });
+  return ch;
+}
+function syncOpen() {
+  if (isRO()) return 0;
+  const ch = openOf(S); if (ch && isSaved()) openFixed = S.id;
   return ch;
 }
 // after a shift is saved, later shifts that took their opening from it follow its closing
@@ -2481,7 +2522,7 @@ function renderNzChips() {
   const box = $('nzChips'); if (!box) return;
   const on = new Set(nzOf(S));
   box.innerHTML = cfg.nozzles.map(z => `<button class="chip ${pcls(z.p)}" data-nz="${esc(z.id)}" aria-pressed="${on.has(z.id)}" aria-label="${esc(nzName(z))}"><span class="lg">${esc(nzName(z))}</span><span class="sh">${esc(nzName(z, 1))}</span></button>`).join('')
-    || '<span class="note" style="margin:0">Add your nozzles in Station setup.</span>';
+    || `<span class="note" style="margin:0">${limited() ? 'Ask the owner to add the nozzles.' : 'Add your nozzles in Station setup.'}</span>`;
   let t = on.size ? `${on.size} of ${cfg.nozzles.length} nozzles. Each opening reading is that nozzle's last closing.` : 'Tap the nozzles this cashier ran. Only those show in Fuel sales.';
   const others = hist.filter(h => h.id !== S.id && h.date === S.date && nzOf(h).length);
   if (others.length) t += ' Same day: ' + others.map(h => `${h.cashier || 'No name'} (${h.shift === FULL ? 'full' : 'half'}) ${nzList(h)}`).join('; ') + '.';
@@ -3282,7 +3323,7 @@ function reportText() {
   Object.entries(t.byAc).forEach(([k, v]) => L.push(`  ${k === '_none' ? 'No bank picked' : acName(k)}: ${fm(v)}`));
   S.upi.filter(r => n(r.a)).forEach(r => L.push(`  ${r.dt || ''} ${acName(r.ac) || ''} ${upiKind(r) || '-'} TID/QR ${upiTid(r) || '-'}${String(r.bt || '').trim() ? ` Batch ${String(r.bt).trim()}` : ''}: ${fm(n(r.a))}`));
   L.push(`Credit: ${fm(t.cr)} (${fl(t.crL)} L)`);
-  S.credit.filter(r => n(r.l)).forEach(r => { const b = crBill(S, r); L.push(`  ${r.dt || ''} ${partyById(r.party)?.name || r.t || '-'} ${r.truck || ''} ${r.p} ${r.l} L = ${fm(b.full)}${b.dpl ? ` (less ₹${fm(b.dpl)}/L, party pays ${fm(b.net)})` : ''}`); });
+  S.credit.filter(r => n(r.l)).forEach(r => { const b = crBill(S, r); L.push(`  ${r.dt || ''} ${partyById(r.party)?.name || r.t || '-'} ${r.truck || ''} ${r.p} ${r.l} L = ${fm(b.full)}${b.dpl && !limited() ? ` (less ₹${fm(b.dpl)}/L, party pays ${fm(b.net)})` : ''}`); });
   L.push(`Expense: ${fm(t.exp)}`); S.exp.filter(r => n(r.a)).forEach(r => L.push(`  ${[r.t, expDesc(r)].filter(Boolean).join(' ') || '-'}: ${fm(n(r.a))}`));
   L.push('', `CASH COLLECTED: ${fm(t.due)}`, `COLLECTION: ${fm(t.cash)}`);
   S.col.forEach(r => { const a = rowCalc('col', r).A; if (a) L.push(`  ${r.dt || ''} ${r.n || '-'}: ` + NOTES.filter(v => n(r['c' + v])).map(v => `${v}×${r['c' + v]}`).join(' ') + (n(r.coins) ? ` coins ${r.coins}` : '') + ` = ${fm(a)}`); });
@@ -3451,7 +3492,7 @@ function shiftPdf() {
       up.map(r => [shortDate(r.dt || S.date), [acName(r.ac), upiKind(r)].filter(Boolean).join(' - ') || '-', upiTid(r) || '-', ...bt(r), fm(n(r.a))]),
       [...(acs.length > 1 ? acs.map(([k, v]) => ['', k === '_none' ? 'No bank picked' : acName(k) || 'Removed account', '', ...e, fm(v)]) : []), ['', 'Total', '', ...e, fm(t.upi)]]);
   }
-  const cr = S.credit.filter(r => n(r.l)), dsc = cr.some(r => crBill(S, r).dpl);
+  const cr = S.credit.filter(r => n(r.l)), dsc = !limited() && cr.some(r => crBill(S, r).dpl);
   if (cr.length) {
     B.h2('Credit sales', `${fl(t.crL)} L - ${rs(t.cr)}`);
     B.table([{l: 'Date', w: 1.1}, {l: 'Party', w: 2.1}, {l: 'Vehicle', w: 1.3}, {l: 'Product', w: 1.2}, {l: 'Litres', w: 0.9, r: 1}, {l: 'Rate', w: 0.9, r: 1}, {l: 'Amount (Rs)', w: 1.3, r: 1}, ...(dsc ? [{l: 'Party pays', w: 1.2, r: 1}] : [])],
@@ -3704,24 +3745,52 @@ $('bCsv').onclick = async () => {
   const list = [...hist].sort((a, b) => (a.date + a.shift).localeCompare(b.date + b.shift));
   try { await dl.save({filename: 'dsr-shifts.csv', data: csvText(list)}); } catch { toast('Download was not saved'); }
 };
-$('bClear').onclick = async () => { if (await ask('Clear every entry on this shift? Saved shifts are not touched.')) { const id = S.id; S = blankShift(null, nzOf(S)); S.id = id; renderAll(true); } };
+$('bClear').onclick = async () => { if (!isRO() && await ask('Clear every entry on this shift? Saved shifts are not touched.')) { const id = S.id; S = blankShift(null, nzOf(S)); S.id = id; renderAll(true); } };
 
 /* ---------- saving: this device first, then online ---------- */
-const strip = x => { const {_pending, ...doc} = x; return doc; };
+// _pending: the online store has not confirmed this record yet. done: the manager's open shift is saved.
+const strip = x => { const {_pending, done, ...doc} = x; return doc; };
+// stamp: when a record was last changed
+const stamp = x => String(x?.upd || x?.savedAt || '');
+// one write at a time for each record (busy holds the one on its way); one that did not get through is sent again later
+const busy = {}, tried = {}, lists = {}, liveC = {}, lateC = {};
+const rest = path => !!busy[path] || performance.now() - (tried[path] ?? -1e9) < 20000;
+async function write(path, doc) {
+  const last = busy[path], me = busy[path] = (async () => { try { await last; } catch {} await db.doc(path).set(doc); })();
+  try { await me; delete tried[path]; } catch (e) { tried[path] = performance.now(); throw e; } finally { if (busy[path] === me) delete busy[path]; }
+}
+// write one record of a list; it stops being pending if nobody changed it meanwhile
+async function send(col, rec) {
+  const at = stamp(rec); await write(col + '/' + rec.id, strip(rec)); delete rec._pending;
+  const l = lists[col], x = l?.get().find(v => v.id === rec.id);
+  if (x && stamp(x) === at) { delete x._pending; lsSet(l.key, l.get()); }
+}
+function resend(col) {
+  if (!db || !lists[col]) return;
+  lists[col].get().filter(x => x._pending).forEach(x => {
+    if (rest(col + '/' + x.id)) return;
+    send(col, x).then(() => { noSend = false; }, e => { if (col === 'entry') noSend = e?.code === 'invalid_argument'; }).then(statusLine);
+    statusLine();
+  });
+}
+// a listener the store had to close is opened again
+function listen(ref, next) {
+  try { ref.onSnapshot(next, e => { if (!['invalid_argument', 'revoked'].includes(e?.code)) setTimeout(() => listen(ref, next), 30000); }); } catch {}
+}
 /* ---------- month lock ---------- */
 // a locked month (cfg.locks: month → when it was locked) keeps its shifts, payments, cash book, settlements, tank register and salary as they are
 function monLocked(mon) { return !!(mon && cfg.locks && cfg.locks[String(mon).slice(0, 7)]); }
-function lockMsg(d) { return `${monName(String(d).slice(0, 7))} is locked. Unlock it on the Profit page to change it.`; }
+function lockMsg(d) { return `${monName(String(d).slice(0, 7))} is locked. ${limited() ? 'Ask the owner to unlock it.' : 'Unlock it on the Profit page to change it.'}`; }
 function lockStop(...ds) { const d = ds.find(x => x && monLocked(x)); if (d) { toast(lockMsg(d)); return true; } return false; }
 function recMon(k, x) { return !x ? '' : k === 'payroll' ? x.mon || '' : ['settles', 'pays', 'tanks'].includes(k) ? String(x.date || '').slice(0, 7) : ''; }
 function lockPill(id, mon) { const el = $(id); if (el) el.classList.toggle('hide', !monLocked(mon)); }
 async function put(k, obj) {
   if (lockStop(recMon(k, obj), recMon(k, store[k].find(x => x.id === obj.id)))) { refresh(); return false; }
   const [col, key] = COLS[k], a = store[k], i = a.findIndex(x => x.id === obj.id);
+  obj.upd = new Date().toISOString(); obj._pending = true;
   if (i >= 0) a[i] = obj; else a.push(obj);
   lsSet(key, a); refresh();
-  if (db) { try { await db.doc(col + '/' + obj.id).set(strip(obj)); } catch { obj._pending = true; lsSet(key, a); toast('Saved on this device only — online save was refused'); } }
-  else obj._pending = true, lsSet(key, a);
+  if (db) { try { await send(col, obj); } catch { toast('Saved on this device. It goes online when the internet is back'); } }
 }
 async function del(k, id) {
   if (lockStop(recMon(k, store[k].find(x => x.id === id)))) return false;
@@ -3729,19 +3798,175 @@ async function del(k, id) {
   store[k] = store[k].filter(x => x.id !== id); lsSet(key, store[k]); refresh();
   if (db) try { await db.doc(col + '/' + id).delete(); } catch { toast('Online delete was refused'); }
 }
-// keep a shared list in step; items saved while offline are sent up once a live copy arrives
-function sync(col, get, set, mayPush) {
-  db.collection(col).onSnapshot(snap => {
-    const online = snap.docs.map(d => structuredClone(d.data()));
-    const ids = new Set(online.map(x => x.id)), first = !lsGet('dsr_synced_' + col);
-    const local = get().filter(x => !ids.has(x.id) && (x._pending || first));
-    if (!snap.metadata?.fromCache) {
-      if (mayPush()) local.forEach(x => db.doc(col + '/' + x.id).set(strip(x)).then(() => { x._pending = false; }).catch(() => {}));
-      lsSet('dsr_synced_' + col, 1);
-    }
-    set([...online, ...local]); refresh();
-  }, () => {});
+// keep a shared list in step. What this device saved and could not send yet stays in the list and is sent again.
+function sync(col, key, get, set) {
+  lists[col] = {key, get};
+  const ready = () => { liveC[col] = true; resend(col); takeIn(); queueDesk(); };
+  listen(db.collection(col), snap => {
+    const live = !snap.metadata?.fromCache, first = !lsGet('dsr_synced_' + col), here = new Map(get().map(x => [x.id, x]));
+    const all = snap.docs.map(d => {
+      const x = {...structuredClone(d.data()), id: d.id}, m = here.get(d.id); here.delete(d.id);
+      // this page's own save shows up here before the store has confirmed it
+      if (d.metadata?.hasPendingWrites) x._pending = true;
+      else if (m && (m._pending || !live) && stamp(m) > stamp(x)) return m;
+      return x;
+    });
+    // a list that is not confirmed yet can be short: only the store's own answer takes a record off
+    here.forEach(x => { if (live && (x._pending || first)) x._pending = true; else if (live) return; all.push(x); });
+    set(all); lsSet(key, get());
+    if (live) { lsSet('dsr_synced_' + col, 1); ready(); }
+    else lateC[col] ||= setTimeout(ready, 30000);
+    refresh();
+  });
 }
+/* ---------- the station's setup: one record, config/main ---------- */
+// cfg.upd: when it was last changed. LS_SEEN: the upd of the setup last seen online, so a change made here while
+// the store could not be reached is sent only if nobody changed the setup meanwhile.
+const LS_SEEN = 'dsr_cfg_seen_v1';
+async function sendCfg() {
+  cfg.upd = new Date().toISOString(); if (role !== 'local') cfg._pending = true;
+  lsSet(LS_CFG, cfg); queueDesk();
+  const ok = role === 'local' || await pushCfg(); setTimeout(takeIn, 0); return ok;
+}
+async function pushCfg() {
+  if (!db || !cfgRead || role !== 'owner') return false;
+  const at = stamp(cfg);
+  try { await write('config/main', strip(cfg)); lsSet(LS_SEEN, at); if (stamp(cfg) === at) { delete cfg._pending; lsSet(LS_CFG, cfg); } return true; } catch { return false; }
+}
+function gotCfg(s) {
+  if (s.metadata?.fromCache || s.metadata?.hasPendingWrites) return;
+  cfgRead = true;
+  if (s.exists) {
+    const d = structuredClone(s.data()), at = stamp(d), mine = cfg._pending && at !== stamp(cfg);
+    if (mine && lsGet(LS_SEEN) === at) { if (!rest('config/main')) pushCfg(); }
+    else { if (mine) toast('The setup was changed on another device, so the change made here was not kept'); whenFree(() => takeCfg(d)); }
+  } else if (cfg._pending && !rest('config/main')) pushCfg();
+  takeIn(); queueDesk();
+}
+function takeCfg(d) {
+  const flat = c => canon({...strip(c), upd: 0}), old = cfg.nozzles.map(z => z.id), was = flat(cfg);
+  cfg = {...structuredClone(DEF_CFG), ...d}; nzIds(cfg); termNorm(cfg); lsSet(LS_CFG, cfg); lsSet(LS_SEEN, stamp(d));
+  if (flat(cfg) === was) return;
+  fitNz(old); if (!isSaved() && !S.rc && !S.fuel.some(f => f.cr !== '')) S.rates = rateFor(S.date);
+  renderAll(); refresh(); takeIn();
+}
+
+/* ---------- the manager and the owner ---------- */
+// The online rules let only the owner read or write the station's records. Two places are open to the manager:
+// desk/main, a small copy the owner's app keeps of what New shift needs: rates, nozzles, banks, expense types, names,
+//   and the meter and lube readings of recent shifts. No balances, pay, margins or money.
+// entry, where the manager's saved shifts wait. The owner's app moves each one into the owner's own shifts,
+//   out of the manager's reach; what happens to the waiting copy after that changes nothing.
+let desk = null, ent = lsGet(LS_ENT) || [], deskLate = false, noSend = false, later = null;
+let inbox = [], held = [], taking = false, more = false, deskOut = null, deskT = 0, deskQ = Promise.resolve(false);
+const canon = v => Array.isArray(v) ? `[${v.map(canon)}]` : v && typeof v === 'object' ? `{${Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + canon(v[k]))}}` : JSON.stringify(v ?? null);
+const pick = (o, ks) => Object.fromEntries(ks.filter(k => has(o?.[k])).map(k => [k, o[k]]));
+const byId = (a, b) => a.id < b.id ? -1 : 1;
+function deskDoc() {
+  const nz = new Set(cfg.nozzles.map(z => z.id)), lb = new Set(cfg.lubes.map(l => lubeKey(l.n)));
+  // the last 40 shifts, and any older one that holds the last reading of a nozzle or a lube item
+  const R = hist.filter((h, i) => {
+    let keep = i < 40;
+    (h.fuel || []).forEach(r => { if (has(r.cr) && nz.delete(r.nz)) keep = true; });
+    (h.lube || []).forEach(r => { if (lubeLeft(r) !== '' && lb.delete(lubeKey(r.n))) keep = true; });
+    return keep;
+  });
+  return {
+    cfg: {...pick(cfg, ['name', 'rates', 'rateHist', 'expTypes', 'testMax', 'locks']), nozzles: cfg.nozzles.map(z => ({id: z.id, no: z.no ?? '', p: z.p})), lubes: cfg.lubes.map(l => ({n: l.n, r: l.r ?? ''})),
+      accts: cfg.accts.map(a => pick(a, ['id', 'n', 'type'])), terms: cfg.terms.map(t => pick(t, ['acct', 'k', 'n', 'tid']))},
+    parties: store.parties.map(p => pick(p, ['id', 'name', 'veh'])).sort(byId), staff: store.staff.filter(e => e.active !== false).map(e => pick(e, ['id', 'name', 'role'])).sort(byId),
+    recent: R.map(h => ({...pick(h, ['id', 'date', 'shift', 'cashier', 'closedAt', 'savedAt']), fuel: (h.fuel || []).map(r => pick(r, ['nz', 'no', 'p', 'or', 'cr', 'test'])), lube: (h.lube || []).map(r => pick(r, ['n', 'op', 'rc', 'cl']))}))
+  };
+}
+// the owner's app keeps the manager's copy up to date, only when something in it changed
+const pushDesk = () => deskQ = deskQ.then(async () => {
+  if (role !== 'owner' || !cfgRead || !liveC.shifts || !liveC.parties || !liveC.staff) return false;
+  try { const d = deskDoc(), c = canon(d); if (c !== deskOut) { await write('desk/main', d); deskOut = c; } return true; } catch { return false; }
+});
+function queueDesk() { if (role !== 'owner') return; clearTimeout(deskT); deskT = setTimeout(pushDesk, 1200); }
+// someone else typed a waiting shift: only the fields a shift has are taken, each as plain text, a date or a number
+const ROW_F = {
+  fuel: ['nz no p', 'or mid cr test'], lube: ['n', 'op rc cl r'], upi: ['ac k m tid bt', 'a'], credit: ['party t truck p', 'l r'],
+  exp: ['t n emp mon', 'a'], inc: ['party t n', 'a'], col: ['n', [...NOTES.map(v => 'c' + v), 'coins'].join(' ')]
+};
+function asShift(id, x) {
+  const txt = v => typeof v === 'string' || typeof v === 'number' ? String(v).slice(0, 300) : '', day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
+  const num = v => { const t = txt(v).trim(); return /^-?\d{0,12}\.?\d{0,6}$/.test(t) ? t : ''; }, at = v => /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v) ? v : '';
+  const rts = o => o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).slice(0, 20).map(([k, v]) => [txt(k), n(v)])) : null;
+  if (!x || !day(x.date)) return null;
+  const s = {id, date: x.date, shift: txt(x.shift), cashier: txt(x.cashier), pumpboy: txt(x.pumpboy), staff: (Array.isArray(x.staff) ? x.staff : []).map(txt).filter(Boolean),
+    rates: rts(x.rates) || rateFor(x.date), savedAt: at(x.savedAt) || new Date().toISOString()};
+  s.closedAt = at(x.closedAt) || s.savedAt;
+  if (x.rc && rts(x.rc.rates)) s.rc = {at: txt(x.rc.at), rates: rts(x.rc.rates)};
+  for (const [sec, [tx, nm]] of Object.entries(ROW_F)) s[sec] = (Array.isArray(x[sec]) ? x[sec] : []).filter(r => r && typeof r === 'object').map(r => {
+    const o = 'dt' in r ? {dt: day(r.dt)} : {};
+    tx.split(' ').forEach(k => { if (k in r) o[k] = txt(r[k]); }); nm.split(' ').forEach(k => { if (k in r) o[k] = num(r[k]); });
+    return o;
+  });
+  return norm(s);
+}
+async function takeIn() {
+  if (taking) { more = true; return; }
+  if (role !== 'owner' || !cfgRead || !liveC.shifts || (!inbox.length && !held.length) || rest('entry')) return;
+  taking = true; more = false; let got = 0, ch = false; const wait = [];
+  try {
+    for (const s of inbox.map(([id, x]) => asShift(id, x)).filter(Boolean).sort((a, b) => ord(a).localeCompare(ord(b)))) {
+      const c = await db.doc('shifts/' + s.id).get(), sure = !c.metadata?.fromCache && !c.metadata?.hasPendingWrites;
+      if (!c.exists && !hist.some(h => h.id === s.id)) {
+        if (monLocked(s.date)) { wait.push(s); continue; }
+        s.by = 'manager'; hist.push(s); sortHist(); openOf(s); ch = true;
+        const all = [s, ...carryForward(s, null)], now = new Date().toISOString(); all.forEach(h => { h.upd = now; h._pending = true; });
+        for (const h of all) await send('shifts', h);
+        got++;
+      } else if (!c.exists || !sure) continue; // not safe online yet: the waiting copy stays
+      if (await pushDesk()) await db.doc('entry/' + s.id).delete();
+    }
+  } catch { tried.entry = performance.now(); }
+  taking = false;
+  const was = held.map(x => x.id).join(); held = wait;
+  if (ch) lsSet(LS_HIST, hist);
+  if (got) toast(got === 1 ? 'A shift from your manager was added' : `${got} shifts from your manager were added`);
+  if (ch || was !== held.map(x => x.id).join()) refresh();
+  if (more) takeIn();
+}
+// the manager's list: readings of recent shifts, and the shifts still waiting for the owner's app
+function mgHist() {
+  const R = desk?.recent || [], seen = new Set(R.map(x => x.id)), fill = (r, o) => ({...o, ...r});
+  ent = ent.filter(x => !(x._pending && seen.has(x.id)));
+  hist = [...R.map(h => ({upi: [], credit: [], exp: [], inc: [], col: [], staff: [], ...h, fuel: (h.fuel || []).map(r => fill(r, {nz: '', no: '', p: '', or: '', cr: '', test: ''})), lube: (h.lube || []).map(r => fill(r, {n: '', op: '', rc: '', cl: '', r: ''}))})),
+    ...ent.filter(x => !seen.has(x.id)).map(x => asShift(x.id, x)).filter(Boolean)].map(h => norm(structuredClone(h)));
+  sortHist();
+}
+// open the station's setup on the manager's device; says whether New shift must be drawn again
+function openDesk(d) {
+  const old = cfg.nozzles.map(z => z.id), was = canon(cfg);
+  desk = d; cfg = {...structuredClone(DEF_CFG), tanks: [], ...structuredClone(d.cfg || {})}; nzIds(cfg); termNorm(cfg);
+  Object.assign(store, {pays: [], settles: [], payroll: [], tanks: [], parties: structuredClone(d.parties || []), staff: structuredClone(d.staff || [])});
+  mgHist();
+  if (canon(cfg) === was) return false;
+  if (isSaved()) return true;
+  // a shift nobody has started is drawn up again; a started one is fitted to the new setup
+  if (!openHasData() && !String(S.cashier || '').trim() && !pbNamesOf(S).length) S = blankShift(hist[0] || null);
+  else { fitNz(old); if (!S.rc) S.rates = rateFor(S.date); S.lube.forEach(r => { const l = cfg.lubes.find(x => x.n === r.n); if (l) r.r = l.r; }); }
+  return true;
+}
+// keep a shift the manager just saved, then send it
+function giveEntry(copy) {
+  copy._pending = true; ent = [...ent.filter(x => x.id !== copy.id), copy]; mgHist();
+  lsSet(LS_ENT, ent); lsSet(LS_DRAFT, S); applySh(); resend('entry'); refresh(); toast('Shift saved');
+}
+// the owner's lists on this device. The manager's login takes them off it, except what was never sent online.
+function ownCopies(drop) {
+  const keys = [LS_HIST, ...Object.values(COLS).map(c => c[1])];
+  if (drop) { keys.forEach(k => { const p = (lsGet(k) || []).filter(x => x?._pending); if (p.length) lsSet(k, p); else try { localStorage.removeItem(k); } catch {} }); try { localStorage.removeItem(LS_CFG); } catch {} }
+  cfg = {...structuredClone(DEF_CFG), ...(drop ? {} : lsGet(LS_CFG) || {})}; nzIds(cfg); termNorm(cfg);
+  hist = drop ? [] : (lsGet(LS_HIST) || []).map(norm);
+  for (const [k, [, key]] of Object.entries(COLS)) store[k] = drop ? [] : lsGet(key) || [];
+}
+// rows can change with the setup, so a new setup waits while someone is typing in the shift
+const typing = () => { const e = document.activeElement; return !!e && $('v_shift').contains(e) && e.matches('input,select'); };
+function whenFree(f) { if (typing()) later = f; else { later = null; f(); } }
+document.addEventListener('focusout', () => { if (later) setTimeout(() => { if (later) whenFree(later); }, 300); });
 
 /* ---------- checks before saving a shift ---------- */
 // a nozzle's usual litres per 12-hour duty, from its last 10 saved shifts
@@ -3784,18 +4009,29 @@ function shiftIssues() {
 /* ---------- shifts ---------- */
 const sortHist = () => hist.sort((a, b) => ord(b).localeCompare(ord(a)));
 function statusLine() {
-  const saved = hist.find(h => h.id === S.id);
-  $('shiftH').textContent = saved ? 'Edit shift' : 'New shift'; $('bSave').textContent = saved ? 'Save changes' : 'Save shift';
-  $('status').textContent = (saved ? `Saved ${new Date(saved.savedAt).toLocaleString()}. ` : 'Not saved yet. ') + (db ? 'Shifts are stored online and open on any device.' : 'Shifts are stored on this device only.')
+  const saved = hist.find(h => h.id === S.id), L = limited(), shut = isRO();
+  $('shiftH').textContent = shut ? 'Shift saved' : saved ? 'Edit shift' : 'New shift'; $('bSave').textContent = saved ? 'Save changes' : 'Save shift';
+  // a shift the manager saved can be read and shared, not changed
+  $('v_shift').classList.toggle('done', shut); $('fsHead').disabled = $('fsRows').disabled = shut;
+  $('bSave').classList.toggle('hide', shut); $('bNew').classList.toggle('p', shut);
+  $('status').textContent = L ? mgStatus(shut) : (saved ? `Saved ${new Date(saved.savedAt).toLocaleString()}. ` : 'Not saved yet. ') + (!db ? 'Shifts are stored on this device only.' : saved?._pending && !busy['shifts/' + S.id] ? 'Not online yet. It goes by itself when the internet is back.' : 'Shifts are stored online and open on any device.')
     + (saved && openFixed === S.id ? ' Opening readings were changed to match the previous closing — press Save changes to keep them.' : '')
     + (monLocked(S.date) ? ` ${monName(S.date.slice(0, 7))} is locked: changes to this shift can't be saved.` : '');
   $('footDot').classList.toggle('off', !db); $('livePill').classList.toggle('off', !db);
-  $('footT').textContent = db ? ROLE_L[role] : 'This device';
+  $('footT').textContent = devLock ? 'Manager mode' : db || L ? ROLE_L[role] : 'This device';
   $('footS').textContent = db ? 'Online · all devices' : 'Saved here only';
   $('liveT').textContent = db ? 'Online' : 'This device';
 }
+// what the manager reads under the title
+function mgStatus(shut) {
+  const col = role === 'manager' ? 'entry' : 'shifts', wait = !db && role === 'local' ? [] : (role === 'manager' ? ent : hist).filter(x => x._pending), mine = wait.some(x => x.id === S.id);
+  if (shut) return `Saved ${new Date(S.savedAt).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'})}. `
+    + (!mine ? '' : busy[col + '/' + S.id] ? 'Sending it… ' : noSend ? 'The owner has not allowed you to save online yet, so it is kept on this device. ' : 'Not sent yet. It goes by itself when the internet is back. ')
+    + 'Only the owner can change it now.';
+  return 'Not saved yet. Check it well: after you save, only the owner can change it.' + (wait.length ? ` ${wait.length} saved shift${wait.length === 1 ? '' : 's'} not sent yet.` : '');
+}
 function refresh() {
-  statusLine(); renderChips();
+  statusLine(); renderChips(); queueDesk();
   // shifts saved on other devices can change openings here
   const act = document.activeElement;
   if (!$('s_fuel').contains(act) && !$('s_lube').contains(act)) { syncOpen(); renderTable('fuel'); renderTable('lube'); calc(); }
@@ -3806,27 +4042,33 @@ function refresh() {
   renderView();
 }
 $('bSave').onclick = async () => {
+  const L = limited(); if (L && isSaved()) return;
+  if (later) whenFree(later);
+  if (role === 'wait') { toast('Still connecting. Try again in a moment.'); return; }
   if (lockStop(S.date, hist.find(h => h.id === S.id)?.date)) return;
   const issues = shiftIssues();
-  if (issues.length && !await ask(`Please check ${issues.length === 1 ? 'this' : 'these'} before saving:`, issues.map(x => '• ' + x).join('\n'), {yes: 'Save anyway', no: 'Go back'})) return;
+  if (issues.length && !await ask(`Please check ${issues.length === 1 ? 'this' : 'these'} before saving${L ? '. After you save, only the owner can change this shift' : ''}:`, issues.map(x => '• ' + x).join('\n'), {yes: 'Save anyway', no: 'Go back'})) return;
+  if (L && !issues.length && !await ask('Save this shift? After you save, only the owner can change it.', '', {yes: 'Save shift', no: 'Go back'})) return;
   const old = hist.find(h => h.id === S.id);
-  S.savedAt = new Date().toISOString();
+  S.savedAt = S.upd = new Date().toISOString();
   if (!S.closedAt) S.closedAt = old?.closedAt || old?.savedAt || S.savedAt;
   if (!S.rates) S.rates = rateFor(S.date);
-  openFixed = null; delete S._pending;
+  openFixed = null; delete S._pending; delete S.done;
+  if (L) S.by = 'manager';
   const copy = structuredClone(S);
+  if (L) { S.done = 1; shOpen = false; }
+  if (role === 'manager') { giveEntry(copy); return; }
   const i = hist.findIndex(h => h.id === S.id); if (i >= 0) hist[i] = copy; else hist.push(copy);
   sortHist();
-  const moved = carryForward(copy, old);
+  const moved = carryForward(copy, old), all = [copy, ...moved];
+  moved.forEach(h => h.upd = S.upd); all.forEach(h => h._pending = true);
   lsSet(LS_HIST, hist); lsSet(LS_DRAFT, S);
+  if (L) applySh();
   let ok = true;
-  for (const h of [copy, ...moved]) {
-    if (db) { try { await db.doc('shifts/' + h.id).set(strip(h)); delete h._pending; continue; } catch { ok = false; } }
-    h._pending = true;
-  }
+  if (db) for (const h of all) { try { await send('shifts', h); } catch { ok = false; } }
   lsSet(LS_HIST, hist);
   const more = moved.length ? ` · opening updated in ${moved.length} later shift${moved.length > 1 ? 's' : ''}` : '';
-  toast((!db ? 'Shift saved on this device' : ok ? 'Shift saved' : 'Saved on this device; online save failed') + more);
+  toast((!db ? 'Shift saved on this device' : ok ? 'Shift saved' : 'Saved on this device. It goes online when the internet is back') + more);
   refresh();
 };
 // the shift open in New shift was deleted: start a fresh one so none of its entries keep counting
@@ -3835,19 +4077,19 @@ function dropOpen() {
 }
 async function newShift() {
   const saved = hist.find(h => h.id === S.id);
-  if (!saved && openHasData() && !await ask('This shift is not saved. Start a new one anyway?')) return false;
-  const prev = saved || hist[0] || null;
+  if (!isSaved() && openHasData() && !await ask('This shift is not saved. Start a new one anyway?')) return false;
+  const prev = saved || (S.done ? S : hist[0]) || null;
   S = blankShift(prev); renderAll(true); statusLine(); window.scrollTo(0, 0);
   toast(prev ? 'New shift — opening readings taken from last closing' : 'New shift started');
   return true;
 }
 $('bNew').onclick = newShift;
 async function openShift(id) {
-  const h = hist.find(x => x.id === id); if (!h) return;
-  if (S.id !== id && !isSaved() && openHasData() && !await ask(`The shift you are entering now is not saved yet. If you ${isRO() ? 'open' : 'edit'} the shift of ${shortDate(h.date)}, what you entered is lost.`, '', {yes: isRO() ? 'Open shift' : 'Edit shift', no: 'Cancel'})) return;
+  const h = hist.find(x => x.id === id); if (!h || limited()) return;
+  if (S.id !== id && !isSaved() && openHasData() && !await ask(`The shift you are entering now is not saved yet. If you edit the shift of ${shortDate(h.date)}, what you entered is lost.`, '', {yes: 'Edit shift', no: 'Cancel'})) return;
   S = norm(structuredClone(h)); openFixed = null; renderAll(true); statusLine(); go('shift-closing'); window.scrollTo(0, 0);
   if (monLocked(h.date)) toast(`${monName(h.date.slice(0, 7))} is locked · you can look at this shift but not change it`);
-  else if (!isRO()) toast(`Editing the shift of ${shortDate(h.date)} · press Save changes when done`);
+  else toast(`Editing the shift of ${shortDate(h.date)} · press Save changes when done`);
 }
 function renderHist() {
   $('histInfo').textContent = hist.length ? `${hist.length} saved · newest first` : 'Nothing saved yet';
@@ -3861,6 +4103,8 @@ $('histList').addEventListener('click', async e => {
     hist = hist.filter(h => h.id !== id); lsSet(LS_HIST, hist);
     if (id === S.id) dropOpen();
     if (db) try { await db.doc('shifts/' + id).delete(); } catch { toast('Online delete was refused'); }
+    // a waiting copy from the manager must not bring it back
+    if (db && role === 'owner') try { inbox = inbox.filter(x => x[0] !== id); await db.doc('entry/' + id).delete(); } catch {}
     refresh(); toast('Shift deleted');
   }
 });
@@ -3869,6 +4113,7 @@ $('histList').addEventListener('click', async e => {
 let draftCfg;
 function renderSet() {
   $('setName').value = draftCfg.name || '';
+  $('set_pin').value = draftCfg.pin || ''; $('mgMsg').textContent = ''; ['mgShare', 'mgSign'].forEach(id => $(id).classList.toggle('hide', role === 'local'));
   $('setRates').innerHTML = Object.entries(draftCfg.rates).map(([p, r]) => `<div><label for="rt_${esc(p)}" style="margin:0">${esc(p)}</label><input id="rt_${esc(p)}" type="number" step="any" inputmode="decimal" data-rate="${esc(p)}" value="${esc(r)}"></div>`).join('');
   renderRateHist();
   $('setMargin').innerHTML = Object.keys(draftCfg.rates).map(p => `<div><label for="mg_${esc(p)}" style="margin:0">${esc(p)}</label><input id="mg_${esc(p)}" type="number" step="any" inputmode="decimal" data-mg="${esc(p)}" value="${esc(draftCfg.margin?.[p] ?? '')}" placeholder="0.00"></div>`).join('');
@@ -3926,10 +4171,16 @@ function renderRateHist() {
     + H.map((h, i) => [h, i]).reverse().map(([h, i]) => `<tr><td data-l="From">${esc(atTxt(h.at))}</td>${ps.map(p => `<td class="r" data-l="${esc(p)}">${h.rates[p] != null ? fm(n(h.rates[p])) : '-'}</td>`).join('')}<td class="del">${H.length > 1 ? `<button class="x" data-rhdel="${i}" aria-label="Remove the rate from ${esc(atTxt(h.at))}">×</button>` : ''}</td></tr>`).join('') + '</tbody></table></div>'
     : '<p class="note">No rate changes yet. When you change a rate, the old one is kept here with the time it changed.</p>';
 }
-function openSetup() { if (!isMgr()) return; draftCfg = structuredClone(cfg); draftCfg.terms = uniqTerms(draftCfg); bkG = bankGroups(); $('setRateAt').value = today() + 'T06:00'; renderSet(); if (!$('dSet').open) $('dSet').showModal(); }
+function openSetup() {
+  if (!isMgr()) return;
+  // never start from the built-in setup while the station's own one is still on its way
+  if (role === 'owner' && !cfgRead && lsGet(LS_SEEN) === null) { toast('Still connecting. Try again in a moment.'); return; }
+  if (later) whenFree(later);
+  draftCfg = structuredClone(cfg); draftCfg.terms = uniqTerms(draftCfg); bkG = bankGroups(); $('setRateAt').value = today() + 'T06:00'; renderSet(); if (!$('dSet').open) $('dSet').showModal(); }
 $('dSet').addEventListener('input', e => {
   const d = e.target.dataset, v = e.target.value;
   if (e.target.id === 'setName') draftCfg.name = v;
+  if (e.target.id === 'set_pin') { draftCfg.pin = v.trim(); $('mgMsg').textContent = ''; }
   if (d.rate) draftCfg.rates[d.rate] = n(v);
   if (d.mg) (draftCfg.margin ||= {})[d.mg] = v;
   if (e.target.id === 'setLubeM') draftCfg.lubeM = v;
@@ -3995,7 +4246,9 @@ $('addExpT').onclick = () => { draftCfg.expTypes.push(''); renderSet(); $('setEx
 $('addAcc').onclick = () => { const id = 'a' + uid(); draftCfg.accts.push({id, n: '', type: 'upi'}); bkG.push([id]); renderSetBanks(); $('setBank').querySelector('.bkb:last-child [data-bkn]')?.focus(); };
 $('addRen').onclick = () => { (draftCfg.renew ||= []).push({id: 'r' + uid(), n: '', no: '', due: ''}); renderSet(); $('setRen').querySelector('.srow:last-child input')?.focus(); };
 $('setCancel').onclick = () => $('dSet').close();
-$('setOk').onclick = async () => {
+const pinOk = v => /^\d{4,6}$/.test(String(v || ''));
+async function saveSetup(msg) {
+  if (draftCfg.pin && !pinOk(draftCfg.pin)) { $('mgMsg').textContent = 'The PIN must be 4 to 6 digits.'; $('set_pin').focus(); return false; }
   draftCfg.lubes = draftCfg.lubes.filter(l => l.n.trim());
   draftCfg.expTypes = [...new Set((draftCfg.expTypes || []).map(x => String(x).trim()).filter(Boolean))];
   draftCfg.accts = draftCfg.accts.filter(a => a.type === 'cash' || a.n.trim());
@@ -4019,28 +4272,69 @@ $('setOk').onclick = async () => {
   S.lube.forEach(r => { const l = cfg.lubes.find(x => x.n === r.n); if (l) r.r = l.r; });
   fitNz(oldIds);
   renderAll(); refresh();
-  if (db && cfgRead) { try { await db.doc('config/main').set(cfg); } catch { toast('Setup saved on this device only'); return; } }
-  toast('Setup saved');
+  await saveCfg(msg); return true;
+}
+$('setOk').onclick = () => saveSetup('Setup saved');
+// manager mode: this device opens only New shift until the owner's PIN is typed
+$('mgOn').onclick = () => {
+  if (!pinOk(draftCfg.pin)) { $('mgMsg').textContent = 'First type a PIN of 4 to 6 digits.'; $('set_pin').focus(); return; }
+  // closed at once: sending the setup can take a while on a slow connection
+  saveSetup('Manager mode is on. Your PIN opens the other pages');
+  devLock = {pin: cfg.pin}; lsSet(LS_LOCK, devLock); applyRole();
 };
+$('navOwn').onclick = e => {
+  e.preventDefault(); $('pin_in').value = ''; $('pinMsg').textContent = '';
+  $('pinHelp').textContent = role === 'owner' ? 'Forgot it? Open the app with your login on another phone or computer. The PIN is in Station setup, under Manager access.' : 'Forgot it? The README file of this app says how to open it again.';
+  $('dPin').showModal(); $('pin_in').focus();
+};
+$('pinNo').onclick = () => $('dPin').close();
+$('pinOk').onclick = () => {
+  if ($('pin_in').value.trim() !== String(cfg.pin || devLock?.pin || '')) { $('pinMsg').textContent = 'That PIN is not right.'; $('pin_in').value = ''; $('pin_in').focus(); return; }
+  $('dPin').close(); devLock = null; try { localStorage.removeItem(LS_LOCK); } catch {}
+  applyRole(); go('dashboard');
+};
+$('pin_in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('pinOk').click(); } });
 
 /* ---------- roles ---------- */
-function applyRole() {
-  document.querySelectorAll('.nav a[data-v]').forEach(a => { if (MGR_V.includes(a.dataset.v)) a.classList.toggle('hide', !isMgr()); });
-  $('navSet').classList.toggle('hide', !isMgr());
-  $('bSave').classList.toggle('hide', isRO()); $('bNew').classList.toggle('hide', isRO());
-  $('roNote').classList.toggle('hide', !isRO());
-  if (MGR_V.includes(view) && !isMgr()) go('dashboard');
-  if (selP) renderPtDetail();
-  refresh();
+// why this person cannot type a shift yet ('' = they can)
+function shutWhy() {
+  if (role === 'wait') return deskLate ? 'Still connecting. Check your internet.' : 'Opening…';
+  if (role === 'viewer') return 'You can open this app, but you can\'t enter shifts yet. Ask the owner to press Share and change your access to Editor. Then open this again.';
+  if (role === 'manager' && !desk) return deskLate ? 'The station\'s setup has not arrived yet. Check your internet, and ask the owner to open the app once. New shift opens here by itself after that.' : 'Opening the station\'s setup…';
+  return '';
 }
+// pages and buttons this person may use
+function paintRole() {
+  const L = limited(), own = devLock && (role === 'local' || role === 'owner'), why = shutWhy();
+  document.querySelectorAll('.nav a[data-v]').forEach(a => a.classList.toggle('hide', L && a.dataset.v !== 'shift-closing'));
+  $('navSet').classList.toggle('hide', L); $('navOwn').classList.toggle('hide', !own);
+  document.querySelector('.app').classList.toggle('one', L && !own);
+  $('roNote').textContent = why; $('roNote').classList.toggle('hide', !why);
+}
+let drawn = '';
+const access = () => [role, !!devLock, !!shutWhy()].join();
+// the shift left open on this device: one the owner saved is not the manager's to see, and for the owner
+// one the manager saved is an ordinary saved shift (already in the list, or coming in by itself)
+function tidyOpen() {
+  const L = limited(); if (role === 'wait' || (L ? !S.savedAt || S.done : !S.done)) return false;
+  delete S.done;
+  if (L || !hist.some(h => h.id === S.id)) { S = blankShift(hist[0] || null); openFixed = null; }
+  lsSet(LS_DRAFT, S); return true;
+}
+function applyRole() {
+  const ch = tidyOpen() || drawn !== access(); drawn = access();
+  paintRole(); if (ch) renderAll(true); if (selP) renderPtDetail(); refresh(); if (ch) show();
+}
+// '' when the store did not answer: then nothing is decided by mistake
 async function loadRole() {
-  try {
-    const u = await window.claude?.use?.('user');
-    if (!u) { role = 'manager'; return; }
-    if (await u.isOwner()) role = 'owner';
-    else if (await u.canEdit()) role = 'manager';
-    else role = (await u.can('data.write')) === false ? 'viewer' : 'cashier';
-  } catch { role = 'manager'; }
+  let u = null, sure = true; try { u = await window.claude.use('user'); } catch {}
+  const yes = async f => { try { return await f() === true; } catch { return false; } };
+  const can = async p => { try { const d = await db.doc(p).get(); if (!d.exists && d.metadata?.fromCache) sure = false; return d.exists; } catch { sure = false; return false; } };
+  // only the owner can read the setup, so finding it is proof
+  if (await yes(() => u?.isOwner()) || await can('config/main')) return 'owner';
+  // the manager's copy can be read only by people who may save
+  const m = await yes(() => u?.canEdit()) || await can('desk/main');
+  return !sure ? '' : m ? 'manager' : 'viewer';
 }
 
 /* ---------- fit to the screen ---------- */
@@ -4072,34 +4366,42 @@ const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({S, sf}));
 
 /* ---------- start ---------- */
-const start = d => { const s = d?.S || (d?.fuel ? d : null); if (s) S = norm(s); if (d?.sf) Object.assign(sf, d.sf); renderAll(true); statusLine(); show(); };
+const start = d => { const s = d?.S || (d?.fuel ? d : null); if (s) S = norm(s); if (d?.sf) Object.assign(sf, d.sf); if (role === 'manager') { const k = lsGet(LS_DESK); if (k) openDesk(k); } tidyOpen(); drawn = access(); paintRole(); renderAll(true); statusLine(); show(); };
 hot?.ready ? hot.ready(start) : start(hot?.data);
 
 /* ---------- online storage ---------- */
+setTimeout(() => { deskLate = true; paintRole(); }, 10000);
 (async () => {
   if (fileShare) document.querySelectorAll('.fsonly').forEach(e => e.classList.remove('hide'));
   try { dl = window.claude ? await window.claude.use('downloads') : fileDl; if (dl) { $('bCsv').classList.remove('hide'); $('salCsv').classList.remove('hide'); $('stkCsv').classList.remove('hide'); document.querySelectorAll('.dlonly').forEach(e => e.classList.remove('hide')); } } catch {}
   try { db = await window.claude?.use?.('db'); } catch { db = null; }
-  if (!db) { statusLine(); return; }
-  await loadRole(); applyRole();
-  try {
-    const c = await db.doc('config/main').get();
-    cfgRead = true;
-    if (c.exists) {
-      const oldIds = cfg.nozzles.map(z => z.id);
-      cfg = {...structuredClone(DEF_CFG), ...structuredClone(c.data())}; nzIds(cfg); termNorm(cfg); lsSet(LS_CFG, cfg); fitNz(oldIds);
-      if (!isSaved() && !S.rc && !S.fuel.some(f => f.cr !== '')) S.rates = rateFor(S.date);
-      renderAll(); refresh();
-    }
-    else if (isMgr()) await db.doc('config/main').set(cfg);
-  } catch {}
-  try {
-    sync('shifts', () => hist, v => { const was = isSaved(); hist = v.map(norm); sortHist(); lsSet(LS_HIST, hist); if (was && !isSaved()) dropOpen(); }, () => !isRO());
-    for (const k of ['parties', 'pays', 'settles', 'staff', 'payroll', 'tanks']) {
-      if ((k === 'settles' || k === 'payroll') && !isMgr()) continue;
-      sync(COLS[k][0], () => store[k], v => { store[k] = v; lsSet(COLS[k][1], v); }, k === 'tanks' ? () => !isRO() : isMgr);
-    }
-  } catch {}
+  if (!db) { if (role === 'wait') role = 'local'; applyRole(); return; }
+  const was = role; let r;
+  while (!(r = await loadRole())) { if (was !== 'wait') { r = was; break; } await new Promise(z => setTimeout(z, 5000)); }
+  role = r;
+  if (role === 'viewer') try { localStorage.removeItem(LS_ROLE); } catch {} else lsSet(LS_ROLE, role);
+  const again = () => { Object.keys(lists).forEach(resend); if (cfg._pending && !rest('config/main')) pushCfg(); takeIn(); pushDesk(); };
+  setInterval(again, 30000); addEventListener('online', () => { Object.keys(tried).forEach(k => delete tried[k]); again(); });
+  if (role === 'manager') {
+    if (was !== 'manager') ownCopies(true);
+    const k = desk || lsGet(LS_DESK); if (k) openDesk(k);
+    applyRole();
+    listen(db.doc('desk/main'), s => {
+      if (!s.exists) { if (!s.metadata?.fromCache && !desk) { deskLate = true; paintRole(); } return; }
+      const d = structuredClone(s.data()); lsSet(LS_DESK, d);
+      whenFree(() => { const first = !desk, ch = openDesk(d); if (first) applyRole(); else { if (ch) renderAll(); refresh(); } });
+    });
+    sync('entry', LS_ENT, () => ent, v => { ent = v; mgHist(); });
+    return;
+  }
+  if (was === 'manager') ownCopies();
+  applyRole();
+  if (role !== 'owner') return;
+  try { const k = await db.doc('desk/main').get(); if (k.exists) deskOut = canon(k.data()); } catch {}
+  listen(db.doc('config/main'), gotCfg);
+  sync('shifts', LS_HIST, () => hist, v => { const was = isSaved(); hist = v.map(norm); sortHist(); if (was && !isSaved()) dropOpen(); });
+  for (const k of Object.keys(COLS)) sync(COLS[k][0], COLS[k][1], () => store[k], v => { store[k] = v; });
+  listen(db.collection('entry'), s => { inbox = s.docs.map(d => [d.id, d.data()]); if (!s.metadata?.fromCache) takeIn(); });
 })();
 }
 </script>
