@@ -3013,10 +3013,23 @@ function openOf(s) {
   s.lube.forEach(r => { const v = lastLube(r.n, s); if (v !== '' && String(r.op) !== String(v)) { r.op = v; ch++; } });
   return ch;
 }
+// rows of the open shift whose opening was filled in from the last closing
+const filled = new WeakMap();
+const openings = () => [...S.fuel.filter(r => r.nz).map(r => [r, 'or', lastClosing(r.nz, S)]), ...S.lube.map(r => [r, 'op', lastLube(r.n, S)])];
 function syncOpen() {
   if (isRO()) return 0;
   const ch = openOf(S); if (ch && isSaved()) openFixed = S.id;
+  if (!isSaved()) openings().forEach(([r, , v]) => { if (v !== '') filled.set(r, String(v)); });
   return ch;
+}
+// the shift with that closing was deleted and there is none before it: the opening goes too, one typed by hand stays.
+// a shift nobody has started is drawn up again
+function letGo() {
+  if (isRO() || isSaved()) return;
+  const L = openings().filter(([r, k, v]) => v === '' && filled.has(r) && filled.get(r) === String(r[k])); if (!L.length) return;
+  L.forEach(([r, k]) => { r[k] = ''; filled.delete(r); });
+  const typed = openHasData() || String(S.cashier || '').trim() || pbNamesOf(S).length || S.fuel.some(r => has(r.or) || has(r.test)) || S.lube.some(r => has(r.op) || has(r.rc) || has(r.cl));
+  if (!typed && !typing()) dropOpen();
 }
 // after a shift is saved, later shifts that took their opening from it follow its closing
 function carryForward(from, old) {
@@ -4563,7 +4576,7 @@ function refresh() {
   statusLine(); renderChips(); queueDesk();
   // shifts saved on other devices can change openings here
   const act = document.activeElement;
-  if (!$('s_fuel').contains(act) && !$('s_lube').contains(act)) { syncOpen(); renderTable('fuel'); renderTable('lube'); calc(); }
+  if (!$('s_fuel').contains(act) && !$('s_lube').contains(act)) { letGo(); syncOpen(); renderTable('fuel'); renderTable('lube'); calc(); }
   renderNzChips();
   // the credit table lists parties: redraw it unless someone is typing in it
   if (!$('s_credit').contains(document.activeElement)) { renderTable('credit'); calc(); }
