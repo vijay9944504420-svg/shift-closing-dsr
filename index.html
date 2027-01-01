@@ -362,8 +362,11 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-
  .sti .t{grid-column:1/-1;font-size:13px;color:var(--mute)}.sti .x{position:absolute;right:-6px;bottom:4px}.sti:has(.x) .t,.sti:has(.x)>small{padding-right:30px}
  .sti.ob{color:var(--mute)}.sti.tot{border-bottom:0;border-top:2px solid var(--ink);margin-top:-1px}
  .stv th,.stv td{padding:8px 6px}}
-/* accounts: four boxes follow the money; the strip under a box moves money on to the next one */
-.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:14px}
+/* accounts: the boxes follow the money; the strip under a box moves money on to the next one */
+.flw{container-type:inline-size}.flow{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@container (min-width:424px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (min-width:620px){.flow.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (min-width:860px){.flow.c4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .card.flo{display:flex;flex-direction:column;padding:0;overflow:hidden;min-width:0}
 .flo.on{outline:2px solid var(--acc);outline-offset:-2px}
 .flm{flex:1;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;height:auto;min-height:0;padding:16px 16px 14px;border:0;border-radius:0;background:none;color:inherit;font-size:16px;font-weight:400;text-align:left;text-decoration:none}
@@ -371,7 +374,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-
 .flv{display:block;margin:8px 0 2px;font-size:clamp(21px,1.9vw,27px);font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fll{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin-top:5px;font-size:13.5px;color:var(--mute);text-decoration:none}.fll b{margin-left:auto;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}.fll i{width:9px;height:9px;border-radius:50%;flex:none}
 a.fll{min-height:26px;margin-top:1px}a.fll span{color:var(--link);font-weight:600}
-.fla{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 16px;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--in);color:var(--acct);font-weight:700;font-size:15px;text-align:left}.fla svg{width:18px;height:18px;flex:none}
+.fla{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 16px;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--in);color:var(--acct);font-weight:700;font-size:15px;text-align:left}.fla svg{width:18px;height:18px;flex:none}.fla span{min-width:0;overflow-wrap:anywhere}.fla b{margin-left:auto;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .flo.new{border-style:dashed;cursor:pointer}.flo.new .flh{color:var(--link);font-weight:700}.flo.new .note{margin:8px 0 0}
 #acsStmt{container-type:inline-size;margin-top:18px}#acsStmt .ch h2{display:flex;align-items:center;gap:4px}
 .act th,.act td{padding:9px 8px;font-size:14px}.act th{font-size:13px}.act td[data-l=Date]{white-space:nowrap}.act small,.acl .m small{display:block;color:var(--mute);font-size:13px;margin-top:1px}
@@ -400,6 +403,9 @@ dialog .tkb label{margin-top:8px}
 .rcl .dd small{font-weight:600;font-size:11.5px}.rcl .dd.ok{color:var(--ok)}.rcl .dd.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--in))}
 .rcl .rx{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--mute);font-size:18px;padding:2px 6px;min-height:0;cursor:pointer}
 .rcl .rx:hover{color:var(--bad)}
+/* lube invoice: the product above its quantity, amount and cost on a phone, all on one line on a wider screen */
+#liLines .rcl{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}#liLines .rp{padding:0}#liLines .rp select{max-width:none}#liLines .dd{min-height:44px;padding:5px 10px}#liLines .rcl.rm .lp{padding-right:26px}
+@media (min-width:600px){#liLines .rcl{grid-template-columns:minmax(0,1.9fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,1.1fr)}#liLines .rcl .lp,#liLines .rcl.rm .lp{grid-column:1;padding-right:0}#liLines .rcl .ln{grid-column:1;grid-row:2}}
 tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
 .tbl tr.tot td{font-weight:800;border-top:2px solid var(--ink)}.tbl.stacked tr.tot{border-top:2px solid var(--ink)}.tbl.stacked tr.tot td{border-top:0}
 .hide{display:none!important}
@@ -581,7 +587,7 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
     <div><h1>Accounts</h1><div class="sub" id="acsSub"></div></div>
     <div class="tools"><button id="acsAdd">+ Add account</button></div>
   </div>
-  <div class="flow" id="acsFlow"></div>
+  <div class="flw"><div class="flow" id="acsFlow"></div></div>
   <div class="card hide" id="acsStmt">
     <div id="acsHead"></div>
     <div class="stf"><div><label for="acs_from">From</label><input type="date" id="acs_from"></div><div><label for="acs_to">To</label><input type="date" id="acs_to"></div></div>
@@ -898,10 +904,31 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
     <div><label for="ax_obDate">On the morning of</label><input id="ax_obDate" type="date"></div>
   </div>
   <p class="note" id="axObN"></p>
-  <div class="ngl">QR / POS settled into this account</div>
-  <div class="chips" id="axChips"></div>
-  <p class="note" id="axChN"></p>
+  <div id="axSetW">
+    <div class="ngl">QR / POS settled into this account</div>
+    <div class="chips" id="axChips"></div>
+    <p class="note" id="axChN"></p>
+  </div>
   <div class="btns" style="justify-content:flex-end;margin-top:18px"><button id="axDel">Delete</button><button id="axNo">Cancel</button><button class="p" id="axOk">Save account</button></div>
+</dialog>
+
+<dialog id="dLub" aria-labelledby="liT" style="max-width:min(600px,96vw)">
+  <div class="adh"><div><h2 id="liT">New lube invoice</h2></div><button class="x" id="liX" aria-label="Close">×</button></div>
+  <div class="grid">
+    <div id="liAW" style="grid-column:1/-1"><label for="li_ac">Account</label><select id="li_ac" data-li="ac"></select></div>
+    <div><label for="li_date">Date</label><input id="li_date" type="date" data-li="date"></div>
+    <div><label for="li_inv">Invoice no</label><input id="li_inv" data-li="inv" autocomplete="off"></div>
+  </div>
+  <div class="ngl">Products in this invoice</div>
+  <div id="liLines"></div>
+  <button class="sm" id="liAddP" style="margin-top:10px">+ Add product</button>
+  <div class="grid">
+    <div><label for="li_gst">GST and other charges (₹)</label><input id="li_gst" type="number" inputmode="decimal" step="any" data-li="gst" placeholder="If not in the amounts"></div>
+    <div><label for="li_note">Note</label><input id="li_note" data-li="note" autocomplete="off"></div>
+  </div>
+  <div class="sum" id="liCheck" style="margin-top:12px"></div>
+  <p class="note">Lube stock in New shift does not change. When you put these out for sale, type them there under Receipt.</p>
+  <div class="btns" style="justify-content:flex-end;margin-top:18px"><button id="liDel">Delete</button><button id="liNo">Cancel</button><button class="p" id="liOk">Save invoice</button></div>
 </dialog>
 
 <dialog id="dBtx" aria-labelledby="btT" style="max-width:min(520px,96vw)">
@@ -980,6 +1007,7 @@ const P = {
   qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
   card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
   truck:'<path d="M1 4h14v12H1zM15 8h4l3 3v5h-7"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/>',
+  can:'<path d="M10 2.5h4V6M6 6h9l3 3.5V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20zM10 2.5V6"/><path d="M12 11.2l1.7 2.1a2.2 2.2 0 1 1-3.4 0z"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   bank:'<path d="M3 21h18M5 21V10M10 21V10M14 21V10M19 21V10M12 3l9 5v2H3V8z"/>',
   next:'<path d="M5 12h14M13 6l6 6-6 6"/>',
@@ -1032,6 +1060,9 @@ function termNorm(c) {
   const seen = new Set(), bk = id => { const a = (c.accts || []).find(x => x.id === id); return a ? String(a.n || '').trim().toLowerCase() || id : id; };
   c.terms = (c.terms || []).filter(t => { const v = String(t.tid || '').trim().toLowerCase(); if (!v) return true; const k = bk(t.acct) + '|' + t.k + '|' + v; if (seen.has(k)) return false; seen.add(k); return true; });
 }
+// an account for lubes made while only bank accounts could be added was saved as a bank. "b" marks one that was picked as a bank
+function acNorm(c) { (c.banks || []).forEach(a => { if (a.t === 'bank' && !a.b && lubeNm(a.n)) a.t = 'lube'; }); }
+function lubeNm(nm) { return /\blub(e|es|ricants?)\b/i.test(nm || ''); }
 // every nozzle gets a fixed id, so a cashier's assignment survives renumbering in setup
 function nzIds(c) {
   const used = new Set((c.nozzles || []).map(z => z.id).filter(Boolean));
@@ -1101,7 +1132,7 @@ const DEF_CFG = {
   ]
 };
 let cfg = {...structuredClone(DEF_CFG), ...(lsGet(LS_CFG) || {})};
-nzIds(cfg); termNorm(cfg);
+nzIds(cfg); termNorm(cfg); acNorm(cfg);
 let hist = (lsGet(LS_HIST) || []).map(norm);
 // other shared lists: credit parties, party payments, settlements
 const COLS = {parties: ['parties', 'dsr_parties_v1'], pays: ['payments', 'dsr_pay_v1'], settles: ['clearing', 'dsr_settle_v1'], staff: ['staff', 'dsr_staff_v1'], payroll: ['payroll', 'dsr_payroll_v1'], tanks: ['tankstock', 'dsr_tank_v1'], btx: ['banktx', 'dsr_btx_v1']};
@@ -1146,12 +1177,16 @@ const bankKeyIn = (c, id) => { const a = c.accts.find(x => x.id === id); return 
 const bankKey = id => { const a = acct(id); return a && a.type !== 'cash' ? (a.n.trim().toLowerCase() || id) : id; };
 // the bank's first account stands for the bank
 const bankId = id => { const k = bankKey(id); return cfg.accts.find(a => a.type !== 'cash' && bankKey(a.id) === k)?.id || id; };
-// ---- accounts (cfg.banks): t 'bank' is a bank current account, t 'oil' the current account with the oil company
-// ids are fixed ('oil', 'bank', 'bank2'), so an account that is deleted and made again finds its entries
+// ---- accounts (cfg.banks): t 'bank' is a bank current account, t 'oil' the current account with the oil company, where
+// the fuel is bought, t 'lube' its account for lubes
+// ids are fixed ('oil', 'lube', 'bank', 'bank2'), so an account that is deleted and made again finds its entries
 const acOf = id => (cfg.banks || []).find(a => a.id === id);
-const bankAcs = () => (cfg.banks || []).filter(a => a.t !== 'oil');
+const isOil = a => a?.t === 'oil' || a?.t === 'lube';
+const bankAcs = () => (cfg.banks || []).filter(a => !isOil(a));
 const oilAc = () => (cfg.banks || []).find(a => a.t === 'oil');
-const allAcs = () => [...bankAcs(), ...(oilAc() ? [oilAc()] : [])];
+const lubeAcs = () => (cfg.banks || []).filter(a => a.t === 'lube');
+const oilAcs = () => [...(oilAc() ? [oilAc()] : []), ...lubeAcs()];
+const allAcs = () => [...bankAcs(), ...oilAcs()];
 // the account a QR / POS is settled into: the one picked for it on the Accounts page ('-' = none of them). Until one is
 // picked, the oil company's own card or app goes to the account with that company, every other QR / POS to the first bank account
 const OILP = /hpcl|hp ?pay|bpcl|bharat ?petro|iocl|indian ?oil|drive ?track|fleet/i;
@@ -2298,17 +2333,19 @@ function dateRange(box, pre, filter, draw) {
 
 /* ---------- accounts: the bank, and the oil company ---------- */
 // Only payments to the oil company and other entries (banktx) are typed here. Cash deposits and settlements come from
-// Payment clearing, party payments from Credit parties, advances from Attendance, invoices from Tanker loads.
+// Payment clearing, party payments from Credit parties, advances from Attendance, fuel invoices from Tanker loads.
+// Lube invoices are typed here too, and stay with the lube account.
 let acSel = '', acF = null;
 // the oil company in short: HPCL from "HPCL current account", or from the names of the banks while there is no account
 function oilNm(big) {
-  const w = String(oilAc()?.n || '').replace(/\s*\b(current|account|a\/c)\b.*$/i, '').trim(), m = (w || cfg.accts.map(a => a.n).join(' ')).match(/\b(HPCL|BPCL|IOCL)\b/i);
+  const w = String(oilAc()?.n || '').replace(/\s*\b(current|account|a\/c)\b.*$/i, '').trim(), m = (w || [...lubeAcs(), ...cfg.accts].map(a => a.n).join(' ')).match(/\b(HPCL|BPCL|IOCL)\b/i);
   return m ? m[1].toUpperCase() : w && !/^oil company$/i.test(w) ? w : big ? 'Oil company' : 'oil company';
 }
 const AKL = {dep: 'Cash deposited', set: 'QR / POS settled', party: 'Paid by parties', tin: 'From another account', in: 'Other money in', adv: 'Staff advances', inv: 'Invoices', tout: 'To another account', out: 'Other money out'};
-const akL = (A, k) => k === 'pay' ? (A.t === 'oil' ? 'Paid from bank' : 'Paid to ' + oilNm()) : AKL[k];
-const acKinds = A => A.t === 'oil' ? ['pay', 'set', 'dep', 'party', 'tin', 'in', 'inv', 'tout', 'out'] : ['dep', 'set', 'party', 'tin', 'in', 'pay', 'adv', 'tout', 'out'];
-const acType = A => A.t === 'oil' ? 'Oil company account' : 'Bank current account';
+const akL = (A, k) => k === 'pay' ? (isOil(A) ? 'Paid from bank' : 'Paid to ' + oilNm()) : AKL[k];
+const acKinds = A => isOil(A) ? ['pay', 'set', 'dep', 'party', 'tin', 'in', 'inv', 'adv', 'tout', 'out'] : ['dep', 'set', 'party', 'tin', 'in', 'pay', 'adv', 'tout', 'out'];
+const acOut = A => isOil(A) ? ['inv', 'adv', 'tout', 'out'] : ['pay', 'adv', 'tout', 'out'];
+const acType = A => A.t === 'oil' ? 'Oil company account' : A.t === 'lube' ? 'Lube account' : 'Bank current account';
 // an opening balance, also 0, starts the account on its date; left empty, every entry counts
 const acSt = A => has(A.ob) ? A.obDate || '' : '';
 const loadAmt = x => loadLines(x).reduce((t, l) => t + n(l.amt), 0);
@@ -2329,9 +2366,10 @@ function acTx(A) {
   if (A.t === 'oil') store.tanks.forEach(x => { if (isLoad(x)) add('inv', x.date, -loadAmt(x), 'Invoice ' + (x.inv || 'without number'), [x.truck, ...loadLines(x).filter(l => n(l.l)).map(l => `${cap(tanks().find(t => t.id === l.tank)?.p || 'Removed tank')} ${fl(n(l.l))} L`)], x); });
   store.btx.forEach(x => {
     const v = n(x.amt), s = [x.ref];
+    if (x.kind === 'inv') { if (x.ac === A.id) add('inv', x.date, -v, 'Invoice ' + (x.inv || 'without number'), [...(x.items || []).map(i => `${i.n}\u00a0×\u00a0${fl(n(i.q))}`), x.note], x); return; }
     if (x.kind !== 'pay') { if (x.ac === A.id) add(x.kind === 'in' ? 'in' : 'out', x.date, x.kind === 'in' ? v : -v, x.note || AKL[x.kind === 'in' ? 'in' : 'out'], s, x); return; }
     // a payment between two accounts: out of one, into the other
-    const oil = acOf(x.to)?.t === 'oil'; s.push(x.note);
+    const oil = isOil(acOf(x.to)) && !isOil(acOf(x.from)); s.push(x.note);
     if (x.from === A.id) add(oil ? 'pay' : 'tout', x.date, -v, 'Paid to ' + nm(x.to), s, x);
     if (x.to === A.id) add(oil ? 'pay' : 'tin', x.date, v, 'Paid from ' + nm(x.from), s, x);
   });
@@ -2359,9 +2397,9 @@ function acFor(A) {
 }
 const mny0 = v => (v < -0.5 ? '−₹' : '₹') + f0(Math.abs(v));
 
-// the four boxes: money not in an account yet, the bank, the oil company, the invoices it pays
+// the boxes follow the money: not in an account yet, the banks, the oil company, the invoices it pays
 function renderAcs() {
-  const L = allAcs(), o = oilAc(), M = thisMonth(), mon = monName(M).split(' ')[0], in3 = ', ' + mon.slice(0, 3);
+  const L = allAcs(), o = oilAc(), O = oilAcs(), M = thisMonth(), mon = monName(M).split(' ')[0], in3 = ', ' + mon.slice(0, 3);
   if (!acOf(acSel)) acSel = L[0]?.id || '';
   $('acsSub').textContent = L.length ? `Money not in account yet, in the bank and with ${oilNm()}` : 'Make your two accounts here. Deposits, settlements and tanker invoices you enter go into them by themselves.';
   $('acsAdd').classList.toggle('hide', !L.length);
@@ -2370,26 +2408,28 @@ function renderAcs() {
   // the same amounts as on Payment clearing
   const cash = cashNow(), P = [...banks().map(b => ({n: b.n, h: '/' + encodeURIComponent(b.id), v: clrPeriods(b.id).reduce((t, p) => t + p.c - p.g - p.chg, 0)})), {n: 'No bank picked', h: '', v: sumA(collected('_none', '', '9999-12-31'))}].filter(x => x.v > 0.004);
   const box = A => {
-    const E = acTx(A).L, td = today(), bal = acNet(E.filter(r => r.d <= td)), m = E.filter(r => r.k !== 'ob' && r.d.slice(0, 7) === M && r.d <= td), on = A.id === acSel, oil = A.t === 'oil';
-    return `<div class="card flo${on ? ' on' : ''}"><button class="flm" data-ac="${esc(A.id)}" aria-pressed="${on}">${head(oil ? 'tr' : 'tb', oil ? 'truck' : 'bank', A.n)}<span class="flv${bal < -0.004 ? ' neg' : ''}">${mny0(bal)}</span>`
+    const E = acTx(A).L, td = today(), bal = acNet(E.filter(r => r.d <= td)), m = E.filter(r => r.k !== 'ob' && r.d.slice(0, 7) === M && r.d <= td), on = A.id === acSel, oil = isOil(A);
+    return `<div class="card flo${on ? ' on' : ''}"><button class="flm" data-ac="${esc(A.id)}" aria-pressed="${on}">${head(oil ? 'tr' : 'tb', A.t === 'oil' ? 'truck' : oil ? 'can' : 'bank', A.n)}<span class="flv${bal < -0.004 ? ' neg' : ''}">${mny0(bal)}</span>`
       + row('Came in' + in3, '₹' + f0(m.reduce((t, r) => t + r.cr, 0))) + row('Went out' + in3, '₹' + f0(m.reduce((t, r) => t + r.dr, 0))) + '</button>'
-      + (oil ? act('inv', 'Add invoice') : o ? act('pay|' + A.id, 'Pay ' + oilNm()) : '') + '</div>';
+      + (oil ? act('inv|' + A.id, 'Add invoice') : O.length ? act('pay|' + A.id, 'Pay ' + oilNm()) : '') + '</div>';
   };
   const make = (t, i, l, txt) => `<button class="card flo new" data-acnew="${t}"><span class="flm">${head('tg', i, l)}<span class="note" style="display:block">${esc(txt)}</span></span></button>`;
   const I = store.tanks.filter(x => isLoad(x) && x.date.slice(0, 7) === M), byP = {}; I.forEach(x => loadLines(x).forEach(l => { const p = tanks().find(t => t.id === l.tank)?.p || 'Removed tank'; byP[p] = (byP[p] || 0) + n(l.l); }));
+  const U = lubeAcs().map(A => ({A, v: store.btx.reduce((t, x) => t + (x.kind === 'inv' && x.ac === A.id && x.date.slice(0, 7) === M ? n(x.amt) : 0), 0)}));
+  const boxes = 2 + Math.max(1, bankAcs().length) + lubeAcs().length + 1; $('acsFlow').className = 'flow ' + (boxes === 5 || boxes === 6 || boxes === 9 ? 'c3' : 'c4');
   $('acsFlow').innerHTML = `<div class="card flo"><div class="flm">${head('ty', 'cash', 'Not in account yet')}<span class="flv">${mny0(P.reduce((t, x) => t + x.v, cash))}</span>`
     + `<a class="fll" href="#payment-clearing/${encodeURIComponent(cashAcId())}"><span>Cash in hand</span><b>${mny0(cash)}</b></a>` + P.map(x => `<a class="fll" href="#payment-clearing${x.h}"><span>${esc(x.n)}</span><b>₹${f0(x.v)}</b></a>`).join('') + `</div>${act('dep', 'Deposit cash')}</div>`
     + (bankAcs().map(box).join('') || make('bank', 'plus', 'Bank current account', 'Cash deposits and QR / POS settlements come in. Payments to ' + oilNm() + ' go out.'))
-    + (o ? box(o) : make('oil', 'plus', oilNm(1) + ' current account', 'Your payments and its own card and app settlements come in. Tanker invoices go out.'))
-    + `<div class="card flo"><a class="flm" href="#tank-stock">${head('tg', 'file', 'Invoices in ' + mon)}<span class="flv">₹${f0(I.reduce((t, x) => t + loadAmt(x), 0))}</span>`
-    + (Object.entries(byP).map(([p, l]) => row(cap(p), fl(l) + ' L', `<i style="background:${PVAR[pcls(p)] || 'var(--mute)'}"></i>`)).join('') || '<span class="fll">No tanker load this month</span>') + '</a></div>';
+    + (o ? box(o) : make('oil', 'plus', oilNm(1) + ' current account', 'Your payments and its own card and app settlements come in. Tanker invoices go out.')) + lubeAcs().map(box).join('')
+    + `<div class="card flo"><a class="flm" href="#tank-stock">${head('tg', 'file', 'Invoices in ' + mon)}<span class="flv">₹${f0(I.reduce((t, x) => t + loadAmt(x), U.reduce((t, x) => t + x.v, 0)))}</span>`
+    + (Object.entries(byP).map(([p, l]) => row(cap(p), fl(l) + ' L', `<i style="background:${PVAR[pcls(p)] || 'var(--mute)'}"></i>`)).join('') || '<span class="fll">No tanker load this month</span>') + '</a>' + U.map(x => `<button class="fla" data-aci="${esc(x.A.id)}"><span>${U.length > 1 ? esc(x.A.n) : 'Lube'}</span><b>₹${f0(x.v)}</b>${ic('next')}</button>`).join('') + '</div>';
   renderAcStmt();
 }
 function renderAcStmt() {
   const A = acOf(acSel); $('acsStmt').classList.toggle('hide', !A); if (!A) return;
-  const F = acFor(A), Q = acReport(A, F), bal = acBal(A), oil = A.t === 'oil', rows = Q.rows, showBal = !F.k, miss = oil ? store.tanks.filter(x => noAmt(x) && x.date >= acSt(A)) : [], doc = 'acct:' + esc(A.id);
+  const F = acFor(A), Q = acReport(A, F), bal = acBal(A), oil = isOil(A), rows = Q.rows, showBal = !F.k, miss = A.t === 'oil' ? store.tanks.filter(x => noAmt(x) && x.date >= acSt(A)) : [], doc = 'acct:' + esc(A.id);
   const cell = (l, v, sub = '', c = '') => `<div><small>${esc(l)}</small><b class="${c}">${v}</b>${sub ? `<i>${sub}</i>` : ''}</div>`, times = c => `${c} time${c === 1 ? '' : 's'}`;
-  const always = oil ? ['pay', 'set', 'inv'] : ['dep', 'set', ...(oilAc() ? ['pay'] : [])], outK = oil ? ['inv', 'tout', 'out'] : ['pay', 'adv', 'tout', 'out'], ks = acKinds(A).filter(k => Q.by[k]);
+  const always = oil ? A.t === 'lube' ? ['pay', 'inv'] : ['pay', 'set', 'inv'] : ['dep', 'set', ...(oilAcs().length ? ['pay'] : [])], outK = acOut(A), ks = acKinds(A).filter(k => Q.by[k]);
   const edit = r => r.id ? `<button class="x" data-acx="${esc(r.k + '|' + r.id)}" aria-label="Open ${esc(r.t)}" title="Open">${ic('edit')}</button>` : '';
   $('acsHead').innerHTML = `<div class="ch" style="border:0;padding-bottom:4px"><div><h2>${esc(A.n)}<button class="x" id="acEdit" aria-label="Edit ${esc(A.n)}" title="Edit">${ic('edit')}</button></h2><p>${oil ? (bal < -0.004 ? 'To pay to ' : 'Balance now with ') + esc(oilNm()) : 'Balance now'} <b class="${bal < -0.004 ? 'neg' : ''}">${oil && bal < -0.004 ? '₹' + fm(-bal) : mny(bal)}</b></p></div>`
     + `<div class="btns" style="margin:0"><button id="acOther">+ Other entry</button><button class="dlonly${dl ? '' : ' hide'}" data-pdf="${doc}">${ic('file')} PDF</button><a class="btn" data-wa="${doc}" href="https://wa.me/" target="_blank" rel="noopener">${ic('chat')} WhatsApp</a><button class="fsonly${fileShare ? '' : ' hide'}" data-spdf="${doc}">${ic('share')} Share PDF</button></div></div>`
@@ -2412,13 +2452,18 @@ function renderAcStmt() {
       : '<p class="empty">Nothing in these dates.</p>');
 }
 $('acsFlow').addEventListener('click', e => {
-  const b = e.target.closest('[data-ac],[data-acgo],[data-acnew]'); if (!b) return;
-  if (b.dataset.acnew) { openAcs('', b.dataset.acnew); return; }
-  if (b.dataset.ac) { const id = b.dataset.ac; acSel = id; renderAcs(); $('acsFlow').querySelector(`[data-ac="${CSS.escape(id)}"]`)?.focus({preventScroll: true}); if ($('acsStmt').getBoundingClientRect().top > innerHeight * 0.6) $('acsStmt').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+  const b = e.target.closest('[data-ac],[data-acgo],[data-acnew],[data-aci]'); if (!b) return;
+  if (b.dataset.acnew) { openAcs('', b.dataset.acnew, true); return; }
+  if (b.dataset.ac || b.dataset.aci) {
+    const id = b.dataset.ac || b.dataset.aci; acSel = id;
+    if (b.dataset.aci) Object.assign(acFor(acOf(id)), {p: 'This month', k: 'inv'}); // the lube invoices of the month
+    renderAcs(); $('acsFlow').querySelector(`[data-ac="${CSS.escape(id)}"]`)?.focus({preventScroll: true}); if ($('acsStmt').getBoundingClientRect().top > innerHeight * 0.6) $('acsStmt').scrollIntoView({behavior: 'smooth', block: 'start'}); return;
+  }
   const [k, id] = b.dataset.acgo.split('|');
   if (k === 'dep') { const c = cashAcId(); goNow('payment-clearing/' + encodeURIComponent(c)); cashFromClr(clrNext(clrAcInfo(c))[1]); }
-  if (k === 'pay') openBtx({kind: 'pay', from: id, to: oilAc()?.id});
-  if (k === 'inv') { if (tanks().length) openLoad(); else toast('Add your tanks in Station setup first'); }
+  if (k === 'pay') openBtx({kind: 'pay', from: id, to: oilAcs()[0]?.id});
+  if (k === 'inv' && acOf(id)?.t === 'lube') openLub('', id);
+  else if (k === 'inv') { if (tanks().length) openLoad(); else toast('Add your tanks in Station setup first'); }
 });
 $('acsAdd').onclick = () => openAcs('', 'bank');
 $('acsStmt').addEventListener('click', e => {
@@ -2434,7 +2479,7 @@ dateRange($('acsStmt'), 'acs_', () => acOf(acSel) && acFor(acOf(acSel)), renderA
 function openEntry(k, id) {
   if (k === 'set') { const x = store.settles.find(y => y.id === id); if (x) openSet(stOf(x)); return; }
   if (k === 'dep') { goNow('payment-clearing/' + encodeURIComponent(cashAcId())); dpEdit(id); return; }
-  if (k === 'inv') { openLoad(id); return; }
+  if (k === 'inv') { if (store.btx.some(y => y.id === id)) openLub(id); else openLoad(id); return; }
   if (k === 'party') { const x = store.pays.find(y => y.id === id); if (x && partyById(x.party)) { goNow('credit-parties'); showParty(x.party); ptMode = 'stmt'; renderPtDetail(); } return; }
   if (k === 'adv') { const p = store.payroll.find(y => (y.advs || []).some(a => a.id === id)); if (p && empById(p.emp)) { attMon = p.mon; goNow('attendance-salary'); openAttDlg(p.emp); } return; }
   const x = store.btx.find(y => y.id === id); if (x) openBtx(x);
@@ -2442,28 +2487,37 @@ function openEntry(k, id) {
 
 // ---- an account: its name, its opening balance and the QR / POS settled into it
 let axD = null;
-function openAcs(id, t) {
+// the kinds of account, with the name a new one starts with
+const AXT = () => ({bank: 'Bank current account', oil: oilNm(1) + ' current account', lube: oilNm(1) + ' lube account'});
+function openAcs(id, t, fixed) {
   if (!isMgr()) return;
   if (role === 'owner' && !cfgRead && lsGet(LS_SEEN) === null) { toast('Still connecting. Try again in a moment.'); return; }
-  const A = acOf(id); axD = {id: A?.id || '', t: A?.t || t, on: new Set()};
-  $('axTW').classList.toggle('hide', !!A || t === 'oil' || !!oilAc() || !allAcs().length);
-  $('ax_t').innerHTML = acOpts(axD.t, [{id: 'bank', n: 'Bank current account'}, {id: 'oil', n: oilNm(1) + ' current account'}]);
+  const A = acOf(id); axD = {id: A?.id || '', t: A?.t || t, t0: A?.t || t, on: new Set()};
+  // the type is chosen with "+ Add account", and can be put right later while the account has no invoices
+  $('axTW').classList.toggle('hide', axD.fix = A ? A.t === 'oil' || store.btx.some(x => x.kind === 'inv' && x.ac === A.id) : !!fixed);
+  $('ax_t').innerHTML = acOpts(axD.t, Object.entries(AXT()).filter(([k]) => k !== 'oil' || !oilAc() || axD.t === 'oil').map(([id, n]) => ({id, n})));
   $('ax_ob').value = A?.ob ?? ''; $('ax_obDate').value = A ? A.obDate || '' : today();
   $('axDel').classList.toggle('hide', !A); axName(A?.n); axOn(); axPaint(); $('dAcs').showModal(); $('ax_n').focus();
 }
 // a new account starts with the usual name, and with the QR / POS that have no account yet
-function axName(v) { let w = axD.t === 'oil' ? oilNm(1) + ' current account' : 'Bank current account', k = 2; const b = w; while (allAcs().some(a => key(a.n) === key(w))) w = `${b} ${k++}`; $('ax_n').value = axD.nm = v || w; }
+function axName(v) { let w = AXT()[axD.t], k = 2; const b = w; while (allAcs().some(a => key(a.n) === key(w))) w = `${b} ${k++}`; $('ax_n').value = axD.nm = v || w; }
 function axOn() {
-  axD.on = new Set(banks().filter(b => { const p = intoPick(b.id); return axD.id ? p === axD.id : !acOf(p) && (axD.t === 'oil') === oilLike(b.id); }).map(b => b.k));
+  axD.on = new Set(banks().filter(b => { const p = intoPick(b.id); return axD.id ? p === axD.id : axD.t !== 'lube' && !acOf(p) && (axD.t === 'oil') === oilLike(b.id); }).map(b => b.k));
 }
 function axPaint() {
   const A = acOf(axD.id);
-  $('axT').textContent = A ? 'Edit account' : axD.t === 'oil' ? `New ${oilNm()} current account` : 'New bank current account';
-  $('axObN').textContent = axD.t === 'oil' ? `Your money lying with ${oilNm()} that morning. If you owed them, type − before the amount.` : 'The balance in the bank that morning. For an overdraft, type − before the amount.';
+  $('axT').textContent = A ? 'Edit account' : axD.t === 'bank' ? 'New bank current account' : `New ${oilNm()} ${axD.t === 'oil' ? 'current' : 'lube'} account`;
+  $('axObN').textContent = axD.t !== 'bank' ? `Your money lying with ${oilNm()} that morning. If you owed them, type − before the amount.` : 'The balance in the bank that morning. For an overdraft, type − before the amount.';
   $('axChips').innerHTML = banks().map(b => { const p = acOf(intoPick(b.id)); return `<button class="chip" data-axk="${esc(b.k)}" aria-pressed="${axD.on.has(b.k)}">${esc(b.n)}${p && p.id !== axD.id ? ` <small>now in ${esc(p.n)}</small>` : ''}</button>`; }).join('') || '<span class="note" style="margin:0">Add your banks in Station setup first.</span>';
+  $('axSetW').classList.toggle('hide', axD.t === 'lube' && !axD.on.size);
   $('axChN').textContent = 'Tap to choose. Their settlements in Payment clearing come into this account.';
 }
-$('ax_t').addEventListener('change', e => { const same = $('ax_n').value === axD.nm; axD.t = e.target.value; if (same) axName(); axOn(); axPaint(); });
+$('ax_t').addEventListener('change', e => { const same = !axD.id && $('ax_n').value === axD.nm; axD.t = e.target.value; axD.own = true; if (same) axName(); axOn(); axPaint(); });
+// a name with "lube" in it picks the type by itself, until the type is picked by hand
+$('ax_n').addEventListener('input', e => {
+  if (axD.fix || axD.own) return; const v = e.target.value, t = lubeNm(v) ? 'lube' : !oilAc() && /\b(hpcl|bpcl|iocl)\b/i.test(v) ? 'oil' : axD.t0;
+  if (t !== axD.t) { axD.t = $('ax_t').value = t; axOn(); axPaint(); }
+});
 $('axChips').addEventListener('click', e => { const b = e.target.closest('[data-axk]'); if (!b) return; const k = b.dataset.axk; axD.on.has(k) ? axD.on.delete(k) : axD.on.add(k); b.setAttribute('aria-pressed', axD.on.has(k)); });
 $('axX').onclick = $('axNo').onclick = () => $('dAcs').close();
 $('axOk').onclick = async () => {
@@ -2471,9 +2525,11 @@ $('axOk').onclick = async () => {
   if (!nm) { toast('Enter the account name'); $('ax_n').focus(); return; }
   if (allAcs().some(a => a.id !== axD.id && key(a.n) === key(nm))) { toast('Another account already has this name'); $('ax_n').focus(); return; }
   if (has(ob) && !$('ax_obDate').value) { toast('Enter the date of the opening balance'); $('ax_obDate').focus(); return; }
-  let id = A?.id || axD.t, k = 2; while (!A && acOf(id)) id = axD.t + k++;
-  const rec = {id, t: axD.t, n: nm, ob: has(ob) ? String(r2(n(ob))) : '', obDate: $('ax_obDate').value};
-  cfg.banks = A ? cfg.banks.map(a => a.id === A.id ? {...a, ...rec} : a) : [...(cfg.banks || []), rec];
+  // a lube account made again takes the id of the one deleted last (it can be a 'bank3'); a bank never does
+  const gone = cfg.lubeGone || [], lube = axD.t === 'lube';
+  let id = A?.id || lube && [...gone].reverse().find(i => !acOf(i)) || axD.t, k = 2; while (!A && (acOf(id) || !lube && gone.includes(id))) id = axD.t + k++;
+  const rec = {id, t: axD.t, n: nm, ob: has(ob) ? String(r2(n(ob))) : '', obDate: $('ax_obDate').value, ...(axD.t === 'bank' && lubeNm(nm) ? {b: 1} : {})};
+  cfg.banks = A ? cfg.banks.map(a => { if (a.id !== A.id) return a; const {b, ...o} = a; return {...o, ...rec}; }) : [...(cfg.banks || []), rec];
   // each QR / POS goes into one account; one taken off this account goes into none until it is picked again
   banks().forEach(b => { const on = axD.on.has(b.k); if (on || intoPick(b.id) === rec.id) cfg.accts.forEach(a => { if (b.ids.includes(a.id)) a.into = on ? rec.id : '-'; }); });
   acSel = rec.id; $('dAcs').close();
@@ -2485,8 +2541,11 @@ $('axDel').onclick = async () => {
   const own = store.btx.filter(x => x.kind === 'pay' ? [x.from, x.to].includes(A.id) && !acOf(x.from === A.id ? x.to : x.from) : x.ac === A.id);
   if (lockStop(...own.map(x => x.date))) return;
   $('dAcs').close();
-  if (!await ask(`Delete ${A.n}? ` + (A.t === 'oil' ? 'Tanker invoices stay in Tank stock, and settlements stay in Payment clearing.' : 'Its deposits and settlements stay in Payment clearing.') + (own.length ? ` Its ${own.length} other entr${own.length === 1 ? 'y is' : 'ies are'} deleted.` : ''), '', {yes: 'Delete account', no: 'Cancel'})) return;
+  const inv = own.filter(x => x.kind === 'inv').length, oth = own.length - inv;
+  if (!await ask([`Delete ${A.n}?`, A.t === 'oil' ? 'Tanker invoices stay in Tank stock, and settlements stay in Payment clearing.' : A.t === 'bank' ? 'Its deposits and settlements stay in Payment clearing.' : '',
+    own.length ? `Its ${[inv && `${inv} lube invoice${inv === 1 ? '' : 's'}`, oth && `${oth} other entr${oth === 1 ? 'y' : 'ies'}`].filter(Boolean).join(' and ')} ${own.length === 1 ? 'is' : 'are'} deleted.` : ''].filter(Boolean).join(' '), '', {yes: 'Delete account', no: 'Cancel'})) return;
   for (const x of own) await del('btx', x.id);
+  if (A.t === 'lube') cfg.lubeGone = [...(cfg.lubeGone || []).filter(i => i !== A.id), A.id];
   cfg.banks = cfg.banks.filter(a => a.id !== A.id); cfg.accts.forEach(a => { if (a.into === A.id) delete a.into; }); acSel = '';
   const done = saveCfg('Account deleted'); refresh(); await done;
 };
@@ -2498,18 +2557,18 @@ function openBtx(o) {
   if (!isMgr()) return;
   btD = {id: '', kind: 'pay', from: '', to: '', ac: '', date: today(), amt: '', ref: '', note: '', ...strip(o)}; btD.old = store.btx.find(x => x.id === btD.id) || null;
   const pay = btD.kind === 'pay', B = bankAcs(), gone = id => id && !acOf(id) ? [[id, 'Removed account']] : [];
-  // with one bank account and the oil company there is nothing to choose
-  const pick = pay && (B.length > 1 || gone(btD.from).length || gone(btD.to).length);
+  // with one bank account and one account with the oil company there is nothing to choose
+  const pick = pay && (B.length > 1 || oilAcs().length > 1 || gone(btD.from).length || gone(btD.to).length);
   $('btFW').classList.toggle('hide', !pick); $('btTW').classList.toggle('hide', !pick); $('btKW').classList.toggle('hide', pay);
-  $('bt_from').innerHTML = acOpts(btD.from, allAcs(), gone(btD.from)); $('bt_to').innerHTML = acOpts(btD.to, [...(oilAc() ? [oilAc()] : []), ...B], gone(btD.to));
+  $('bt_from').innerHTML = acOpts(btD.from, allAcs(), gone(btD.from)); $('bt_to').innerHTML = acOpts(btD.to, [...oilAcs(), ...B], gone(btD.to));
   for (const k of ['kind', 'from', 'to', 'date', 'amt', 'ref', 'note']) { const el = $('bt_' + k); if (!(pay && k === 'kind')) el.value = btD[k] ?? ''; }
-  $('btNW').style.gridColumn = pay ? '' : '1/-1'; $('btNL').textContent = pay ? 'Note' : 'What for'; $('bt_note').placeholder = pay ? 'Optional' : acOf(btD.ac)?.t === 'oil' ? 'Lube invoice, interest, credit note' : 'Bank charges, interest, rent';
+  $('btNW').style.gridColumn = pay ? '' : '1/-1'; $('btNL').textContent = pay ? 'Note' : 'What for'; $('bt_note').placeholder = pay ? 'Optional' : isOil(acOf(btD.ac)) ? 'Interest, credit note' : 'Bank charges, interest, rent';
   $('btDel').classList.toggle('hide', !btD.old); $('btOk').textContent = btD.old ? 'Save changes' : pay ? 'Save payment' : 'Save entry';
   btPaint(); $('dBtx').showModal(); $('bt_amt').focus();
 }
 function btPaint() {
   const pay = btD.kind === 'pay', ids = (pay ? [btD.from, btD.to] : [btD.ac]).filter(acOf), nm = id => acOf(id)?.n || 'removed account';
-  $('btT').textContent = !pay ? (btD.old ? 'Edit entry' : 'Other entry') : (btD.old ? 'Edit payment' : acOf(btD.to)?.t === 'oil' ? 'Pay ' + oilNm() : 'Move money');
+  $('btT').textContent = !pay ? (btD.old ? 'Edit entry' : 'Other entry') : (btD.old ? 'Edit payment' : isOil(acOf(btD.to)) && !isOil(acOf(btD.from)) ? 'Pay ' + oilNm() : 'Move money');
   $('btSub').textContent = pay ? `From ${nm(btD.from)} to ${nm(btD.to)}` : `${nm(btD.ac)}. For money that has no other place in the app. It changes only this balance, not Profit.`;
   $('btSum').innerHTML = [...new Set(ids)].map(id => { const v = acBal(acOf(id)) - btFx(btD.old, id) + btFx(btD, id); return `<div><span>${esc(nm(id))} after this</span><span class="${v < -0.004 ? 'neg' : ''}"><b>${mny(v)}</b></span></div>`; }).join('');
   const early = ids.map(acOf).filter(a => btD.date && btD.date < acSt(a));
@@ -2533,10 +2592,84 @@ $('btDel').onclick = async () => {
   if (await ask(`Delete this ${x.kind === 'pay' ? 'payment' : 'entry'} of ₹${fm(n(x.amt))}?${x.kind === 'pay' ? ' It comes off both accounts.' : ''}`, '', {yes: 'Delete', no: 'Cancel'})) await del('btx', x.id);
 };
 
+// ---- a lube invoice, like a tanker load: date, invoice no, and each product with its quantity and amount. It is an
+// entry of the lube account, {kind: 'inv', ac, date, inv, items: [{n, q, a}], gst, amt, note}; amt is the invoice total
+let liD = null;
+const lubeNames = () => [...new Map(cfg.lubes.map(l => [lubeKey(l.n), String(l.n || '').trim()])).values()].filter(Boolean);
+const liNew = () => ({n: '', q: '', a: '', o: !lubeNames().length}); // o: a product that is not in Station setup, typed by its name
+const liSum = () => liD.items.reduce((t, x) => t + n(x.a), 0), liTot = () => r2(liSum() + n(liD.gst));
+function openLub(id, ac) {
+  if (!isMgr()) return;
+  const old = id && store.btx.find(x => x.id === id), known = lubeNames().map(lubeKey), L = lubeAcs();
+  liD = {id: '', ac: ac || L[0]?.id || '', date: today(), inv: '', gst: '', note: '', ...(old ? structuredClone(strip(old)) : {}), old: old || null};
+  liD.items = (liD.items || []).map(x => ({...x, o: !known.includes(lubeKey(x.n))})); if (!liD.items.length) liD.items.push(liNew());
+  $('liAW').classList.toggle('hide', L.length < 2); $('li_ac').innerHTML = acOpts(liD.ac, L);
+  for (const k of ['date', 'inv', 'gst', 'note']) $('li_' + k).value = liD[k] ?? '';
+  $('liT').textContent = old ? 'Lube invoice' : 'New lube invoice'; $('liDel').classList.toggle('hide', !old);
+  liLines(); $('dLub').showModal(); $('dLub').scrollTop = 0; $('li_inv').focus();
+}
+function liLines() {
+  const L = lubeNames(), many = liD.items.length > 1;
+  $('liLines').innerHTML = liD.items.map((x, i) => `<div class="rcl${many ? ' rm' : ''}" data-lix="${i}">${many ? `<button class="rx" data-lirm="${i}" aria-label="Remove product ${i + 1}" title="Remove">×</button>` : ''}
+      <div class="rp lp"><label for="li_${i}_p">Product${many ? ' ' + (i + 1) : ''}</label><select id="li_${i}_p" data-lif="p"><option value="">Pick the product</option>${L.map(nm => `<option value="${esc(nm)}"${!x.o && lubeKey(nm) === lubeKey(x.n) ? ' selected' : ''}>${esc(nm)}</option>`).join('')}<option value="~"${x.o ? ' selected' : ''}>Another product</option></select></div>
+      ${x.o ? `<div class="rp ln"><label for="li_${i}_n">Product name</label><input id="li_${i}_n" data-lif="n" autocomplete="off" value="${esc(x.n)}"></div>` : ''}
+      <div><label for="li_${i}_q">Quantity</label><input id="li_${i}_q" type="number" inputmode="decimal" step="any" min="0" data-lif="q" value="${esc(x.q ?? '')}"></div>
+      <div><label for="li_${i}_a">Amount (₹)</label><input id="li_${i}_a" type="number" inputmode="decimal" step="any" min="0" data-lif="a" value="${esc(x.a ?? '')}"></div>
+      <div><label id="li_${i}_el">Cost each</label><div class="dd" id="li_${i}_e" aria-labelledby="li_${i}_el"></div></div>
+    </div>`).join('');
+  liPaint();
+}
+// what each piece costs, with its share of the GST, against the rate it is sold at; then the invoice total
+function liPaint() {
+  const sum = liSum(), tot = liTot(), A = acOf(liD.ac), early = A && liD.date && liD.date < acSt(A);
+  liD.items.forEach((x, i) => {
+    const box = $(`li_${i}_e`), v = n(x.q) > 0 && n(x.a) > 0 ? n(x.a) * tot / sum / n(x.q) : 0, sell = n(cfg.lubes.find(l => lubeKey(l.n) === lubeKey(x.n))?.r);
+    box.className = 'dd' + (v && sell && v > sell + 0.004 ? ' bad' : ''); box.innerHTML = v ? `₹${fm(v)}${sell ? `<small>sells at ₹${fm(sell)}</small>` : ''}` : '—';
+  });
+  $('liCheck').innerHTML = liD.items.filter(x => n(x.q) || n(x.a)).map(x => `<div><span>${esc(String(x.n).trim() || 'Product')} × ${fl(n(x.q))}</span><span>₹${fm(n(x.a))}</span></div>`).join('')
+    + (n(liD.gst) ? `<div><span>GST and other charges</span><span>${mny(n(liD.gst))}</span></div>` : '')
+    + `<div class="res"><span>Invoice total</span><span>${mny(tot)}</span></div>`
+    + (A ? early ? `<p class="note warn">This date is before the opening balance of ${esc(A.n)} (${esc(shortDate(acSt(A)))}), so it will not be counted there.</p>` : tot > 0 ? `<p class="note">₹${fm(tot)} comes off ${esc(A.n)}.</p>` : '' : '');
+}
+$('dLub').addEventListener('input', e => {
+  const d = e.target.dataset, box = e.target.closest('[data-lix]');
+  if (d.li) { liD[d.li] = e.target.value; liPaint(); return; }
+  if (!d.lif || !box) return; const i = box.dataset.lix, x = liD.items[i];
+  if (d.lif !== 'p') { x[d.lif] = e.target.value; liPaint(); return; }
+  const o = e.target.value === '~', ch = o !== x.o; x.o = o; x.n = o ? '' : e.target.value;
+  if (ch) { liLines(); $(`li_${i}_${o ? 'n' : 'p'}`).focus(); } else liPaint();
+});
+$('liLines').addEventListener('click', e => { const b = e.target.closest('[data-lirm]'); if (!b) return; liD.items.splice(+b.dataset.lirm, 1); liLines(); });
+$('liAddP').onclick = () => { liD.items.push(liNew()); liLines(); $(`li_${liD.items.length - 1}_${liNew().o ? 'n' : 'p'}`).focus(); };
+$('liX').onclick = $('liNo').onclick = () => $('dLub').close();
+$('liOk').onclick = async () => {
+  const stop = (t, id) => { toast(t); $(id).focus(); };
+  if (!liD.date) return stop('Enter the date', 'li_date');
+  if (!String(liD.inv).trim()) return stop('Enter the invoice no', 'li_inv');
+  const K = liD.items.map((x, i) => [x, i]).filter(([x]) => String(x.n).trim() || has(x.q) || has(x.a));
+  if (!K.length) return stop('Pick the product', `li_0_${liD.items[0].o ? 'n' : 'p'}`);
+  for (const [x, i] of K) {
+    const no = liD.items.length > 1 ? ` for product ${i + 1}` : '';
+    if (!String(x.n).trim()) return stop((x.o ? 'Type the name' : 'Pick the product') + no, `li_${i}_${x.o ? 'n' : 'p'}`);
+    if (!(n(x.q) > 0)) return stop('Enter the quantity' + no, `li_${i}_q`);
+    if (!has(x.a) || n(x.a) < 0) return stop('Enter the amount' + no, `li_${i}_a`);
+  }
+  if (!(liTot() > 0)) return stop('Enter the amount', `li_${K[0][1]}_a`);
+  if (lockStop(liD.date, liD.old?.date)) return;
+  const rec = {id: liD.id || uid(), kind: 'inv', ac: liD.ac, date: liD.date, inv: String(liD.inv).trim(), items: K.map(([x]) => ({n: String(x.n).trim(), q: String(n(x.q)), a: String(r2(n(x.a)))})),
+    gst: n(liD.gst) ? String(r2(n(liD.gst))) : '', amt: String(liTot()), note: String(liD.note).trim(), savedAt: liD.old?.savedAt || new Date().toISOString()};
+  $('dLub').close(); toast('Lube invoice saved'); await put('btx', rec);
+};
+$('liDel').onclick = async () => {
+  const x = liD.old; if (!x || lockStop(x.date)) return;
+  $('dLub').close();
+  if (await ask(`Delete lube invoice ${x.inv} of ₹${fm(n(x.amt))}?`, '', {yes: 'Delete', no: 'Cancel'})) await del('btx', x.id);
+};
+
 // ---- the account on paper and on WhatsApp
 const mnyR = v => (v < -0.004 ? '-Rs ' : 'Rs ') + fm(Math.abs(v)), mnyN = v => (v < -0.004 ? '-' : '') + fm(Math.abs(v));
 function acPdf(A, F) {
-  const Q = acReport(A, F), nm = cfg.name || 'Fuel station', outK = A.t === 'oil' ? ['inv', 'tout', 'out'] : ['pay', 'adv', 'tout', 'out'];
+  const Q = acReport(A, F), nm = cfg.name || 'Fuel station', outK = acOut(A);
   const B = pdfBook(`${nm} - ${A.n} - ${perTxt(F)}`);
   B.head(nm, 'Account statement', perTxt(F), [['Account', A.n], ['Type', acType(A)], ['Opening', mnyR(Q.open)], ['Closing', mnyR(Q.close)]]);
   B.h2('Summary', '', 120);
@@ -2551,7 +2684,7 @@ function acPdf(A, F) {
   return B.out();
 }
 function acText(A, F, wa) {
-  const Q = acReport(A, F), b = wa ? '*' : '', outK = A.t === 'oil' ? ['inv', 'tout', 'out'] : ['pay', 'adv', 'tout', 'out'], L = Q.rows.slice(-30);
+  const Q = acReport(A, F), b = wa ? '*' : '', outK = acOut(A), L = Q.rows.slice(-30);
   return [`${b}${cfg.name || 'Fuel station'}${b} — ${A.n}`, perTxt(F) + (F.k ? ` · ${akL(A, F.k)} only` : ''), '', `Opening balance: ${mny(Q.open)}`, ...acKinds(A).filter(k => Q.by[k]).map(k => `${akL(A, k)}: ${outK.includes(k) ? '−' : '+'} ₹${fm(Q.by[k].v)}`), `${b}Closing balance: ${mny(Q.close)}${b}`, '',
     ...(Q.rows.length > L.length ? [`Last ${L.length} of ${Q.rows.length} entries:`] : []), ...L.map(r => `${shortDate(r.d)}  ${r.cr ? '+' : '−'}₹${fm(r.cr || r.dr)}  ${r.t}`)].join('\n').trim();
 }
@@ -3739,7 +3872,7 @@ for (const ev of ['pointerdown', 'focus', 'click']) $('bWa').addEventListener(ev
 $('bPdf').onclick = () => savePdf(`shift-${S.date}-${S.cashier || 'report'}`, shiftPdf());
 
 /* ---------- PDF: plain A4 pages with simple tables ---------- */
-const pdfTxt = s => String(s ?? '').replace(/₹/g, 'Rs ').replace(/[–—−]/g, '-').replace(/→/g, '->').replace(/×/g, 'x').replace(/[·•]/g, '-').replace(/[^\x20-\x7e]/g, '');
+const pdfTxt = s => String(s ?? '').replace(/₹/g, 'Rs ').replace(/\u00a0/g, ' ').replace(/[–—−]/g, '-').replace(/→/g, '->').replace(/×/g, 'x').replace(/[·•]/g, '-').replace(/[^\x20-\x7e]/g, '');
 // Helvetica and Helvetica-Bold character widths (space to ~, per 1000), so amounts line up on the right
 const PDF_W = ['278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584',
   '278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584'].map(x => x.split(',').map(Number));
@@ -4241,7 +4374,7 @@ function gotCfg(s) {
 }
 function takeCfg(d) {
   const flat = c => canon({...strip(c), upd: 0}), old = cfg.nozzles.map(z => z.id), was = flat(cfg);
-  cfg = {...structuredClone(DEF_CFG), ...d}; nzIds(cfg); termNorm(cfg); lsSet(LS_CFG, cfg); lsSet(LS_SEEN, stamp(d));
+  cfg = {...structuredClone(DEF_CFG), ...d}; nzIds(cfg); termNorm(cfg); acNorm(cfg); lsSet(LS_CFG, cfg); lsSet(LS_SEEN, stamp(d));
   if (flat(cfg) === was) return;
   fitNz(old); if (!isSaved() && !S.rc && !S.fuel.some(f => f.cr !== '')) S.rates = rateFor(S.date);
   renderAll(); refresh(); takeIn();
@@ -4336,7 +4469,7 @@ function mgHist() {
 // open the station's setup on the manager's device; says whether New shift must be drawn again
 function openDesk(d) {
   const old = cfg.nozzles.map(z => z.id), was = canon(cfg);
-  desk = d; cfg = {...structuredClone(DEF_CFG), tanks: [], ...structuredClone(d.cfg || {})}; nzIds(cfg); termNorm(cfg);
+  desk = d; cfg = {...structuredClone(DEF_CFG), tanks: [], ...structuredClone(d.cfg || {})}; nzIds(cfg); termNorm(cfg); acNorm(cfg);
   Object.assign(store, {pays: [], settles: [], payroll: [], tanks: [], parties: structuredClone(d.parties || []), staff: structuredClone(d.staff || [])});
   mgHist();
   if (canon(cfg) === was) return false;
@@ -4355,7 +4488,7 @@ function giveEntry(copy) {
 function ownCopies(drop) {
   const keys = [LS_HIST, ...Object.values(COLS).map(c => c[1])];
   if (drop) { keys.forEach(k => { const p = (lsGet(k) || []).filter(x => x?._pending); if (p.length) lsSet(k, p); else try { localStorage.removeItem(k); } catch {} }); try { localStorage.removeItem(LS_CFG); } catch {} }
-  cfg = {...structuredClone(DEF_CFG), ...(drop ? {} : lsGet(LS_CFG) || {})}; nzIds(cfg); termNorm(cfg);
+  cfg = {...structuredClone(DEF_CFG), ...(drop ? {} : lsGet(LS_CFG) || {})}; nzIds(cfg); termNorm(cfg); acNorm(cfg);
   hist = drop ? [] : (lsGet(LS_HIST) || []).map(norm);
   for (const [k, [, key]] of Object.entries(COLS)) store[k] = drop ? [] : lsGet(key) || [];
 }
@@ -4663,7 +4796,7 @@ async function saveSetup(msg) {
   if (H.length) draftCfg.rates = {...H[H.length - 1].rates};
   (draftCfg.tanks ||= []).forEach((t, i) => { t.n = String(t.n || '').trim() || 'Tank ' + (i + 1); t.nz = (t.nz || []).filter(id => draftCfg.nozzles.some(z => z.id === id)); });
   // the accounts are changed on their own page only: keep them as they are now
-  draftCfg.banks = cfg.banks; draftCfg.accts.forEach(a => { const p = acct(a.id)?.into; if (p) a.into = p; else delete a.into; });
+  draftCfg.banks = cfg.banks; draftCfg.lubeGone = cfg.lubeGone; draftCfg.accts.forEach(a => { const p = acct(a.id)?.into; if (p) a.into = p; else delete a.into; });
   nzIds(draftCfg); cfg = draftCfg; lsSet(LS_CFG, cfg); $('dSet').close();
   // the open shift takes the rates for its date; saved shifts keep theirs
   if (!isSaved() && !S.rc) S.rates = rateFor(S.date);
