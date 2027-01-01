@@ -11,6 +11,8 @@ A fuel station app with these pages:
 
 The whole app is one file, `index.html`. It runs in Chrome or Edge, and it can be installed as an app on a computer or a phone.
 
+**Open the app:** https://vijay9944504420-svg.github.io/shift-closing-dsr/ (once GitHub Pages is turned on, see step 4 below).
+
 ## What you need
 
 - **VS Code** (free): https://code.visualstudio.com
