@@ -2,6 +2,7 @@
 
 A fuel station app with these pages:
 - New shift
+- Accounts: your bank current account and your HPCL (oil company) current account
 - Tank stock with the density register
 - Payment clearing, with cash in hand
 - Credit parties

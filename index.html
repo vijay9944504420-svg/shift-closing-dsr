@@ -362,6 +362,24 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-
  .sti .t{grid-column:1/-1;font-size:13px;color:var(--mute)}.sti .x{position:absolute;right:-6px;bottom:4px}.sti:has(.x) .t,.sti:has(.x)>small{padding-right:30px}
  .sti.ob{color:var(--mute)}.sti.tot{border-bottom:0;border-top:2px solid var(--ink);margin-top:-1px}
  .stv th,.stv td{padding:8px 6px}}
+/* accounts: four boxes follow the money; the strip under a box moves money on to the next one */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:14px}
+.card.flo{display:flex;flex-direction:column;padding:0;overflow:hidden;min-width:0}
+.flo.on{outline:2px solid var(--acc);outline-offset:-2px}
+.flm{flex:1;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;height:auto;min-height:0;padding:16px 16px 14px;border:0;border-radius:0;background:none;color:inherit;font-size:16px;font-weight:400;text-align:left;text-decoration:none}
+.flh{display:flex;align-items:center;gap:10px;min-height:38px;color:var(--mute);font-size:15px;line-height:1.25}.flh .ico{width:38px;height:38px;border-radius:10px}.flh .ico svg{width:20px;height:20px}.flh span:last-child{min-width:0;overflow-wrap:anywhere}
+.flv{display:block;margin:8px 0 2px;font-size:clamp(21px,1.9vw,27px);font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fll{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin-top:5px;font-size:13.5px;color:var(--mute);text-decoration:none}.fll b{margin-left:auto;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}.fll i{width:9px;height:9px;border-radius:50%;flex:none}
+a.fll{min-height:26px;margin-top:1px}a.fll span{color:var(--link);font-weight:600}
+.fla{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 16px;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--in);color:var(--acct);font-weight:700;font-size:15px;text-align:left}.fla svg{width:18px;height:18px;flex:none}
+.flo.new{border-style:dashed;cursor:pointer}.flo.new .flh{color:var(--link);font-weight:700}.flo.new .note{margin:8px 0 0}
+#acsStmt{container-type:inline-size;margin-top:18px}#acsStmt .ch h2{display:flex;align-items:center;gap:4px}
+.act th,.act td{padding:9px 8px;font-size:14px}.act th{font-size:13px}.act td[data-l=Date]{white-space:nowrap}.act small,.acl .m small{display:block;color:var(--mute);font-size:13px;margin-top:1px}
+.acl{display:none}.acl .sti{padding-right:34px}.acl .sti .x{right:-8px;top:8px;bottom:auto}.acl .sti .m{display:block}.acl .sti small{text-align:left;white-space:normal}.acl .sti>small{text-align:right;white-space:nowrap;padding-right:0}
+#acsStmt button.x svg{width:16px;height:16px}#acsBody .sts b{font-size:15.5px}
+@container (max-width:680px){.act{display:none}.acl{display:block}}
+.grid>.inl:not(.hide){grid-column:1/-1;display:flex;align-items:center;gap:12px}.grid>.inl label{margin:0;flex:none}.inl select{flex:1;min-width:0}
+@container (max-width:480px){#acsStmt .ch .btns>*{flex:1 1 auto;padding:0 10px;font-size:14px}}
 .bkb{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin-top:10px}
 .bkb>.srow{margin-top:0}.bkb>.srow>input{font-weight:700}
 .bkk{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
@@ -410,6 +428,7 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
   <nav class="nav" aria-label="Main">
     <a href="#dashboard" data-v="dashboard"><span data-ic="home"></span><span class="lg">Dashboard</span><span class="sh">Dashboard</span></a>
     <a href="#shift-closing" data-v="shift-closing"><span data-ic="pump"></span><span class="lg">New shift</span><span class="sh">New shift</span></a>
+    <a href="#accounts" data-v="accounts"><span data-ic="bank"></span><span class="lg">Accounts</span><span class="sh">Accounts</span></a>
     <a href="#tank-stock" data-v="tank-stock"><span data-ic="drop"></span><span class="lg">Tank stock</span><span class="sh">Stock</span></a>
     <a href="#payment-clearing" data-v="payment-clearing" id="navClr"><span data-ic="swap"></span><span class="lg">Payment clearing</span><span class="sh">Clearing</span></a>
     <a href="#credit-parties" data-v="credit-parties"><span data-ic="users"></span><span class="lg">Credit parties</span><span class="sh">Parties</span></a>
@@ -553,6 +572,20 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
     <div><div>Cash collected</div><strong id="b_due">0</strong></div>
     <div><div>Collection</div><strong id="b_cash">0</strong></div>
     <div class="res"><div>Short / excess</div><strong id="b_diff">0</strong></div>
+  </div>
+</div>
+
+<!-- ============ ACCOUNTS ============ -->
+<div id="v_acs" class="hide">
+  <div class="top">
+    <div><h1>Accounts</h1><div class="sub" id="acsSub"></div></div>
+    <div class="tools"><button id="acsAdd">+ Add account</button></div>
+  </div>
+  <div class="flow" id="acsFlow"></div>
+  <div class="card hide" id="acsStmt">
+    <div id="acsHead"></div>
+    <div class="stf"><div><label for="acs_from">From</label><input type="date" id="acs_from"></div><div><label for="acs_to">To</label><input type="date" id="acs_to"></div></div>
+    <div id="acsBody"></div>
   </div>
 </div>
 
@@ -773,6 +806,7 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
     <div><label for="pp_amt">Amount (₹)</label><input id="pp_amt" type="number" inputmode="decimal" step="any"></div>
     <div><label for="pp_mode">Mode</label><select id="pp_mode"></select></div>
     <div><label for="pp_ref">Reference</label><input id="pp_ref" placeholder="Cheque / UTR no"></div>
+    <div id="ppIntoW" style="grid-column:1/-1"><label for="pp_into">Into account</label><select id="pp_into"></select></div>
   </div>
   <div class="btns"><button class="p" id="ppSave">Save payment</button><button id="ppCancel">Cancel</button></div>
 </dialog>
@@ -848,10 +882,42 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
     <div><label for="st_chg">Charges cut (₹)</label><input id="st_chg" type="number" inputmode="decimal" step="any" min="0" data-st="chg" placeholder="None"></div>
     <div><label for="st_date">Received in bank on</label><input id="st_date" type="date" data-st="date"></div>
     <div><label for="st_ref">UTR / reference</label><input id="st_ref" data-st="ref"></div>
+    <div id="stIntoW" class="inl"><label for="st_into">Into account</label><select id="st_into" data-st="into"></select></div>
   </div>
   <p class="note">Received + charges should equal what was collected on these days.</p>
   <div class="sum" id="stCheck" style="margin-top:12px"></div>
   <div class="btns" style="justify-content:flex-end;margin-top:18px"><button id="stCancel">Cancel</button><button class="p" id="stSave">Save settlement</button></div>
+</dialog>
+
+<dialog id="dAcs" aria-labelledby="axT" style="max-width:min(560px,96vw)">
+  <div class="adh"><div><h2 id="axT">New account</h2></div><button class="x" id="axX" aria-label="Close">×</button></div>
+  <div class="grid">
+    <div id="axTW" style="grid-column:1/-1"><label for="ax_t">Type</label><select id="ax_t"></select></div>
+    <div style="grid-column:1/-1"><label for="ax_n">Account name</label><input id="ax_n" autocomplete="off"></div>
+    <div><label for="ax_ob">Opening balance (₹)</label><input id="ax_ob" type="number" step="any" placeholder="0.00"></div>
+    <div><label for="ax_obDate">On the morning of</label><input id="ax_obDate" type="date"></div>
+  </div>
+  <p class="note" id="axObN"></p>
+  <div class="ngl">QR / POS settled into this account</div>
+  <div class="chips" id="axChips"></div>
+  <p class="note" id="axChN"></p>
+  <div class="btns" style="justify-content:flex-end;margin-top:18px"><button id="axDel">Delete</button><button id="axNo">Cancel</button><button class="p" id="axOk">Save account</button></div>
+</dialog>
+
+<dialog id="dBtx" aria-labelledby="btT" style="max-width:min(520px,96vw)">
+  <div class="adh"><div><h2 id="btT">Payment</h2><p class="note" id="btSub"></p></div><button class="x" id="btX" aria-label="Close">×</button></div>
+  <div class="grid" id="btForm">
+    <div id="btKW"><label for="bt_kind">Type</label><select id="bt_kind" data-bt="kind"><option value="out">Money out</option><option value="in">Money in</option></select></div>
+    <div id="btFW"><label for="bt_from">From</label><select id="bt_from" data-bt="from"></select></div>
+    <div id="btTW"><label for="bt_to">To</label><select id="bt_to" data-bt="to"></select></div>
+    <div><label for="bt_date">Date</label><input id="bt_date" type="date" data-bt="date"></div>
+    <div><label for="bt_amt">Amount (₹)</label><input id="bt_amt" type="number" inputmode="decimal" step="any" min="0" data-bt="amt"></div>
+    <div><label for="bt_ref">UTR / reference</label><input id="bt_ref" autocomplete="off" data-bt="ref"></div>
+    <div id="btNW"><label for="bt_note" id="btNL">Note</label><input id="bt_note" autocomplete="off" data-bt="note"></div>
+  </div>
+  <div class="sum" id="btSum" style="margin-top:12px"></div>
+  <p class="note warn" id="btOld"></p>
+  <div class="btns" style="justify-content:flex-end;margin-top:18px"><button id="btDel">Delete</button><button id="btNo">Cancel</button><button class="p" id="btOk">Save</button></div>
 </dialog>
 
 <dialog id="dCrc" aria-labelledby="crcTitle" style="max-width:min(760px,96vw)">
@@ -915,6 +981,8 @@ const P = {
   card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
   truck:'<path d="M1 4h14v12H1zM15 8h4l3 3v5h-7"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
+  bank:'<path d="M3 21h18M5 21V10M10 21V10M14 21V10M19 21V10M12 3l9 5v2H3V8z"/>',
+  next:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.1A8 8 0 1 1 21 12z"/>',
   share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
   file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
@@ -1021,6 +1089,8 @@ const DEF_CFG = {
     {id:'t2', n:'Tank 2', p:'PETROL', cap:'', nz:['nz1','nz5','nz6'], start:'', ob:''},
     {id:'t3', n:'Tank 3', p:'POWER', cap:'', nz:['nz3'], start:'', ob:''}
   ],
+  // bank current accounts and the account with the oil company, made on the Accounts page
+  banks: [],
   accts: [
     {id:'cash', n:'Cash', type:'cash'}, {id:'paytm', n:'Paytm', type:'upi'}, {id:'gpay', n:'Google Pay', type:'upi'},
     {id:'oupi', n:'Other UPI', type:'upi'}, {id:'card', n:'Card swipe', type:'card'}, {id:'fleet', n:'Fleet card', type:'fleet'}
@@ -1034,7 +1104,7 @@ let cfg = {...structuredClone(DEF_CFG), ...(lsGet(LS_CFG) || {})};
 nzIds(cfg); termNorm(cfg);
 let hist = (lsGet(LS_HIST) || []).map(norm);
 // other shared lists: credit parties, party payments, settlements
-const COLS = {parties: ['parties', 'dsr_parties_v1'], pays: ['payments', 'dsr_pay_v1'], settles: ['clearing', 'dsr_settle_v1'], staff: ['staff', 'dsr_staff_v1'], payroll: ['payroll', 'dsr_payroll_v1'], tanks: ['tankstock', 'dsr_tank_v1']};
+const COLS = {parties: ['parties', 'dsr_parties_v1'], pays: ['payments', 'dsr_pay_v1'], settles: ['clearing', 'dsr_settle_v1'], staff: ['staff', 'dsr_staff_v1'], payroll: ['payroll', 'dsr_payroll_v1'], tanks: ['tankstock', 'dsr_tank_v1'], btx: ['banktx', 'dsr_btx_v1']};
 const store = Object.fromEntries(Object.entries(COLS).map(([k, [, key]]) => [k, lsGet(key) || []]));
 let db = null, cfgRead = false, view = 'dashboard', dashFrom = today(), dashTo = today();
 // who is using the app. local: no login, everything stays on this device. owner: every page.
@@ -1076,6 +1146,28 @@ const bankKeyIn = (c, id) => { const a = c.accts.find(x => x.id === id); return 
 const bankKey = id => { const a = acct(id); return a && a.type !== 'cash' ? (a.n.trim().toLowerCase() || id) : id; };
 // the bank's first account stands for the bank
 const bankId = id => { const k = bankKey(id); return cfg.accts.find(a => a.type !== 'cash' && bankKey(a.id) === k)?.id || id; };
+// ---- accounts (cfg.banks): t 'bank' is a bank current account, t 'oil' the current account with the oil company
+// ids are fixed ('oil', 'bank', 'bank2'), so an account that is deleted and made again finds its entries
+const acOf = id => (cfg.banks || []).find(a => a.id === id);
+const bankAcs = () => (cfg.banks || []).filter(a => a.t !== 'oil');
+const oilAc = () => (cfg.banks || []).find(a => a.t === 'oil');
+const allAcs = () => [...bankAcs(), ...(oilAc() ? [oilAc()] : [])];
+// the account a QR / POS is settled into: the one picked for it on the Accounts page ('-' = none of them). Until one is
+// picked, the oil company's own card or app goes to the account with that company, every other QR / POS to the first bank account
+const OILP = /hpcl|hp ?pay|bpcl|bharat ?petro|iocl|indian ?oil|drive ?track|fleet/i;
+const bankRows = id => { const k = bankKey(id); return cfg.accts.filter(a => a.type !== 'cash' && bankKey(a.id) === k); };
+const oilLike = id => bankRows(id).some(a => a.type === 'fleet' || OILP.test(a.n));
+function intoPick(id) {
+  const p = bankRows(id).find(a => a.into)?.into;
+  return p === '-' || acOf(p) ? p : (oilLike(id) ? oilAc() : bankAcs()[0])?.id || '';
+}
+// the account a record went into, '' for none. Records made before the accounts have no "into": they follow the choice above
+const intoOf = (x, guess) => x.into ? acOf(x.into)?.id || '' : guess() || '';
+const setInto = x => intoOf(x, () => acOf(intoPick(x.ac))?.id);
+const depInto = x => intoOf(x, () => { const t = key(x.bank), B = bankAcs(); return ((t && B.find(a => key(a.n).includes(t) || t.includes(key(a.n)))) || B[0])?.id; });
+// a party's UPI payment mostly comes in with a QR settlement, so it is added only when an account was picked for it
+const payInto = x => x.mode === 'Cash' ? '' : intoOf(x, () => x.mode === 'UPI' ? '' : bankAcs()[0]?.id);
+const acOpts = (v, L, more) => L.map(a => `<option value="${esc(a.id)}"${a.id === v ? ' selected' : ''}>${esc(a.n)}</option>`).join('') + (more || []).map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('');
 // which payment account a UPI/card row belongs to (older rows only have a machine name)
 function acctOf(r) {
   if (r.ac) return r.ac;
@@ -1452,7 +1544,7 @@ async function copyText(txt, ok) {
 }
 
 /* ---------- views ---------- */
-const VIEWS = {'dashboard': 'v_dash', 'shift-closing': 'v_shift', 'tank-stock': 'v_stock', 'payment-clearing': 'v_clr', 'credit-parties': 'v_party', 'attendance-salary': 'v_att', 'profit': 'v_profit', 'saved-shifts': 'v_hist'};
+const VIEWS = {'dashboard': 'v_dash', 'shift-closing': 'v_shift', 'accounts': 'v_acs', 'tank-stock': 'v_stock', 'payment-clearing': 'v_clr', 'credit-parties': 'v_party', 'attendance-salary': 'v_att', 'profit': 'v_profit', 'saved-shifts': 'v_hist'};
 function show() {
   let h = location.hash.slice(1), sub = '';
   // the manager has one page, whatever address is opened
@@ -1473,6 +1565,7 @@ function show() {
 }
 function renderView() {
   if (view === 'dashboard') renderDash();
+  if (view === 'accounts') renderAcs();
   if (view === 'tank-stock') renderStock();
   if (view === 'payment-clearing') renderClr();
   if (view === 'credit-parties') renderParties();
@@ -1481,6 +1574,8 @@ function renderView() {
   if (view === 'saved-shifts') renderHist();
 }
 const go = v => { if (location.hash.slice(1) === v) show(); else location.hash = v; };
+// the same, but the page is there when this returns
+const goNow = v => { if (location.hash.slice(1) !== v) history.pushState(null, '', '#' + v); show(); };
 addEventListener('hashchange', show);
 $('navSet').onclick = e => { e.preventDefault(); if (isMgr()) openSetup(); };
 
@@ -1910,7 +2005,7 @@ function clrCard(A, p) {
   // what came in against it
   const item = o => {
     const x = o.x, meta = cash ? [CK[txKind(x)], txWhat(x), 'on ' + shortDate(x.date), x.ref].filter(Boolean)
-      : ['Received ' + shortDate(x.date), x.ref && 'UTR ' + x.ref, o.chg && `charges ₹${fm(o.chg)}`, o.f !== o.t && `covers ${shortDate(o.f)} – ${shortDate(o.t)}`, n(x.mdr) && `MDR ₹${fm(n(x.mdr))} entered earlier is not counted`].filter(Boolean);
+      : ['Received ' + shortDate(x.date), x.ref && 'UTR ' + x.ref, acOf(setInto(x)) && 'into ' + acOf(setInto(x)).n, o.chg && `charges ₹${fm(o.chg)}`, o.f !== o.t && `covers ${shortDate(o.f)} – ${shortDate(o.t)}`, n(x.mdr) && `MDR ₹${fm(n(x.mdr))} entered earlier is not counted`].filter(Boolean);
     return `<div class="cai"><div><b>₹${fm(o.g)}</b><small>${esc(meta.join(' · '))}</small></div><div class="cab"><button class="x" data-caedit="${esc(x.id)}" aria-label="Edit" title="Edit">${ic('edit')}</button><button class="x dl" data-cadel="${esc(x.id)}" aria-label="Delete" title="Delete">${ic('trash')}</button></div></div>`;
   };
   const O = [...p.O].sort((x, y) => x.x.date.localeCompare(y.x.date) || String(x.x.savedAt).localeCompare(String(y.x.savedAt)));
@@ -1938,20 +2033,24 @@ $('caDays').addEventListener('click', async e => {
   if (b.dataset.caadd) { const [f, t] = b.dataset.caadd.split('|'); A.cash ? cashFromClr(t) : openSet({from: f, to: t}); return; }
   const id = b.dataset.caedit || b.dataset.cadel, x = id && store.settles.find(y => y.id === id); if (!x) return;
   if (A.cash) { b.dataset.caedit ? dpEdit(id) : dpDel(id); return; }
-  if (b.dataset.caedit) { openSet({id: x.id, ac: x.ac, from: x.from || x.date, to: x.to || x.from || x.date, date: x.date, net: x.net ?? '', chg: x.chg ?? '', ref: x.ref || ''}); return; }
+  if (b.dataset.caedit) { openSet(stOf(x)); return; }
   if (lockStop(x.date)) return;
   if (await ask('Delete this settlement? Those days go back to waiting for settlement.', '', {yes: 'Delete', no: 'Cancel'})) { await del('settles', id); toast('Settlement deleted'); }
 });
 // a bank deposit from a day's cash: the cash book form, with the day filled in
 function cashFromClr(day) {
   Object.assign(dp, DP0(), {kind: 'deposit', date: today() > day ? today() : day, cof: day});
-  fillDp(); $('dpCard').scrollIntoView({behavior: 'smooth', block: 'start'}); $('dp_bank')?.focus({preventScroll: true});
+  fillDp(); $('dpCard').scrollIntoView({behavior: 'smooth', block: 'start'}); ($('dp_into') || $('dp_bank'))?.focus({preventScroll: true});
 }
 // the settlement form
-const stf = {id: '', ac: '', from: '', to: '', date: '', net: '', chg: '', ref: ''};
+const stf = {id: '', ac: '', from: '', to: '', date: '', net: '', chg: '', ref: '', into: ''};
+const stOf = x => ({id: x.id, ac: x.ac, from: x.from || x.date, to: x.to || x.from || x.date, date: x.date, net: x.net ?? '', chg: x.chg ?? '', ref: x.ref || '', into: setInto(x) || (x.into ? '-' : '')});
 function openSet(o) {
-  Object.assign(stf, {id: '', from: today(), to: today(), date: today(), net: '', chg: '', ref: ''}, o);
+  Object.assign(stf, {id: '', from: today(), to: today(), date: today(), net: '', chg: '', ref: '', into: ''}, o);
   stf.ac = o.ac || clrAcInfo(clrAc)?.id || '';
+  const L = allAcs(); if (!o.id) stf.into = intoPick(stf.ac);
+  $('stIntoW').classList.toggle('hide', !L.length);
+  $('st_into').innerHTML = acOpts(stf.into, L, [...(stf.into ? [] : [['', `${oilLike(stf.ac) ? oilNm(1) : 'Bank'} account (not made yet)`]]), ['-', 'Another account']]);
   for (const k of ['from', 'to', 'date', 'net', 'chg', 'ref']) $('st_' + k).value = stf[k] ?? '';
   $('stTitle').textContent = stf.id ? 'Edit settlement' : 'Add settlement';
   $('stSub').textContent = clrAcInfo(stf.ac)?.sub || '';
@@ -1979,6 +2078,7 @@ $('stSave').onclick = async () => {
   if (lockStop(stf.date, old?.date)) return;
   const rec = {...(old ? strip(old) : {}), id: stf.id || uid(), ac: stf.ac, from: stf.from, to: stf.to, date: stf.date, net: stf.net, ref: stf.ref, savedAt: new Date().toISOString()};
   if (n(stf.chg)) rec.chg = stf.chg; else delete rec.chg;
+  if (stf.into) rec.into = stf.into; else delete rec.into;
   $('dStl').close();
   await put('settles', rec);
   toast(old ? 'Settlement changed' : 'Settlement saved');
@@ -2006,7 +2106,7 @@ function notesAt(date, skipId) {
 }
 // count inputs for each note; hints show what is in hand
 const noteGrid = (pfx, o) => NK.map(k => `<div><label for="${pfx}_${k}">${k === 'coins' ? 'Coins ₹' : nkL(k) + ' ×'}</label><input id="${pfx}_${k}" type="number" inputmode="${k === 'coins' ? 'decimal' : 'numeric'}" min="0" step="${k === 'coins' ? 'any' : '1'}" data-nk="${k}" value="${esc(o?.[k] ?? '')}"><small id="${pfx}_h_${k}"></small></div>`).join('');
-const DP0 = () => ({id: '', kind: 'deposit', date: today(), cof: '', net: '', bank: '', ref: '', note: '', party: '', et: '', emp: '', mon: '', uac: '', uk: '', tid: '', ...Object.fromEntries(NK.map(k => [k, '']))});
+const DP0 = () => ({id: '', kind: 'deposit', date: today(), cof: '', net: '', bank: '', into: '', ref: '', note: '', party: '', et: '', emp: '', mon: '', uac: '', uk: '', tid: '', ...Object.fromEntries(NK.map(k => [k, '']))});
 const dp = DP0();
 const isCashAc = id => id === 'cash' || acct(id)?.type === 'cash';
 const cashTx = () => store.settles.filter(x => isCashAc(x.ac));
@@ -2015,7 +2115,7 @@ const deposits = () => cashTx().filter(x => txKind(x) === 'deposit');
 // what a cash transaction was for, in a few words
 function txWhat(x) {
   const k = txKind(x);
-  if (k === 'deposit') return x.bank || 'Bank';
+  if (k === 'deposit') return acOf(x.into)?.n || x.bank || 'Bank';
   if (k === 'credit') return partyById(x.party)?.name || 'Removed party';
   if (k === 'expense') { const pk = payKind(x.et); return [x.et || 'Expense', pk && x.emp ? `${empNm(x.emp)} · ${pk === 'adv' ? 'deduct in' : 'for'} ${monName(x.mon || payMonDefault(pk, x.date))}` : ''].filter(Boolean).join(' · '); }
   return [acName(x.uac) || 'No bank', x.uk, x.tid].filter(Boolean).join(' · ');
@@ -2048,7 +2148,13 @@ const DP_HELP = {
 function renderDpX() {
   const k = dp.kind, ur = {ac: dp.uac, k: dp.uk, m: dp.uk, tid: dp.tid}, pk = payKind(dp.et);
   let h = '';
-  if (k === 'deposit') h = `<div><label for="dp_bank">Bank</label><input id="dp_bank" data-dp="bank" list="bankList" autocomplete="off" value="${esc(dp.bank)}"></div>`;
+  if (k === 'deposit') {
+    const L = allAcs();
+    // the account used last time, to start with
+    if (L.length && !dp.into) dp.into = deposits().filter(x => acOf(x.into)).sort((a, b) => String(a.savedAt).localeCompare(String(b.savedAt))).pop()?.into || bankAcs()[0]?.id || '-';
+    h = (L.length ? `<div style="grid-column:1/-1"><label for="dp_into">Deposited in</label><select id="dp_into" data-dp="into">${acOpts(dp.into, L, [['-', 'Another bank']])}</select></div>` : '')
+      + (!L.length || dp.into === '-' ? `<div><label for="dp_bank">Bank</label><input id="dp_bank" data-dp="bank" list="bankList" autocomplete="off" value="${esc(dp.bank)}"></div>` : '');
+  }
   if (k === 'credit') { const ps = [...store.parties].sort((a, b) => a.name.localeCompare(b.name)); h = `<div><label for="dp_party">Credit party</label><select id="dp_party" data-dp="party"><option value="">${ps.length ? 'Select party' : 'No credit parties yet'}</option>${ps.map(p => `<option value="${esc(p.id)}"${p.id === dp.party ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}${dp.party && !partyById(dp.party) ? `<option value="${esc(dp.party)}" selected>Removed party</option>` : ''}</select></div>`; }
   if (k === 'expense') {
     h = `<div><label for="dp_et">Expense type</label><select id="dp_et" data-dp="et">${expOpts({t: dp.et})}</select></div>`;
@@ -2114,7 +2220,8 @@ $('dpForm').addEventListener('input', e => {
   const nk = e.target.dataset.nk; if (nk) { dp[nk] = e.target.value; dpNotesPaint(); return; }
   const k = e.target.dataset.dp; if (!k) return; const v = e.target.value;
   if (k === 'date') { if (!dp.cof || dp.cof === dp.date) { dp.cof = v; $('dp_cof').value = v; } dp.date = v; dpNotesPaint(); return; }
-  if (k === 'kind') { Object.assign(dp, {kind: v, bank: '', party: '', et: '', emp: '', mon: '', uac: '', uk: '', tid: ''}); renderDpX(); return; }
+  if (k === 'into') { dp.into = v; renderDpX(); $(v === '-' ? 'dp_bank' : 'dp_into')?.focus(); return; }
+  if (k === 'kind') { Object.assign(dp, {kind: v, bank: '', into: '', party: '', et: '', emp: '', mon: '', uac: '', uk: '', tid: ''}); renderDpX(); return; }
   if (k === 'uk') { if (v === '~') return; const [ac, kk] = v ? v.split('|') : ['', '']; const L = ac ? tidList(ac, kk) : []; Object.assign(dp, {uac: ac, uk: kk, tid: L.length === 1 ? L[0] : L.includes(dp.tid) ? dp.tid : ''}); renderDpX(); $('dp_tid')?.focus(); return; }
   if (k === 'et') { const was = payKind(dp.et); dp.et = v; const pk = payKind(v); if (pk !== was) { dp.emp = ''; dp.mon = pk ? payMonDefault(pk, dp.date || today()) : ''; renderDpX(); if (pk) $('dp_emp')?.focus(); } else renderDpX(); return; }
   dp[k] = v;
@@ -2133,16 +2240,17 @@ $('dpSave').onclick = async () => {
   if (k === 'swipe' && !dp.tid && tidList(dp.uac, dp.uk).length) { toast('Pick the TID / QR'); $('dp_tid')?.focus(); return; }
   const old = dp.id && store.settles.find(x => x.id === dp.id);
   if (lockStop(dp.date, old?.date)) return;
-  const keep = {deposit: ['bank'], credit: ['party'], expense: pk ? ['et', 'emp', 'mon'] : ['et'], swipe: ['uac', 'uk', 'tid']}[k];
+  if (k === 'deposit') { if (!allAcs().length) dp.into = ''; else if (acOf(dp.into)) dp.bank = acOf(dp.into).n; }
+  const keep = {deposit: dp.into ? ['bank', 'into'] : ['bank'], credit: ['party'], expense: pk ? ['et', 'emp', 'mon'] : ['et'], swipe: ['uac', 'uk', 'tid']}[k];
   const rec = {...(old ? strip(old) : {}), id: dp.id || uid(), ac: old?.ac || cfg.accts.find(a => a.type === 'cash')?.id || 'cash', kind: k, date: dp.date, from: dp.cof || dp.date, to: dp.cof || dp.date, net: dp.net, ref: dp.ref, note: dp.note, savedAt: new Date().toISOString()};
-  ['bank', 'party', 'et', 'emp', 'mon', 'uac', 'uk', 'tid'].forEach(f => { if (keep.includes(f)) rec[f] = String(dp[f] || '').trim(); else delete rec[f]; });
+  ['bank', 'into', 'party', 'et', 'emp', 'mon', 'uac', 'uk', 'tid'].forEach(f => { if (keep.includes(f)) rec[f] = String(dp[f] || '').trim(); else delete rec[f]; });
   NK.forEach(f => { if (n(dp[f])) rec[f] = String(dp[f]); else delete rec[f]; });
   await put('settles', rec);
   toast(CK[k] + ' saved'); $('dpReset').onclick();
 };
 function dpEdit(id) {
   const x = store.settles.find(y => y.id === id); if (!x) return;
-  Object.assign(dp, DP0(), {id: x.id, kind: txKind(x), date: x.date, cof: x.from && x.from !== x.date ? x.from : '', net: x.net, ref: x.ref || '', note: x.note || '', bank: x.bank || '', party: x.party || '', et: x.et || '', emp: x.emp || '', mon: x.mon || '', uac: x.uac || '', uk: x.uk || '', tid: x.tid || '', ...Object.fromEntries(NK.map(k => [k, x[k] || '']))});
+  Object.assign(dp, DP0(), {id: x.id, kind: txKind(x), date: x.date, cof: x.from && x.from !== x.date ? x.from : '', net: x.net, ref: x.ref || '', note: x.note || '', bank: x.bank || '', into: allAcs().length ? depInto(x) || '-' : '', party: x.party || '', et: x.et || '', emp: x.emp || '', mon: x.mon || '', uac: x.uac || '', uk: x.uk || '', tid: x.tid || '', ...Object.fromEntries(NK.map(k => [k, x[k] || '']))});
   fillDp(); $('dpCard').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 async function dpDel(id) {
@@ -2173,6 +2281,280 @@ $('cbCopy').onclick = () => {
   copyText([`CASH BOOK — ${cbMon}${cfg.name ? ' — ' + cfg.name : ''}`, `Opening: ${fm(B.open)}`, ...B.rows.map(r => `${r.d}  in ${fm(r.in + r.party)}  out ${fm(r.out)}  in hand ${fm(r.cl)}`), `Closing cash in hand: ${fm(B.close)}`].join('\n'), 'Cash book copied');
 };
 fillDp();
+
+// the From and To of a statement. While a date is being typed it passes through other dates, so a From after the To
+// waits a moment before the other one follows. The page must leave the two fields in place when it draws again.
+function dateRange(box, pre, filter, draw) {
+  let wait = 0;
+  const set = (id, done) => {
+    clearTimeout(wait); const F = filter(), a = $(pre + 'from'), b = $(pre + 'to'); if (!F || !a || !b) return;
+    const f = a.value, t = b.value || today(), v = id === a.id ? f : t;
+    if (v && v < '2000' || f === F.from && t === F.to) return; // the year is not typed in full yet, or nothing changed
+    if (f > t && !done) { wait = setTimeout(() => set(id, true), 1500); return; }
+    Object.assign(F, {p: '', from: f > t ? v : f, to: f > t ? v : t}); draw();
+  };
+  for (const ev of ['change', 'focusout']) box.addEventListener(ev, e => { if (e.target.id === pre + 'from' || e.target.id === pre + 'to') set(e.target.id, ev === 'focusout'); });
+}
+
+/* ---------- accounts: the bank, and the oil company ---------- */
+// Only payments to the oil company and other entries (banktx) are typed here. Cash deposits and settlements come from
+// Payment clearing, party payments from Credit parties, advances from Attendance, invoices from Tanker loads.
+let acSel = '', acF = null;
+// the oil company in short: HPCL from "HPCL current account", or from the names of the banks while there is no account
+function oilNm(big) {
+  const w = String(oilAc()?.n || '').replace(/\s*\b(current|account|a\/c)\b.*$/i, '').trim(), m = (w || cfg.accts.map(a => a.n).join(' ')).match(/\b(HPCL|BPCL|IOCL)\b/i);
+  return m ? m[1].toUpperCase() : w && !/^oil company$/i.test(w) ? w : big ? 'Oil company' : 'oil company';
+}
+const AKL = {dep: 'Cash deposited', set: 'QR / POS settled', party: 'Paid by parties', tin: 'From another account', in: 'Other money in', adv: 'Staff advances', inv: 'Invoices', tout: 'To another account', out: 'Other money out'};
+const akL = (A, k) => k === 'pay' ? (A.t === 'oil' ? 'Paid from bank' : 'Paid to ' + oilNm()) : AKL[k];
+const acKinds = A => A.t === 'oil' ? ['pay', 'set', 'dep', 'party', 'tin', 'in', 'inv', 'tout', 'out'] : ['dep', 'set', 'party', 'tin', 'in', 'pay', 'adv', 'tout', 'out'];
+const acType = A => A.t === 'oil' ? 'Oil company account' : 'Bank current account';
+// an opening balance, also 0, starts the account on its date; left empty, every entry counts
+const acSt = A => has(A.ob) ? A.obDate || '' : '';
+const loadAmt = x => loadLines(x).reduce((t, l) => t + n(l.amt), 0);
+// a tanker load with litres but no amount cannot come off the account
+const noAmt = x => isLoad(x) && loadLines(x).some(l => n(l.l) && !n(l.amt));
+const acNet = L => L.reduce((t, r) => t + r.cr - r.dr, 0);
+// every entry of an account, oldest first, with the balance after it; what is older than the opening balance is in "old".
+// the opening balance itself is the line of kind "ob": in the balance, but not money that came in or went out
+function acTx(A) {
+  const R = [], add = (k, d, v, t, s, x, o) => { if (d && Math.abs(v) > 0.004) R.push({k, d, cr: Math.max(v, 0), dr: Math.max(-v, 0), t, s: s.filter(Boolean).join(' · '), id: x.id, at: x.savedAt || '', ...o}); };
+  const nm = id => acOf(id)?.n || 'Removed account', days = x => { const f = x.from || x.date, t = x.to || f; return f === t ? 'sales of ' + shortDate(f) : `sales of ${shortDate(f)} to ${shortDate(t)}`; };
+  store.settles.forEach(x => {
+    if (!isCashAc(x.ac)) { if (setInto(x) === A.id) { const b = acName(x.ac).trim() || 'Removed bank'; add('set', x.date, n(x.net), b + ' settlement', [days(x), x.ref && (/^utr/i.test(x.ref) ? '' : 'UTR ') + x.ref], x, {n: b}); } }
+    else if (txKind(x) === 'deposit' && depInto(x) === A.id) add('dep', x.date, n(x.net), 'Cash deposited', [!acOf(x.into) && x.bank, x.from && x.from !== x.date && 'cash of ' + shortDate(x.from), x.ref, x.note], x);
+  });
+  store.pays.forEach(x => { if (payInto(x) === A.id) add('party', x.date, n(x.amt), 'Paid by ' + (partyById(x.party)?.name || 'removed party'), [x.mode, x.ref], x, {party: x.party}); });
+  store.payroll.forEach(p => (p.advs || []).forEach(x => { if (x.ac === A.id) add('adv', x.date, -n(x.amt), 'Advance · ' + (empById(p.emp)?.name || 'Removed employee'), [x.note], x, {emp: p.emp, mon: p.mon}); }));
+  if (A.t === 'oil') store.tanks.forEach(x => { if (isLoad(x)) add('inv', x.date, -loadAmt(x), 'Invoice ' + (x.inv || 'without number'), [x.truck, ...loadLines(x).filter(l => n(l.l)).map(l => `${cap(tanks().find(t => t.id === l.tank)?.p || 'Removed tank')} ${fl(n(l.l))} L`)], x); });
+  store.btx.forEach(x => {
+    const v = n(x.amt), s = [x.ref];
+    if (x.kind !== 'pay') { if (x.ac === A.id) add(x.kind === 'in' ? 'in' : 'out', x.date, x.kind === 'in' ? v : -v, x.note || AKL[x.kind === 'in' ? 'in' : 'out'], s, x); return; }
+    // a payment between two accounts: out of one, into the other
+    const oil = acOf(x.to)?.t === 'oil'; s.push(x.note);
+    if (x.from === A.id) add(oil ? 'pay' : 'tout', x.date, -v, 'Paid to ' + nm(x.to), s, x);
+    if (x.to === A.id) add(oil ? 'pay' : 'tin', x.date, v, 'Paid from ' + nm(x.from), s, x);
+  });
+  const st = acSt(A), L = R.filter(r => r.d >= st);
+  if (has(A.ob)) L.push({k: 'ob', d: st, cr: Math.max(n(A.ob), 0), dr: Math.max(-n(A.ob), 0), t: 'Opening balance', s: '', id: '', at: ''});
+  L.sort((a, b) => (b.k === 'ob') - (a.k === 'ob') || a.d.localeCompare(b.d) || (a.dr > 0) - (b.dr > 0) || a.at.localeCompare(b.at));
+  let bal = 0; L.forEach(r => { bal += r.cr - r.dr; r.bal = bal; });
+  return {L, old: R.filter(r => r.d < st)};
+}
+const acBal = A => { const td = today(); return acNet(acTx(A).L.filter(r => r.d <= td)); };
+// an account between two dates: what came in and went out, kind by kind, and the settlements bank by bank
+function acReport(A, F) {
+  const {L, old} = acTx(A), from = F.from || '', to = F.to || '9999-12-31', P = L.filter(r => r.d >= from && r.d <= to), ob = P.find(r => r.k === 'ob'), inP = P.filter(r => r !== ob), by = {}, src = new Map();
+  const open = acNet(L.filter(r => r.d < from)) + (ob ? ob.cr - ob.dr : 0), sum = f => inP.reduce((t, r) => t + r[f], 0);
+  inP.forEach(r => { const g = by[r.k] ||= {c: 0, v: 0}; g.c++; g.v += r.cr + r.dr; if (r.k === 'set') src.set(r.n, (src.get(r.n) || 0) + r.cr); });
+  // the line the list starts with: the opening balance, or what was there before these dates
+  const first = F.k || !(ob || from && Math.abs(open) > 0.004) ? null : {d: ob ? ob.d : from, t: ob ? 'Opening balance' : 'Balance brought forward'};
+  return {old, inP, rows: inP.filter(r => !F.k || r.k === F.k), first, open, close: open + acNet(inP), cr: sum('cr'), dr: sum('dr'), by, src: [...src].sort((a, b) => b[1] - a[1])};
+}
+// the dates stay when another account is opened; "This month" stays this month when a new day begins
+function acFor(A) {
+  if (!acF || acF.id !== A.id) acF = {p: 'This month', from: '', to: '', ...acF, id: A.id, k: ''};
+  const P = PERIODS().find(x => x[0] === acF.p); if (P) [, acF.from, acF.to] = P;
+  return acF;
+}
+const mny0 = v => (v < -0.5 ? '−₹' : '₹') + f0(Math.abs(v));
+
+// the four boxes: money not in an account yet, the bank, the oil company, the invoices it pays
+function renderAcs() {
+  const L = allAcs(), o = oilAc(), M = thisMonth(), mon = monName(M).split(' ')[0], in3 = ', ' + mon.slice(0, 3);
+  if (!acOf(acSel)) acSel = L[0]?.id || '';
+  $('acsSub').textContent = L.length ? `Money not in account yet, in the bank and with ${oilNm()}` : 'Make your two accounts here. Deposits, settlements and tanker invoices you enter go into them by themselves.';
+  $('acsAdd').classList.toggle('hide', !L.length);
+  const head = (c, i, l) => `<span class="flh"><span class="ico ${c}">${ic(i)}</span><span>${esc(l)}</span></span>`, row = (l, v, dot) => `<span class="fll">${dot || ''}<span>${esc(l)}</span><b>${v}</b></span>`;
+  const act = (k, l) => `<button class="fla" data-acgo="${esc(k)}"><span>${esc(l)}</span>${ic('next')}</button>`;
+  // the same amounts as on Payment clearing
+  const cash = cashNow(), P = [...banks().map(b => ({n: b.n, h: '/' + encodeURIComponent(b.id), v: clrPeriods(b.id).reduce((t, p) => t + p.c - p.g - p.chg, 0)})), {n: 'No bank picked', h: '', v: sumA(collected('_none', '', '9999-12-31'))}].filter(x => x.v > 0.004);
+  const box = A => {
+    const E = acTx(A).L, td = today(), bal = acNet(E.filter(r => r.d <= td)), m = E.filter(r => r.k !== 'ob' && r.d.slice(0, 7) === M && r.d <= td), on = A.id === acSel, oil = A.t === 'oil';
+    return `<div class="card flo${on ? ' on' : ''}"><button class="flm" data-ac="${esc(A.id)}" aria-pressed="${on}">${head(oil ? 'tr' : 'tb', oil ? 'truck' : 'bank', A.n)}<span class="flv${bal < -0.004 ? ' neg' : ''}">${mny0(bal)}</span>`
+      + row('Came in' + in3, '₹' + f0(m.reduce((t, r) => t + r.cr, 0))) + row('Went out' + in3, '₹' + f0(m.reduce((t, r) => t + r.dr, 0))) + '</button>'
+      + (oil ? act('inv', 'Add invoice') : o ? act('pay|' + A.id, 'Pay ' + oilNm()) : '') + '</div>';
+  };
+  const make = (t, i, l, txt) => `<button class="card flo new" data-acnew="${t}"><span class="flm">${head('tg', i, l)}<span class="note" style="display:block">${esc(txt)}</span></span></button>`;
+  const I = store.tanks.filter(x => isLoad(x) && x.date.slice(0, 7) === M), byP = {}; I.forEach(x => loadLines(x).forEach(l => { const p = tanks().find(t => t.id === l.tank)?.p || 'Removed tank'; byP[p] = (byP[p] || 0) + n(l.l); }));
+  $('acsFlow').innerHTML = `<div class="card flo"><div class="flm">${head('ty', 'cash', 'Not in account yet')}<span class="flv">${mny0(P.reduce((t, x) => t + x.v, cash))}</span>`
+    + `<a class="fll" href="#payment-clearing/${encodeURIComponent(cashAcId())}"><span>Cash in hand</span><b>${mny0(cash)}</b></a>` + P.map(x => `<a class="fll" href="#payment-clearing${x.h}"><span>${esc(x.n)}</span><b>₹${f0(x.v)}</b></a>`).join('') + `</div>${act('dep', 'Deposit cash')}</div>`
+    + (bankAcs().map(box).join('') || make('bank', 'plus', 'Bank current account', 'Cash deposits and QR / POS settlements come in. Payments to ' + oilNm() + ' go out.'))
+    + (o ? box(o) : make('oil', 'plus', oilNm(1) + ' current account', 'Your payments and its own card and app settlements come in. Tanker invoices go out.'))
+    + `<div class="card flo"><a class="flm" href="#tank-stock">${head('tg', 'file', 'Invoices in ' + mon)}<span class="flv">₹${f0(I.reduce((t, x) => t + loadAmt(x), 0))}</span>`
+    + (Object.entries(byP).map(([p, l]) => row(cap(p), fl(l) + ' L', `<i style="background:${PVAR[pcls(p)] || 'var(--mute)'}"></i>`)).join('') || '<span class="fll">No tanker load this month</span>') + '</a></div>';
+  renderAcStmt();
+}
+function renderAcStmt() {
+  const A = acOf(acSel); $('acsStmt').classList.toggle('hide', !A); if (!A) return;
+  const F = acFor(A), Q = acReport(A, F), bal = acBal(A), oil = A.t === 'oil', rows = Q.rows, showBal = !F.k, miss = oil ? store.tanks.filter(x => noAmt(x) && x.date >= acSt(A)) : [], doc = 'acct:' + esc(A.id);
+  const cell = (l, v, sub = '', c = '') => `<div><small>${esc(l)}</small><b class="${c}">${v}</b>${sub ? `<i>${sub}</i>` : ''}</div>`, times = c => `${c} time${c === 1 ? '' : 's'}`;
+  const always = oil ? ['pay', 'set', 'inv'] : ['dep', 'set', ...(oilAc() ? ['pay'] : [])], outK = oil ? ['inv', 'tout', 'out'] : ['pay', 'adv', 'tout', 'out'], ks = acKinds(A).filter(k => Q.by[k]);
+  const edit = r => r.id ? `<button class="x" data-acx="${esc(r.k + '|' + r.id)}" aria-label="Open ${esc(r.t)}" title="Open">${ic('edit')}</button>` : '';
+  $('acsHead').innerHTML = `<div class="ch" style="border:0;padding-bottom:4px"><div><h2>${esc(A.n)}<button class="x" id="acEdit" aria-label="Edit ${esc(A.n)}" title="Edit">${ic('edit')}</button></h2><p>${oil ? (bal < -0.004 ? 'To pay to ' : 'Balance now with ') + esc(oilNm()) : 'Balance now'} <b class="${bal < -0.004 ? 'neg' : ''}">${oil && bal < -0.004 ? '₹' + fm(-bal) : mny(bal)}</b></p></div>`
+    + `<div class="btns" style="margin:0"><button id="acOther">+ Other entry</button><button class="dlonly${dl ? '' : ' hide'}" data-pdf="${doc}">${ic('file')} PDF</button><a class="btn" data-wa="${doc}" href="https://wa.me/" target="_blank" rel="noopener">${ic('chat')} WhatsApp</a><button class="fsonly${fileShare ? '' : ' hide'}" data-spdf="${doc}">${ic('share')} Share PDF</button></div></div>`
+    + (miss.length ? `<p class="note warn" style="margin:0 0 10px">${miss.length} tanker load${miss.length === 1 ? ' has' : 's have'} no amount, so ${miss.length === 1 ? 'it is' : 'they are'} not complete here. <button class="lnk" data-acx="inv|${esc(miss[0].id)}">Type the amount</button></p>` : '')
+    + (Q.old.length ? `<p class="note" style="margin:0 0 10px">${Q.old.length} entr${Q.old.length === 1 ? 'y' : 'ies'} before ${esc(shortDate(acSt(A)))} ${Q.old.length === 1 ? 'is' : 'are'} not counted: the opening balance covers ${Q.old.length === 1 ? 'it' : 'them'}.</p>` : '')
+    + `<div class="chips" role="group" aria-label="Dates">${PERIODS().map(([l, f, t]) => `<button class="chip" data-acper="${l}" aria-pressed="${F.from === f && F.to === t}">${l}</button>`).join('')}</div>`;
+  // a date being typed is left alone
+  for (const k of ['from', 'to']) if (document.activeElement !== $('acs_' + k)) $('acs_' + k).value = F[k];
+  $('acsBody').innerHTML = (ks.length > 1 || F.k ? `<div class="chips" role="group" aria-label="Show">${[['', 'All', Q.inP.length], ...acKinds(A).filter(k => Q.by[k] || F.k === k).map(k => [k, akL(A, k), Q.by[k]?.c || 0])].map(([k, l, c]) => `<button class="chip" data-ack="${k}" aria-pressed="${F.k === k}">${esc(l)} · ${c}</button>`).join('')}</div>` : '')
+    + `<div class="sts">${cell('Opening balance', mny(Q.open))}${acKinds(A).filter(k => always.includes(k) || Q.by[k]).map(k => cell(akL(A, k), (outK.includes(k) && Q.by[k] ? '−' : '') + '₹' + fm(Q.by[k]?.v || 0), Q.by[k] ? times(Q.by[k].c) : '', Q.by[k] ? outK.includes(k) ? 'neg' : 'pos' : '')).join('')}${cell('Closing balance', mny(Q.close), '', Q.close < -0.004 ? 'neg' : '')}</div>`
+    + (Q.src.length ? `<p class="stp">Settled by ${Q.src.map(([b, v]) => `<span><b>${esc(b)}</b> ₹${fm(v)}</span>`).join('<span class="sep"></span>')}</p>` : '')
+    + `<h3 class="dh">${F.k ? esc(akL(A, F.k)) : 'Entries'} <small class="note" style="margin:0;font-weight:400">${rows.length} · ${esc(perTxt(F))}</small></h3>`
+    + (rows.length || Q.first ? `<div class="scroll act"><table class="tbl"><thead><tr><th>Date</th><th>Details</th><th class="r">Debit (out)</th><th class="r">Credit (in)</th>${showBal ? '<th class="r">Balance</th>' : ''}<th></th></tr></thead><tbody>`
+      + (Q.first ? `<tr class="ob"><td data-l="Date">${esc(shortDate(Q.first.d))}</td><td data-l="Details">${Q.first.t}</td><td></td><td></td><td class="r" data-l="Balance"><b>${mny(Q.open)}</b></td><td></td></tr>` : '')
+      + rows.map(r => `<tr><td data-l="Date">${esc(shortDate(r.d))}</td><td data-l="Details">${esc(r.t)}${r.s ? `<small>${esc(r.s)}</small>` : ''}</td><td class="r" data-l="Debit (out)">${r.dr ? fm(r.dr) : ''}</td><td class="r pos" data-l="Credit (in)">${r.cr ? fm(r.cr) : ''}</td>${showBal ? `<td class="r${r.bal < -0.004 ? ' neg' : ''}" data-l="Balance"><b>${mny(r.bal)}</b></td>` : ''}<td class="del">${edit(r)}</td></tr>`).join('')
+      + `<tr class="tot"><td data-l="">Total</td><td></td><td class="r" data-l="Debit (out)">${fm(rows.reduce((t, r) => t + r.dr, 0))}</td><td class="r" data-l="Credit (in)">${fm(rows.reduce((t, r) => t + r.cr, 0))}</td>${showBal ? `<td class="r" data-l="Balance">${mny(Q.close)}</td>` : ''}<td></td></tr></tbody></table></div>`
+      + `<div class="acl">${Q.first ? `<div class="sti ob"><b>${esc(shortDate(Q.first.d))}</b><span class="amt"></span><span class="m">${Q.first.t}</span><small>Bal ${mny(Q.open)}</small></div>` : ''}`
+      + rows.map(r => `<div class="sti"><b>${esc(shortDate(r.d))}</b><span class="amt ${r.cr ? 'pos' : 'neg'}">${r.cr ? '+' : '−'}${fm(r.cr || r.dr)}</span><span class="m">${esc(r.t)}${r.s ? `<small>${esc(r.s)}</small>` : ''}</span><small>${showBal ? 'Bal ' + mny(r.bal) : ''}</small>${edit(r)}</div>`).join('')
+      + `<div class="sti tot"><b>Total</b><span class="amt"></span><span class="m">In ₹${fm(rows.reduce((t, r) => t + r.cr, 0))} · out ₹${fm(rows.reduce((t, r) => t + r.dr, 0))}</span><small>${showBal ? 'Bal ' + mny(Q.close) : ''}</small></div></div>`
+      : '<p class="empty">Nothing in these dates.</p>');
+}
+$('acsFlow').addEventListener('click', e => {
+  const b = e.target.closest('[data-ac],[data-acgo],[data-acnew]'); if (!b) return;
+  if (b.dataset.acnew) { openAcs('', b.dataset.acnew); return; }
+  if (b.dataset.ac) { const id = b.dataset.ac; acSel = id; renderAcs(); $('acsFlow').querySelector(`[data-ac="${CSS.escape(id)}"]`)?.focus({preventScroll: true}); if ($('acsStmt').getBoundingClientRect().top > innerHeight * 0.6) $('acsStmt').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+  const [k, id] = b.dataset.acgo.split('|');
+  if (k === 'dep') { const c = cashAcId(); goNow('payment-clearing/' + encodeURIComponent(c)); cashFromClr(clrNext(clrAcInfo(c))[1]); }
+  if (k === 'pay') openBtx({kind: 'pay', from: id, to: oilAc()?.id});
+  if (k === 'inv') { if (tanks().length) openLoad(); else toast('Add your tanks in Station setup first'); }
+});
+$('acsAdd').onclick = () => openAcs('', 'bank');
+$('acsStmt').addEventListener('click', e => {
+  const b = e.target.closest('button'), A = acOf(acSel); if (!b || !A) return; const F = acFor(A);
+  if (b.id === 'acEdit') openAcs(A.id);
+  if (b.id === 'acOther') openBtx({kind: 'out', ac: A.id});
+  if (b.dataset.acper) { F.p = b.dataset.acper; renderAcStmt(); $('acsHead').querySelector(`[data-acper="${F.p}"]`).focus({preventScroll: true}); }
+  if (b.dataset.ack !== undefined) { F.k = b.dataset.ack; renderAcStmt(); $('acsBody').querySelector(`[data-ack="${F.k}"]`)?.focus({preventScroll: true}); }
+  if (b.dataset.acx) openEntry(...b.dataset.acx.split('|'));
+});
+dateRange($('acsStmt'), 'acs_', () => acOf(acSel) && acFor(acOf(acSel)), renderAcStmt);
+// each entry opens where it was typed
+function openEntry(k, id) {
+  if (k === 'set') { const x = store.settles.find(y => y.id === id); if (x) openSet(stOf(x)); return; }
+  if (k === 'dep') { goNow('payment-clearing/' + encodeURIComponent(cashAcId())); dpEdit(id); return; }
+  if (k === 'inv') { openLoad(id); return; }
+  if (k === 'party') { const x = store.pays.find(y => y.id === id); if (x && partyById(x.party)) { goNow('credit-parties'); showParty(x.party); ptMode = 'stmt'; renderPtDetail(); } return; }
+  if (k === 'adv') { const p = store.payroll.find(y => (y.advs || []).some(a => a.id === id)); if (p && empById(p.emp)) { attMon = p.mon; goNow('attendance-salary'); openAttDlg(p.emp); } return; }
+  const x = store.btx.find(y => y.id === id); if (x) openBtx(x);
+}
+
+// ---- an account: its name, its opening balance and the QR / POS settled into it
+let axD = null;
+function openAcs(id, t) {
+  if (!isMgr()) return;
+  if (role === 'owner' && !cfgRead && lsGet(LS_SEEN) === null) { toast('Still connecting. Try again in a moment.'); return; }
+  const A = acOf(id); axD = {id: A?.id || '', t: A?.t || t, on: new Set()};
+  $('axTW').classList.toggle('hide', !!A || t === 'oil' || !!oilAc() || !allAcs().length);
+  $('ax_t').innerHTML = acOpts(axD.t, [{id: 'bank', n: 'Bank current account'}, {id: 'oil', n: oilNm(1) + ' current account'}]);
+  $('ax_ob').value = A?.ob ?? ''; $('ax_obDate').value = A ? A.obDate || '' : today();
+  $('axDel').classList.toggle('hide', !A); axName(A?.n); axOn(); axPaint(); $('dAcs').showModal(); $('ax_n').focus();
+}
+// a new account starts with the usual name, and with the QR / POS that have no account yet
+function axName(v) { let w = axD.t === 'oil' ? oilNm(1) + ' current account' : 'Bank current account', k = 2; const b = w; while (allAcs().some(a => key(a.n) === key(w))) w = `${b} ${k++}`; $('ax_n').value = axD.nm = v || w; }
+function axOn() {
+  axD.on = new Set(banks().filter(b => { const p = intoPick(b.id); return axD.id ? p === axD.id : !acOf(p) && (axD.t === 'oil') === oilLike(b.id); }).map(b => b.k));
+}
+function axPaint() {
+  const A = acOf(axD.id);
+  $('axT').textContent = A ? 'Edit account' : axD.t === 'oil' ? `New ${oilNm()} current account` : 'New bank current account';
+  $('axObN').textContent = axD.t === 'oil' ? `Your money lying with ${oilNm()} that morning. If you owed them, type − before the amount.` : 'The balance in the bank that morning. For an overdraft, type − before the amount.';
+  $('axChips').innerHTML = banks().map(b => { const p = acOf(intoPick(b.id)); return `<button class="chip" data-axk="${esc(b.k)}" aria-pressed="${axD.on.has(b.k)}">${esc(b.n)}${p && p.id !== axD.id ? ` <small>now in ${esc(p.n)}</small>` : ''}</button>`; }).join('') || '<span class="note" style="margin:0">Add your banks in Station setup first.</span>';
+  $('axChN').textContent = 'Tap to choose. Their settlements in Payment clearing come into this account.';
+}
+$('ax_t').addEventListener('change', e => { const same = $('ax_n').value === axD.nm; axD.t = e.target.value; if (same) axName(); axOn(); axPaint(); });
+$('axChips').addEventListener('click', e => { const b = e.target.closest('[data-axk]'); if (!b) return; const k = b.dataset.axk; axD.on.has(k) ? axD.on.delete(k) : axD.on.add(k); b.setAttribute('aria-pressed', axD.on.has(k)); });
+$('axX').onclick = $('axNo').onclick = () => $('dAcs').close();
+$('axOk').onclick = async () => {
+  const nm = $('ax_n').value.trim(), ob = $('ax_ob').value, A = acOf(axD.id);
+  if (!nm) { toast('Enter the account name'); $('ax_n').focus(); return; }
+  if (allAcs().some(a => a.id !== axD.id && key(a.n) === key(nm))) { toast('Another account already has this name'); $('ax_n').focus(); return; }
+  if (has(ob) && !$('ax_obDate').value) { toast('Enter the date of the opening balance'); $('ax_obDate').focus(); return; }
+  let id = A?.id || axD.t, k = 2; while (!A && acOf(id)) id = axD.t + k++;
+  const rec = {id, t: axD.t, n: nm, ob: has(ob) ? String(r2(n(ob))) : '', obDate: $('ax_obDate').value};
+  cfg.banks = A ? cfg.banks.map(a => a.id === A.id ? {...a, ...rec} : a) : [...(cfg.banks || []), rec];
+  // each QR / POS goes into one account; one taken off this account goes into none until it is picked again
+  banks().forEach(b => { const on = axD.on.has(b.k); if (on || intoPick(b.id) === rec.id) cfg.accts.forEach(a => { if (b.ids.includes(a.id)) a.into = on ? rec.id : '-'; }); });
+  acSel = rec.id; $('dAcs').close();
+  const done = saveCfg(A ? 'Account saved' : 'Account added'); refresh(); await done;
+};
+$('axDel').onclick = async () => {
+  const A = acOf(axD.id); if (!A) return;
+  // a payment stays while its other account is there
+  const own = store.btx.filter(x => x.kind === 'pay' ? [x.from, x.to].includes(A.id) && !acOf(x.from === A.id ? x.to : x.from) : x.ac === A.id);
+  if (lockStop(...own.map(x => x.date))) return;
+  $('dAcs').close();
+  if (!await ask(`Delete ${A.n}? ` + (A.t === 'oil' ? 'Tanker invoices stay in Tank stock, and settlements stay in Payment clearing.' : 'Its deposits and settlements stay in Payment clearing.') + (own.length ? ` Its ${own.length} other entr${own.length === 1 ? 'y is' : 'ies are'} deleted.` : ''), '', {yes: 'Delete account', no: 'Cancel'})) return;
+  for (const x of own) await del('btx', x.id);
+  cfg.banks = cfg.banks.filter(a => a.id !== A.id); cfg.accts.forEach(a => { if (a.into === A.id) delete a.into; }); acSel = '';
+  const done = saveCfg('Account deleted'); refresh(); await done;
+};
+
+// ---- a payment to the oil company (or between two accounts), and other money in or out
+let btD = null;
+const btFx = (x, id) => !x ? 0 : x.kind === 'pay' ? (x.to === id ? n(x.amt) : 0) - (x.from === id ? n(x.amt) : 0) : x.ac === id ? (x.kind === 'in' ? 1 : -1) * n(x.amt) : 0;
+function openBtx(o) {
+  if (!isMgr()) return;
+  btD = {id: '', kind: 'pay', from: '', to: '', ac: '', date: today(), amt: '', ref: '', note: '', ...strip(o)}; btD.old = store.btx.find(x => x.id === btD.id) || null;
+  const pay = btD.kind === 'pay', B = bankAcs(), gone = id => id && !acOf(id) ? [[id, 'Removed account']] : [];
+  // with one bank account and the oil company there is nothing to choose
+  const pick = pay && (B.length > 1 || gone(btD.from).length || gone(btD.to).length);
+  $('btFW').classList.toggle('hide', !pick); $('btTW').classList.toggle('hide', !pick); $('btKW').classList.toggle('hide', pay);
+  $('bt_from').innerHTML = acOpts(btD.from, allAcs(), gone(btD.from)); $('bt_to').innerHTML = acOpts(btD.to, [...(oilAc() ? [oilAc()] : []), ...B], gone(btD.to));
+  for (const k of ['kind', 'from', 'to', 'date', 'amt', 'ref', 'note']) { const el = $('bt_' + k); if (!(pay && k === 'kind')) el.value = btD[k] ?? ''; }
+  $('btNW').style.gridColumn = pay ? '' : '1/-1'; $('btNL').textContent = pay ? 'Note' : 'What for'; $('bt_note').placeholder = pay ? 'Optional' : acOf(btD.ac)?.t === 'oil' ? 'Lube invoice, interest, credit note' : 'Bank charges, interest, rent';
+  $('btDel').classList.toggle('hide', !btD.old); $('btOk').textContent = btD.old ? 'Save changes' : pay ? 'Save payment' : 'Save entry';
+  btPaint(); $('dBtx').showModal(); $('bt_amt').focus();
+}
+function btPaint() {
+  const pay = btD.kind === 'pay', ids = (pay ? [btD.from, btD.to] : [btD.ac]).filter(acOf), nm = id => acOf(id)?.n || 'removed account';
+  $('btT').textContent = !pay ? (btD.old ? 'Edit entry' : 'Other entry') : (btD.old ? 'Edit payment' : acOf(btD.to)?.t === 'oil' ? 'Pay ' + oilNm() : 'Move money');
+  $('btSub').textContent = pay ? `From ${nm(btD.from)} to ${nm(btD.to)}` : `${nm(btD.ac)}. For money that has no other place in the app. It changes only this balance, not Profit.`;
+  $('btSum').innerHTML = [...new Set(ids)].map(id => { const v = acBal(acOf(id)) - btFx(btD.old, id) + btFx(btD, id); return `<div><span>${esc(nm(id))} after this</span><span class="${v < -0.004 ? 'neg' : ''}"><b>${mny(v)}</b></span></div>`; }).join('');
+  const early = ids.map(acOf).filter(a => btD.date && btD.date < acSt(a));
+  $('btOld').textContent = early.length ? `This date is before the opening balance of ${early.map(a => `${a.n} (${shortDate(acSt(a))})`).join(' and ')}, so it will not be counted there.` : '';
+}
+$('btForm').addEventListener('input', e => { const k = e.target.dataset.bt; if (!k) return; btD[k] = e.target.value; btPaint(); });
+$('btX').onclick = $('btNo').onclick = () => $('dBtx').close();
+$('btOk').onclick = async () => {
+  const pay = btD.kind === 'pay';
+  if (!(n(btD.amt) > 0)) { toast('Enter the amount'); $('bt_amt').focus(); return; }
+  if (!btD.date) { toast('Enter the date'); $('bt_date').focus(); return; }
+  if (pay && btD.from === btD.to) { toast('Pick two different accounts'); $('bt_to').focus(); return; }
+  if (!pay && !String(btD.note).trim()) { toast('Write what it was for'); $('bt_note').focus(); return; }
+  if (lockStop(btD.date, btD.old?.date)) return;
+  const rec = {id: btD.id || uid(), kind: btD.kind, ...(pay ? {from: btD.from, to: btD.to} : {ac: btD.ac}), date: btD.date, amt: String(r2(n(btD.amt))), ref: String(btD.ref).trim(), note: String(btD.note).trim(), savedAt: btD.old?.savedAt || new Date().toISOString()};
+  $('dBtx').close(); toast(btD.old ? 'Changes saved' : pay ? `Payment of ₹${fm(n(rec.amt))} saved` : 'Entry saved'); await put('btx', rec);
+};
+$('btDel').onclick = async () => {
+  const x = btD.old; if (!x || lockStop(x.date)) return;
+  $('dBtx').close();
+  if (await ask(`Delete this ${x.kind === 'pay' ? 'payment' : 'entry'} of ₹${fm(n(x.amt))}?${x.kind === 'pay' ? ' It comes off both accounts.' : ''}`, '', {yes: 'Delete', no: 'Cancel'})) await del('btx', x.id);
+};
+
+// ---- the account on paper and on WhatsApp
+const mnyR = v => (v < -0.004 ? '-Rs ' : 'Rs ') + fm(Math.abs(v)), mnyN = v => (v < -0.004 ? '-' : '') + fm(Math.abs(v));
+function acPdf(A, F) {
+  const Q = acReport(A, F), nm = cfg.name || 'Fuel station', outK = A.t === 'oil' ? ['inv', 'tout', 'out'] : ['pay', 'adv', 'tout', 'out'];
+  const B = pdfBook(`${nm} - ${A.n} - ${perTxt(F)}`);
+  B.head(nm, 'Account statement', perTxt(F), [['Account', A.n], ['Type', acType(A)], ['Opening', mnyR(Q.open)], ['Closing', mnyR(Q.close)]]);
+  B.h2('Summary', '', 120);
+  B.sum([['Opening balance', mnyN(Q.open)], ...acKinds(A).filter(k => Q.by[k]).map(k => [`${akL(A, k)} (${Q.by[k].c})`, (outK.includes(k) ? '- ' : '+ ') + fm(Q.by[k].v)]), ['Closing balance', mnyR(Q.close), {res: Q.close < -0.004 ? 'bad' : 'even'}]]);
+  if (Q.src.length > 1) { B.h2('QR / POS settled', mnyR(Q.by.set.v)); B.table([{l: 'Bank', w: 4}, {l: 'Amount (Rs)', w: 1.5, r: 1}], Q.src.map(([b, v]) => [b, fm(v)])); }
+  B.h2(F.k ? akL(A, F.k) : 'Entries', String(Q.rows.length));
+  const C = [{l: 'Date', w: 1.1}, {l: 'Details', w: 4}, {l: 'Debit (out)', w: 1.2, r: 1}, {l: 'Credit (in)', w: 1.2, r: 1}, ...(F.k ? [] : [{l: 'Balance', w: 1.3, r: 1}])], sum = f => fm(Q.rows.reduce((t, r) => t + r[f], 0));
+  const R = Q.rows.map(r => [shortDate(r.d), r.t + (r.s ? ` (${r.s})` : ''), r.dr ? fm(r.dr) : '', r.cr ? fm(r.cr) : '', ...(F.k ? [] : [mnyN(r.bal)])]);
+  if (Q.first) R.unshift([shortDate(Q.first.d), Q.first.t, '', '', mnyN(Q.open)]);
+  if (R.length) B.table(C, R, [['Total', '', sum('dr'), sum('cr'), ...(F.k ? [] : [mnyN(Q.close)])]]);
+  else B.note('Nothing in these dates.');
+  return B.out();
+}
+function acText(A, F, wa) {
+  const Q = acReport(A, F), b = wa ? '*' : '', outK = A.t === 'oil' ? ['inv', 'tout', 'out'] : ['pay', 'adv', 'tout', 'out'], L = Q.rows.slice(-30);
+  return [`${b}${cfg.name || 'Fuel station'}${b} — ${A.n}`, perTxt(F) + (F.k ? ` · ${akL(A, F.k)} only` : ''), '', `Opening balance: ${mny(Q.open)}`, ...acKinds(A).filter(k => Q.by[k]).map(k => `${akL(A, k)}: ${outK.includes(k) ? '−' : '+'} ₹${fm(Q.by[k].v)}`), `${b}Closing balance: ${mny(Q.close)}${b}`, '',
+    ...(Q.rows.length > L.length ? [`Last ${L.length} of ${Q.rows.length} entries:`] : []), ...L.map(r => `${shortDate(r.d)}  ${r.cr ? '+' : '−'}₹${fm(r.cr || r.dr)}  ${r.t}`)].join('\n').trim();
+}
 
 /* ---------- credit parties ---------- */
 let selP = null, pdDraft = [];
@@ -2277,15 +2659,21 @@ function openPay() {
   const p = partyById(selP); if (!p || !isMgr()) return;
   $('ppSub').textContent = `${p.name} · balance ₹${fm(ptBal(p))}`;
   $('pp_mode').innerHTML = MODES.map(m => `<option>${m}</option>`).join('');
-  $('pp_date').value = today(); $('pp_amt').value = ''; $('pp_ref').value = '';
+  $('pp_date').value = today(); $('pp_amt').value = ''; $('pp_ref').value = ''; ppInto();
   $('dPay').showModal(); $('pp_amt').focus();
 }
+function ppInto() {
+  const m = $('pp_mode').value, on = m !== 'Cash' && allAcs().length > 0;
+  $('ppIntoW').classList.toggle('hide', !on);
+  $('pp_into').innerHTML = on ? acOpts(m === 'UPI' ? '-' : bankAcs()[0]?.id || '-', allAcs(), [['-', m === 'UPI' ? 'None: it comes with a QR settlement' : 'Another account']]) : '';
+}
+$('pp_mode').addEventListener('change', ppInto);
 $('ptDetail').addEventListener('click', e => { if (e.target.closest('#ptPay')) openPay(); });
 $('ppClose').onclick = $('ppCancel').onclick = () => $('dPay').close();
 $('ppSave').onclick = async () => {
   const amt = $('pp_amt').value, d = $('pp_date').value || today(); if (!n(amt)) { toast('Enter the amount'); $('pp_amt').focus(); return; }
   if (lockStop(d)) return;
-  await put('pays', {id: uid(), party: selP, date: d, amt, mode: $('pp_mode').value, ref: $('pp_ref').value, savedAt: new Date().toISOString()});
+  await put('pays', {id: uid(), party: selP, date: d, amt, mode: $('pp_mode').value, ref: $('pp_ref').value, ...($('pp_into').value ? {into: $('pp_into').value} : {}), savedAt: new Date().toISOString()});
   $('dPay').close(); toast(`Payment of ₹${fm(n(amt))} saved`);
 };
 function openParty(id) {
@@ -2365,14 +2753,15 @@ function renderStmt() {
   const ob = obFrom(p), old = ob ? ptSales(p, 1).filter(x => x.d < ob) : [], oldA = old.reduce((t, x) => t + x.a, 0);
   const cnt = k => Q.inP.filter(r => k ? r.k === k : true).length, days = Q.lastPay ? ageDays(Q.lastPay.d) : null;
   const cell = (l, v, sub = '', c = '') => `<div><small>${l}</small><b class="${c}">${v}</b>${sub ? `<i>${sub}</i>` : ''}</div>`;
-  box.innerHTML = `<div class="ch" style="border:0;padding-bottom:4px"><div><h2>${esc(p.name)} · statement</h2><p>Balance now <b class="${n(p.limit) && bal > n(p.limit) ? 'neg' : ''}">₹${fm(bal)}</b>${n(p.limit) ? ` of ₹${fm(n(p.limit))} limit` : ''}${Q.lastPay ? ` · last payment ${esc(shortDate(Q.lastPay.d))} (${days ? days + ' day' + (days === 1 ? '' : 's') + ' ago' : 'today'})` : ' · no payment yet'}</p></div>`
+  if (!$('smHead')) box.innerHTML = '<div id="smHead"></div><div class="stf"><div><label for="sm_from">From</label><input type="date" id="sm_from"></div><div><label for="sm_to">To</label><input type="date" id="sm_to"></div><div><label for="st_veh">Vehicle</label><select id="st_veh"></select></div></div><div id="smBody"></div>';
+  $('smHead').innerHTML = `<div class="ch" style="border:0;padding-bottom:4px"><div><h2>${esc(p.name)} · statement</h2><p>Balance now <b class="${n(p.limit) && bal > n(p.limit) ? 'neg' : ''}">₹${fm(bal)}</b>${n(p.limit) ? ` of ₹${fm(n(p.limit))} limit` : ''}${Q.lastPay ? ` · last payment ${esc(shortDate(Q.lastPay.d))} (${days ? days + ' day' + (days === 1 ? '' : 's') + ' ago' : 'today'})` : ' · no payment yet'}</p></div>`
     + `<div class="btns" style="margin:0"><button class="dlonly${dl ? '' : ' hide'}" data-pdf="stmt:${esc(p.id)}">${ic('file')} PDF</button><a class="btn" data-wa="stmt:${esc(p.id)}" href="https://wa.me/" target="_blank" rel="noopener">${ic('chat')} WhatsApp</a><button class="fsonly${fileShare ? '' : ' hide'}" data-spdf="stmt:${esc(p.id)}">${ic('share')} Share PDF</button><button id="stCopy">Copy</button><a class="btn" data-wa="remind:${esc(p.id)}" href="https://wa.me/" target="_blank" rel="noopener">Payment reminder</a></div></div>`
     + (old.length ? `<p class="note warn" style="margin:0 0 10px">${old.length} credit sale${old.length === 1 ? '' : 's'} of ₹${fm(oldA)} before ${esc(shortDate(ob))} ${old.length === 1 ? 'is' : 'are'} not listed: the opening balance of ₹${fm(n(p.ob))} covers ${old.length === 1 ? 'it' : 'them'}. To list ${old.length === 1 ? 'it' : 'them'}, change \u201cBalance as at start of\u201d to an earlier date or clear the opening balance.</p>` : '')
     // dates, vehicle, kind
-    + `<div class="chips" role="group" aria-label="Dates">${pr.map(([l, f, t]) => `<button class="chip" data-stper="${f}|${t}" aria-pressed="${F.from === f && F.to === t}">${l}</button>`).join('')}</div>`
-    + `<div class="stf"><div><label for="st_from">From</label><input type="date" id="st_from" value="${esc(F.from)}" max="${esc(F.to)}"></div><div><label for="st_to">To</label><input type="date" id="st_to" value="${esc(F.to)}" min="${esc(F.from)}"></div>`
-    + `<div><label for="st_veh">Vehicle</label><select id="st_veh"><option value="">All vehicles</option>${V.map(v => `<option value="${esc(v)}"${vKey(v) === Q.vk ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></div></div>`
-    + `<div class="chips" role="group" aria-label="Show">${[['', 'All'], ['sale', KTX.sale], ['cash', KTX.cash], ['pay', KTX.pay]].filter(([k]) => !k || cnt(k) || F.k === k).map(([k, l]) => `<button class="chip" data-stk="${k}" aria-pressed="${F.k === k}">${l} · ${cnt(k)}</button>`).join('')}</div>`
+    + `<div class="chips" role="group" aria-label="Dates">${pr.map(([l, f, t]) => `<button class="chip" data-stper="${f}|${t}" aria-pressed="${F.from === f && F.to === t}">${l}</button>`).join('')}</div>`;
+  for (const k of ['from', 'to']) if (document.activeElement !== $('sm_' + k)) $('sm_' + k).value = F[k];
+  $('st_veh').innerHTML = `<option value="">All vehicles</option>${V.map(v => `<option value="${esc(v)}"${vKey(v) === Q.vk ? ' selected' : ''}>${esc(v)}</option>`).join('')}`;
+  $('smBody').innerHTML = `<div class="chips" role="group" aria-label="Show">${[['', 'All'], ['sale', KTX.sale], ['cash', KTX.cash], ['pay', KTX.pay]].filter(([k]) => !k || cnt(k) || F.k === k).map(([k, l]) => `<button class="chip" data-stk="${k}" aria-pressed="${F.k === k}">${l} · ${cnt(k)}</button>`).join('')}</div>`
     // the sum for these dates
     + (Q.vk ? `<div class="sts">${cell('Vehicle', esc(F.veh))}${cell('Fills', String(Q.fuel.c))}${cell('Litres', fl(Q.fuel.L) + ' L')}${cell('Fuel credit', '₹' + fm(Q.fuel.amt), Q.fuel.off > 0.004 ? `after ₹${fm(Q.fuel.off)} discount` : '')}</div>`
       : `<div class="sts">${cell('Opening balance', '₹' + fm(Q.open))}${cell('Fuel credit', '₹' + fm(Q.fuel.amt), `${Q.fuel.c} fill${Q.fuel.c === 1 ? '' : 's'} · ${fl(Q.fuel.L)} L`)}${Q.cash || Q.C.length ? cell('Cash given', '₹' + fm(Q.cash), `${Q.C.length} time${Q.C.length === 1 ? '' : 's'}`) : ''}${cell('Payments', '₹' + fm(Q.paid), `${Q.P.length} payment${Q.P.length === 1 ? '' : 's'}`, Q.paid ? 'pos' : '')}${cell('Closing balance', '₹' + fm(Q.close), '', Q.close > 0.004 ? 'neg' : '')}</div>`)
@@ -2394,10 +2783,10 @@ function renderStmt() {
       : `<p class="empty">Nothing ${F.k ? 'of this kind ' : ''}${Q.vk ? 'for this vehicle ' : ''}in these dates.${Q.vk && F.k && F.k !== 'sale' ? ' Payments and cash are not kept by vehicle.' : ''}</p>`);
 }
 // the choices on the statement
+dateRange($('ptDetail'), 'sm_', () => partyById(selP) && stF, renderStmt);
 $('ptDetail').addEventListener('change', e => {
-  const p = partyById(selP); if (!p || !stF) return; const id = e.target.id;
-  if (id === 'st_from' || id === 'st_to') { const v = e.target.value; if (id === 'st_from') stF.from = v; else stF.to = v || today(); if (stF.from && stF.to < stF.from) { if (id === 'st_from') stF.to = stF.from; else stF.from = stF.to; } renderStmt(); }
-  if (id === 'st_veh') { stF.veh = e.target.value; if (stF.veh && stF.k && stF.k !== 'sale') stF.k = ''; renderStmt(); }
+  if (!partyById(selP) || !stF) return;
+  if (e.target.id === 'st_veh') { stF.veh = e.target.value; if (stF.veh && stF.k && stF.k !== 'sale') stF.k = ''; renderStmt(); }
 });
 $('ptDetail').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !stF) return;
@@ -2442,7 +2831,8 @@ $('ptDetail').addEventListener('click', async e => {
   if (b.id === 'pfDel') {
     const p = partyById(selP);
     if (p && lockStop(...store.pays.filter(x => x.party === p.id).map(x => x.date), ...cashTx().filter(x => x.party === p.id).map(x => x.date))) return;
-    if (p && await ask(`Delete ${p.name}? Their credit sales stay in the shifts but will show as having no party.`)) { await del('parties', p.id); store.pays.filter(x => x.party === p.id).forEach(x => del('pays', x.id)); selP = null; ptMode = 'card'; renderPtList(); renderPtDetail(); }
+    const P = p ? store.pays.filter(x => x.party === p.id) : [], one = P.length === 1;
+    if (p && await ask(`Delete ${p.name}? Their credit sales stay in the shifts but will show as having no party.${P.length ? ` Their ${P.length} payment${one ? ' is' : 's are'} deleted too${P.some(payInto) ? ', also from the account' : ''}.` : ''}`)) { await del('parties', p.id); store.pays.filter(x => x.party === p.id).forEach(x => del('pays', x.id)); selP = null; ptMode = 'card'; renderPtList(); renderPtDetail(); }
   }
   if (b.id === 'stCopy') { const p = partyById(selP); if (p) copyText(stmtText(p, stFor(p)), 'Statement copied'); }
   if (b.dataset.pdel && lockStop(store.pays.find(x => x.id === b.dataset.pdel)?.date)) return;
@@ -2652,7 +3042,7 @@ function advList(e, mon, r) {
   const L = [];
   shiftsAll().forEach(s => (s.exp || []).forEach(x => { if (payKind(x.t) !== 'adv' || !n(x.a) || x.emp !== e.id || (x.mon || payMonDefault('adv', s.date)) !== mon) return; L.push({d: s.date, t: [x.t, x.n].filter(Boolean).join(' · '), a: n(x.a), src: 'shift', id: s.id}); }));
   cashTx().forEach(x => { if (txKind(x) !== 'expense' || payKind(x.et) !== 'adv' || !n(x.net) || x.emp !== e.id || (x.mon || payMonDefault('adv', x.date)) !== mon) return; L.push({d: x.date, t: [x.et, x.note].filter(Boolean).join(' · '), a: n(x.net), src: 'cash', id: x.id}); });
-  (r.advs || []).forEach(x => L.push({d: x.date, t: ['Advance', x.note].filter(Boolean).join(' · '), a: n(x.amt), src: 'bank', id: x.id}));
+  (r.advs || []).forEach(x => L.push({d: x.date, t: ['Advance', x.note].filter(Boolean).join(' · '), a: n(x.amt), src: 'bank', id: x.id, ac: x.ac}));
   if (n(r.adv)) L.push({d: '', t: 'Advance entered earlier', a: n(r.adv), src: 'old', id: 'old'});
   return L.sort((x, y) => (x.d || '').localeCompare(y.d || ''));
 }
@@ -2661,7 +3051,8 @@ function openAttDlg(id) {
   const ms = [-1, 0, 1].map(k => monAdd(attMon, k));
   $('ad_mon').innerHTML = ms.map(m => `<option value="${m}"${m === attMon ? ' selected' : ''}>${esc(new Date(m + '-01T00:00').toLocaleDateString('en-IN', {month: 'short', year: 'numeric'}))}</option>`).join('');
   $('ad_date').value = attMon === thisMonth() ? today() : attMon + '-' + String(daysIn(attMon)).padStart(2, '0');
-  $('ad_amt').value = ''; $('ad_note').value = ''; $('ad_src').value = 'cash';
+  $('ad_amt').value = ''; $('ad_note').value = '';
+  $('ad_src').innerHTML = acOpts('cash', [{id: 'cash', n: 'Cash in hand'}, ...bankAcs()], [bankAcs().length ? ['-', 'Another bank / UPI'] : ['bank', 'Bank / UPI']]);
   renderAttDlg(); $('dAtt').showModal();
 }
 function renderAttDlg() {
@@ -2681,7 +3072,7 @@ function renderAttDlg() {
   // advances
   const L = advList(e, mon, r);
   $('adAdv').innerHTML = L.length ? '<div class="advl">' + L.map(x => `<div><span class="dt">${x.d ? esc(new Date(x.d + 'T00:00').toLocaleDateString('en-IN', {day: 'numeric', month: 'short'})) : '-'}</span><span class="lb">${esc(x.t)}</span><span class="am">₹${fm(x.a)}</span>`
-    + (x.src === 'shift' ? `<button class="lnk" data-adshift="${esc(x.id)}">Shift sheet</button>` : x.src === 'cash' ? `<button class="lnk" data-adcash="${esc(x.id)}">Cash in hand</button>` : x.src === 'bank' ? '<span class="note" style="margin:0">Bank / UPI</span>' : '')
+    + (x.src === 'shift' ? `<button class="lnk" data-adshift="${esc(x.id)}">Shift sheet</button>` : x.src === 'cash' ? `<button class="lnk" data-adcash="${esc(x.id)}">Cash in hand</button>` : x.src === 'bank' ? `<span class="note" style="margin:0">${esc(acOf(x.ac)?.n || 'Bank / UPI')}</span>` : '')
     + (can && x.src !== 'shift' ? `<button class="x dl" data-addel="${esc(x.src + '|' + x.id)}" aria-label="Delete this advance" title="Delete">${ic('trash')}</button>` : '') + '</div>').join('') + '</div>'
     : '<p class="empty" style="padding-top:0">No advance this month.</p>';
   $('adForm').querySelectorAll('input, select').forEach(i => i.disabled = !can); $('adAdd').disabled = !can;
@@ -2745,7 +3136,7 @@ $('adAdd').onclick = async () => {
   if (!(n(amt) > 0)) { toast('Enter the amount'); $('ad_amt').focus(); return; }
   if (lockStop(date, mon + '-01')) return;
   if (src === 'cash') await put('settles', {id: uid(), ac: cashAcId(), kind: 'expense', et: advType(), emp: e.id, mon, date, from: date, to: date, net: String(r2(n(amt))), ref: '', note, savedAt: new Date().toISOString()});
-  else await prSave(mon, e.id, r => { r.advs = [...(r.advs || []), {id: uid(), date, amt: String(r2(n(amt))), note}]; });
+  else await prSave(mon, e.id, r => { r.advs = [...(r.advs || []), {id: uid(), date, amt: String(r2(n(amt))), note, ...(acOf(src) ? {ac: src} : {})}]; });
   $('ad_amt').value = ''; $('ad_note').value = '';
   toast(`Advance added to ${monName(mon)} salary`);
 };
@@ -3025,6 +3416,9 @@ function monthPdf(mon) {
   const D = cashTx().filter(x => (x.date || '').slice(0, 7) === mon), by = Object.keys(CK).map(k => { const l = D.filter(x => txKind(x) === k); return [CK[k], l.length, l.reduce((a, x) => a + n(x.net), 0)]; }).filter(x => x[1]);
   B.h2('Cash book', `Closing ${rs(B0.close)}`, 120);
   B.sum([['Opening cash', fm(B0.open)], ['From shifts', fm(B0.tin)], ['From credit parties', fm(B0.tparty)], ...by.map(([l, c, a]) => [`${l} (${c})`, less(a)]), ['Closing cash in hand', fm(B0.close), {res: 'even'}]]);
+  // accounts
+  const AC = allAcs().map(A => ({A, q: acReport(A, {from: mon + '-01', to: mon + '-' + String(daysIn(mon)).padStart(2, '0')})}));
+  if (AC.length) { B.h2('Accounts', `${AC.length} account${AC.length === 1 ? '' : 's'}`); B.table([{l: 'Account', w: 2.6}, {l: 'Opening', w: 1.3, r: 1}, {l: 'Came in', w: 1.3, r: 1}, {l: 'Went out', w: 1.3, r: 1}, {l: 'Closing', w: 1.3, r: 1}], AC.map(({A, q}) => [A.n, mnyN(q.open), fm(q.cr), fm(q.dr), mnyN(q.close)])); }
   // tanks
   const TK = tanks().map(t => { const R = register(t, mon); if (!R.length) return null; const Dp = [...R].reverse().find(r => r.dip !== null), dd = densRows(t, mon).filter(r => r.v !== null);
     return [{t: `${t.n} - ${cap(t.p || '')}`, dot: pdfDot(t.p)}, fl(R[0].op), fl(R.reduce((a, r) => a + r.rc, 0)), fl(R.reduce((a, r) => a + r.net, 0)), fl(R[R.length - 1].cl), Dp ? fl(Dp.dip) : '-', Dp ? lt(Dp.vr) : '-', dd.length ? `${dd.filter(r => r.bad).length} of ${dd.length} days` : '-']; }).filter(Boolean);
@@ -3050,10 +3444,10 @@ function renderMe() {
 $('meLock').onclick = async () => {
   if (!isMgr()) return; const mon = prMon, nm = monName(mon);
   if (monLocked(mon)) {
-    if (!await ask(`Unlock ${nm}? Its shifts, payments, cash book, tank register and salary can be changed again.`, '', {yes: 'Unlock month', no: 'Cancel'})) return;
+    if (!await ask(`Unlock ${nm}? Its shifts, payments, cash book, accounts, tank register and salary can be changed again.`, '', {yes: 'Unlock month', no: 'Cancel'})) return;
     const L = {...cfg.locks}; delete L[mon]; cfg.locks = L; await saveCfg(nm + ' unlocked');
   } else {
-    if (!await ask(`Lock ${nm}? Nobody can add, change or delete its shifts, party payments, cash book entries, settlements, tank register or salary until it is unlocked.` + (mon >= today().slice(0, 7) ? ` ${nm} is not over yet: new shifts for it can't be saved while it is locked.` : ''), '', {yes: 'Lock month', no: 'Cancel'})) return;
+    if (!await ask(`Lock ${nm}? Nobody can add, change or delete its shifts, party payments, cash book entries, settlements, account entries, tank register or salary until it is unlocked.` + (mon >= today().slice(0, 7) ? ` ${nm} is not over yet: new shifts for it can't be saved while it is locked.` : ''), '', {yes: 'Lock month', no: 'Cancel'})) return;
     cfg.locks = {...cfg.locks, [mon]: new Date().toISOString()}; await saveCfg(nm + ' locked');
   }
   refresh();
@@ -3248,7 +3642,8 @@ function renderLoadCheck() {
   const L = rcp.lines, tl = L.reduce((a, l) => a + n(l.l), 0), ta = L.reduce((a, l) => a + n(l.amt), 0), bad = L.filter(l => dens(l)?.bad);
   $('rcCheck').innerHTML = L.filter(l => n(l.l)).map(l => { const t = tanks().find(y => y.id === l.tank); return `<div><span>${esc(tankLbl(t))}</span><span>${fl(n(l.l))} L${n(l.amt) ? ' · ₹' + fm(n(l.amt)) : ''}</span></div>`; }).join('')
     + `<div class="res"><span>Invoice total</span><span>${fl(tl)} L${ta ? ' · ₹' + fm(ta) : ''}</span></div>`
-    + (bad.length ? `<p class="note warn">Density over ±${DENS_OK} for ${bad.map(l => esc(tankLbl(tanks().find(y => y.id === l.tank)))).join(', ')}. Check before accepting the load.</p>` : '');
+    + (bad.length ? `<p class="note warn">Density over ±${DENS_OK} for ${bad.map(l => esc(tankLbl(tanks().find(y => y.id === l.tank)))).join(', ')}. Check before accepting the load.</p>` : '')
+    + (oilAc() ? `<p class="note">${ta ? `₹${fm(ta)} comes off ${esc(oilAc().n)}.` : `Type the amounts: they come off ${esc(oilAc().n)}.`}</p>` : '');
 }
 const nextTank = () => { const used = new Set(rcp.lines.map(l => l.tank)); return (tanks().find(t => !used.has(t.id)) || tanks()[0])?.id || ''; };
 function openLoad(id) {
@@ -3711,6 +4106,7 @@ function docOf(k) {
   if (t === 'slip') { const e = empById(id); return e && {f: `salary-${e.name}-${attMon}`, pdf: () => salPdf([id], attMon), txt: () => slipText(e, attMon, 1), ph: e.phone}; }
   if (t === 'stmt') { const p = partyById(id); return p && {f: `statement-${p.name}-${stFor(p).from || 'all'}-to-${stFor(p).to}${stFor(p).veh ? '-' + stFor(p).veh : ''}`, pdf: () => stmtPdf(p, stFor(p)), txt: () => stmtText(p, stFor(p), 1), ph: p.phone}; }
   if (t === 'remind') { const p = partyById(id); return p && {f: '', pdf: () => null, txt: () => remindText(p), ph: p.phone}; }
+  if (t === 'acct') { const A = acOf(id); return A && {f: `${A.n}-${acFor(A).from || 'all'}-to-${acFor(A).to}`, pdf: () => acPdf(A, acFor(A)), txt: () => acText(A, acFor(A), 1), ph: ''}; }
   if (t === 'dues') return {f: `credit-dues-${today()}`, pdf: duesPdf, txt: () => duesText(1), ph: ''};
   return null;
 }
@@ -3778,11 +4174,11 @@ function listen(ref, next) {
   try { ref.onSnapshot(next, e => { if (!['invalid_argument', 'revoked'].includes(e?.code)) setTimeout(() => listen(ref, next), 30000); }); } catch {}
 }
 /* ---------- month lock ---------- */
-// a locked month (cfg.locks: month → when it was locked) keeps its shifts, payments, cash book, settlements, tank register and salary as they are
+// a locked month (cfg.locks: month → when it was locked) keeps its shifts, payments, cash book, settlements, account entries, tank register and salary as they are
 function monLocked(mon) { return !!(mon && cfg.locks && cfg.locks[String(mon).slice(0, 7)]); }
 function lockMsg(d) { return `${monName(String(d).slice(0, 7))} is locked. ${limited() ? 'Ask the owner to unlock it.' : 'Unlock it on the Profit page to change it.'}`; }
 function lockStop(...ds) { const d = ds.find(x => x && monLocked(x)); if (d) { toast(lockMsg(d)); return true; } return false; }
-function recMon(k, x) { return !x ? '' : k === 'payroll' ? x.mon || '' : ['settles', 'pays', 'tanks'].includes(k) ? String(x.date || '').slice(0, 7) : ''; }
+function recMon(k, x) { return !x ? '' : k === 'payroll' ? x.mon || '' : ['settles', 'pays', 'tanks', 'btx'].includes(k) ? String(x.date || '').slice(0, 7) : ''; }
 function lockPill(id, mon) { const el = $(id); if (el) el.classList.toggle('hide', !monLocked(mon)); }
 async function put(k, obj) {
   if (lockStop(recMon(k, obj), recMon(k, store[k].find(x => x.id === obj.id)))) { refresh(); return false; }
@@ -4266,6 +4662,8 @@ async function saveSetup(msg) {
   }
   if (H.length) draftCfg.rates = {...H[H.length - 1].rates};
   (draftCfg.tanks ||= []).forEach((t, i) => { t.n = String(t.n || '').trim() || 'Tank ' + (i + 1); t.nz = (t.nz || []).filter(id => draftCfg.nozzles.some(z => z.id === id)); });
+  // the accounts are changed on their own page only: keep them as they are now
+  draftCfg.banks = cfg.banks; draftCfg.accts.forEach(a => { const p = acct(a.id)?.into; if (p) a.into = p; else delete a.into; });
   nzIds(draftCfg); cfg = draftCfg; lsSet(LS_CFG, cfg); $('dSet').close();
   // the open shift takes the rates for its date; saved shifts keep theirs
   if (!isSaved() && !S.rc) S.rates = rateFor(S.date);
