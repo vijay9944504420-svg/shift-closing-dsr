@@ -609,7 +609,7 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
   <div class="chips" id="stkChips" role="group" aria-label="Tank" style="margin:0 0 18px"></div>
   <div class="stats" id="stkStats"></div>
   <div class="card" style="margin-top:18px">
-    <div class="ch" style="border:0;padding-bottom:6px"><div><h2>Daily stock register</h2><p>Sales by meter and pump test come from saved shifts. Type the receipt (tanker load) and the dip stock in litres.</p></div></div>
+    <div class="ch" style="border:0;padding-bottom:6px"><div><h2>Daily stock register</h2><p>Readings and pump test come from New shift, without decimals. Type the receipt (tanker load) and the dip stock in litres.</p></div></div>
     <div class="scroll" id="stkTable"></div>
     <p class="note" id="stkNote"></p>
   </div>
@@ -3570,7 +3570,7 @@ function monthPdf(mon) {
     return [{t: `${t.n} - ${cap(t.p || '')}`, dot: pdfDot(t.p)}, fl(R[0].op), fl(R.reduce((a, r) => a + r.rc, 0)), fl(R.reduce((a, r) => a + r.net, 0)), fl(R[R.length - 1].cl), Dp ? fl(Dp.dip) : '-', Dp ? lt(Dp.vr) : '-', dd.length ? `${dd.filter(r => r.bad).length} of ${dd.length} days` : '-']; }).filter(Boolean);
   B.h2('Tank stock (litres)', `${TK.length} tank${TK.length === 1 ? '' : 's'}`);
   if (TK.length) { B.table([{l: 'Tank', w: 1.7}, {l: 'Opening', w: 1, r: 1}, {l: 'Receipts', w: 1, r: 1}, {l: 'Net sale', w: 1, r: 1}, {l: 'Book closing', w: 1.05, r: 1}, {l: 'Last dip', w: 0.95, r: 1}, {l: 'Variation', w: 0.95, r: 1}, {l: 'Density over +/-3', w: 1.3, r: 1}], TK);
-    B.note('Variation = last dip - book stock that day. Density over +/-3 = days the density at 15C was more than 3 kg/m3 from the last tanker load.'); }
+    B.note('In whole litres, from meter readings without decimals. Variation = last dip - book stock that day. Density over +/-3 = days the density at 15C was more than 3 kg/m3 from the last tanker load.'); }
   else B.note('No tank register for this month.');
   // profit
   B.h2('Profit and loss', '', 190);
@@ -3611,15 +3611,19 @@ const tanks = () => cfg.tanks || [];
 const curTank = () => tanks().find(t => t.id === stkTank) || tanks()[0];
 const addDay = (d, k) => { const x = new Date(d + 'T00:00'); x.setDate(x.getDate() + k); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
 const tkNz = t => (t.nz || []).map(id => cfg.nozzles.find(z => z.id === id)).filter(Boolean);
+// the stock register is kept in whole litres. A meter reading is taken without its decimals, so a day's sale is always
+// the difference of the readings shown; amounts that were typed are rounded
+const rdg = v => Math.trunc(n(v)), litre = v => Math.round(n(v)), lsg = v => (v > 0 ? '+' : '') + fl(v);
 // litres through the tank's nozzles on each date, from the shifts; rd = last closing reading of each nozzle that day
 function tankSales(t) {
   const m = {}, ids = new Set(t.nz || []);
   shiftsAll().forEach(s => (s.fuel || []).forEach(r => {
     if (!ids.has(r.nz) || !has(r.cr)) return;
-    const o = m[s.date] ||= {meter: 0, test: 0, rd: {}};
-    o.meter += n(r.cr) - n(r.or); o.test += n(r.test);
-    if (!has(o.rd[r.nz]) || n(r.cr) > n(o.rd[r.nz])) o.rd[r.nz] = r.cr;
+    const o = m[s.date] ||= {meter: 0, test: 0, rd: {}}, cr = rdg(r.cr);
+    o.meter += cr - rdg(r.or); o.test += n(r.test);
+    if (!has(o.rd[r.nz]) || cr > o.rd[r.nz]) o.rd[r.nz] = cr;
   }));
+  Object.values(m).forEach(o => { o.test = litre(o.test); });
   return m;
 }
 // same columns as the Excel sheet: book stock runs on from the start day, the dip is checked against it
@@ -3628,21 +3632,21 @@ function register(t, mon) {
   const start = t.start || first, sales = tankSales(t), rows = [], recs = {};
   const lds = {};
   store.tanks.forEach(x => { if (isLoad(x)) loadLines(x).forEach(l => { if (l.tank === t.id && n(l.l)) (lds[x.date] ||= []).push(l); }); else if (x.tank === t.id) recs[x.date] = x; });
-  let book = n(t.ob), prevDip = null, cum = 0;
+  let book = litre(t.ob), prevDip = null, cum = 0;
   for (let d = start; d <= last; d = addDay(d, 1)) {
     const rec = recs[d] || {}, s = sales[d] || {meter: 0, test: 0, rd: {}};
-    const ld = lds[d], op = book, rc = ld ? ld.reduce((a, l) => a + n(l.l), 0) : n(rec.rc), total = op + rc, net = s.meter - s.test, cl = total - net;
-    const dip = has(rec.dip) ? n(rec.dip) : null;
+    const ld = lds[d], op = book, rc = litre(ld ? ld.reduce((a, l) => a + n(l.l), 0) : rec.rc), total = op + rc, net = s.meter - s.test, cl = total - net;
+    const dip = has(rec.dip) ? litre(rec.dip) : null;
     if (d >= first) {
       cum += net;
-      rows.push({d, op, rcIn: rec.rc ?? '', rc, loads: ld?.length || 0, total, meter: s.meter, test: s.test, net, cum, cl, dipIn: rec.dip ?? '', dip,
-        vr: dip === null ? null : dip - cl, dv: dip === null || prevDip === null ? null : dip - (prevDip - net) - rc, avg: cum / +d.slice(8), rd: s.rd});
+      rows.push({d, op, rcIn: has(rec.rc) ? litre(rec.rc) : '', rc, loads: ld?.length || 0, total, meter: s.meter, test: s.test, net, cum, cl, dipIn: dip ?? '', dip,
+        vr: dip === null ? null : dip - cl, dv: dip === null || prevDip === null ? null : dip - (prevDip - net) - rc, avg: litre(cum / +d.slice(8)), rd: s.rd});
     }
     book = cl; prevDip = dip;
   }
   return rows;
 }
-const vtx = v => v === null ? '' : `<span class="${diffCls(v)}">${diffTxt(v)}</span>`;
+const vtx = v => v === null ? '' : `<span class="${diffCls(v)}">${lsg(v)}</span>`;
 function renderStock(force) {
   $('stkMon').value = stkMon;
   const t = curTank();
@@ -3652,12 +3656,12 @@ function renderStock(force) {
   if (!t) { $('stkStats').innerHTML = ''; $('stkTable').innerHTML = '<p class="empty">No tanks yet. Add your tanks, and the nozzles that draw from each, in Station setup.</p>'; $('stkNote').textContent = ''; return; }
   stkTank = t.id;
   const R = register(t, stkMon), nzs = tkNz(t), L = R[R.length - 1], D = [...R].reverse().find(r => r.dip !== null);
-  const sum = k => R.reduce((a, r) => a + r[k], 0), loads = R.filter(r => r.rc).length;
+  const sum = k => R.reduce((a, r) => a + r[k], 0), loads = R.filter(r => r.rc).length, U = [...R].reverse().find(r => r.meter);
   $('stkStats').innerHTML = [
     ['tb', 'drop', 'Opening stock', R.length ? fl(R[0].op) + ' L' : '-', R.length ? 'on ' + shortDate(R[0].d) : 'Register starts ' + shortDate(t.start)],
     ['tg', 'truck', 'Receipts', fl(sum('rc')) + ' L', `${loads} load${loads === 1 ? '' : 's'}`],
-    ['ty', 'pump', 'Net sale', fl(sum('net')) + ' L', `Average ${fl(L?.avg || 0)} L a day`],
-    ['tr', 'drop', 'Book closing', L ? fl(L.cl) + ' L' : '-', D ? `Dip ${fl(D.dip)} L on ${shortDate(D.d)} · variation ${diffTxt(D.vr)} L` : 'No dip entered yet']
+    ['ty', 'pump', 'Net sale', fl(sum('net')) + ' L', `Average ${fl(U?.avg || 0)} L a day`],
+    ['tr', 'drop', 'Book closing', L ? fl(L.cl) + ' L' : '-', D ? `Dip ${fl(D.dip)} L on ${shortDate(D.d)} · variation ${lsg(D.vr)} L` : 'No dip entered yet']
   ].map(([c, i, l, v, s]) => `<div class="card stat"><div class="ico ${c}">${ic(i)}</div><div><div class="l">${l}</div><div class="v">${v}</div><div class="c">${esc(s)}</div></div></div>`).join('');
   $('stkNote').textContent = (!t.start ? 'Set the day this register starts and the stock on that day in Station setup; until then each month starts from 0 L. ' : '')
     + (!nzs.length ? 'No nozzles are linked to this tank yet, so no sales are counted. ' : `Nozzles: ${nzs.map(z => nzName(z, 1)).join(', ')}. `)
@@ -3665,7 +3669,7 @@ function renderStock(force) {
   lockPill('stkLock', stkMon);
   if (!force && (tkHold || $('stkTable').contains(document.activeElement))) return;
   const ro = isRO() || monLocked(stkMon) ? ' disabled' : '';
-  const inp = (r, k) => `<input type="number" inputmode="decimal" step="any" id="tk_${k}_${r.d}" data-tkd="${r.d}" data-tkk="${k}" value="${esc(r[k + 'In'])}" aria-label="${k === 'rc' ? 'Receipt' : 'Dip stock'} on ${esc(shortDate(r.d))}"${ro}>`;
+  const inp = (r, k) => `<input type="number" inputmode="numeric" step="1" id="tk_${k}_${r.d}" data-tkd="${r.d}" data-tkk="${k}" value="${esc(r[k + 'In'])}" aria-label="${k === 'rc' ? 'Receipt' : 'Dip stock'} on ${esc(shortDate(r.d))}"${ro}>`;
   const day = d => `${+d.slice(8)} <small class="note">${new Date(d + 'T00:00').toLocaleDateString('en-IN', {weekday: 'short'})}</small>`;
   $('stkTable').innerHTML = !R.length ? `<p class="empty">This tank's register starts on ${esc(shortDate(t.start))}.</p>` :
     `<table class="tbl stk"><thead><tr><th>Date</th><th class="r">Op stock</th><th>Receipt</th><th class="r">Total stock</th><th class="r">Sales by meter</th><th class="r">Pump test</th><th class="r">Net sale</th><th class="r">Cumulative sale</th><th class="r">Closing stock</th><th>Dip stock</th><th class="r">Stock variation</th><th class="r">Day variation</th><th class="r">Avg sale / day</th>${nzs.map(z => `<th class="r">${esc(nzName(z, 1))}</th>`).join('')}</tr></thead><tbody>`
@@ -3685,7 +3689,7 @@ $('stkTable').addEventListener('change', async e => {
   if (lockStop(d)) { setTimeout(() => renderStock(true), 0); return; }
   const id = t.id + '_' + d, old = store.tanks.find(x => x.id === id) || {id, tank: t.id, date: d, rc: '', dip: ''};
   // the box is saved while Tab or a tap is moving on: hold the redraw until the cursor has landed, then keep it there
-  tkHold = true; const saving = put('tanks', {...strip(old), [el.dataset.tkk]: el.value, savedAt: new Date().toISOString()});
+  tkHold = true; const saving = put('tanks', {...strip(old), [el.dataset.tkk]: has(el.value) ? String(litre(el.value)) : '', savedAt: new Date().toISOString()});
   setTimeout(() => { tkHold = false; const cur = document.activeElement?.id; renderStock(true); if (cur) $(cur)?.focus(); }, 0);
   await saving;
 });
