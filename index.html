@@ -69,6 +69,11 @@ button.stat.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 .stat .more{display:block;color:var(--acct);font-weight:700;margin-top:4px}
 .stat .fp{display:flex;flex-wrap:wrap;align-items:center;column-gap:7px;margin-top:3px}.stat .fp i{width:9px;height:9px;border-radius:50%;flex:none}.stat .fp b.neg{color:var(--bad)}.stat .shh{display:block;color:var(--bad);font-weight:700;margin-top:2px}
 .stat .fp b{color:var(--ink);margin-left:auto;padding-left:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* the dashboard's five boxes fill their rows: all in one, three and two, or two, two and one */
+.dbx{container-type:inline-size}
+@container (max-width:799.9px){#stats{grid-template-columns:repeat(2,minmax(0,1fr))}#stats>:nth-child(5){grid-column:1/-1;flex-direction:row}}
+@container (min-width:800px) and (max-width:999.9px){#stats{grid-template-columns:repeat(6,minmax(0,1fr))}#stats>*{grid-column:span 2}#stats>:nth-child(n+4){grid-column:span 3}}
+@container (min-width:1000px){#stats{grid-template-columns:repeat(5,minmax(0,1fr))}#stats>*{flex-direction:column;gap:12px;padding:18px}#stats .v{font-size:clamp(21px,2.15cqw,28px)}}
 .row2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;margin-top:18px}
 .ch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .ch h2{font-size:20px;margin:0;font-weight:700}.ch p{margin:2px 0 0;color:var(--mute);font-size:15px}
@@ -465,7 +470,7 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
     <div class="ch"><div><h2>Licences and renewals due</h2><p id="rnSub"></p></div><button class="sm hide" id="rnEdit">Update dates</button></div>
     <div id="rnList"></div>
   </div>
-  <div class="stats" id="stats"></div>
+  <div class="dbx"><div class="stats" id="stats"></div></div>
   <div class="card" style="margin-top:18px">
     <div class="ch"><div><h2>Fuel sold</h2><p id="prodSub">By product, for the day</p></div><span class="tag" id="prodTag"></span></div>
     <div id="prods"></div>
@@ -1004,6 +1009,7 @@ const P = {
   rupee:'<path d="M6 4h12M6 9h12M6 14l8 7M6 14h3a5 5 0 0 0 0-10"/>',
   drop:'<path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z"/>',
   cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+  wallet:'<path d="M20 8V5.5A1.5 1.5 0 0 0 18.5 4H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6"/><path d="M16.5 14h.01"/>',
   qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
   card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
   truck:'<path d="M1 4h14v12H1zM15 8h4l3 3v5h-7"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/>',
@@ -1642,13 +1648,17 @@ function renderDash() {
   const prods = [...new Set([...Object.keys(cfg.rates), ...Object.keys(a.byP)])];
   // litres of each product, one line each, in the product's colour
   const fuelBy = prods.map((p, i) => `<span class="fp"><i style="background:${PVAR[pcls(p)] || EXTRA[i % EXTRA.length]}"></i>${esc(cap(p))}<b>${fl(a.byP[p] || 0)} L</b></span>`).join('');
+  // cash in hand at the end of the last day shown, and what was paid out of it in these days
+  const cD = day < today() ? day : today(), cSt = cfg.cash?.date || '', cIn = cashAt(cD), cOut = cashMoves().reduce((t, m) => m.k === 'out' && m.d >= dashFrom && m.d <= cD ? t + m.a : t, 0);
+  const cTxt = cD < cSt ? `The cash book starts on ${esc(shortDate(cSt))}` : cIn < -0.5 ? 'Below zero. Check the cash at start and the deposits.' : (cD === today() ? 'At the station now' : `At the end of ${esc(shortDate(cD))}`) + (cOut > 0.004 ? `<br>Cash out ₹${f0(cOut)}` : '');
   const stats = [
     ['tg', 'rupee', one && day === today() ? "Today's sales" : 'Sales', '₹' + f0(a.sales), cnt],
     ['tb', 'drop', 'Fuel sold', fl(a.fuelL) + ' L', fuelBy || 'Across all nozzles'],
     ['ty', 'cash', 'Collection', '₹' + f0(a.cash), (shTxt ? `<span class="shh">Shortage</span>${shTxt}` : L.length ? 'No shortage' : 'From collection entries') + '<span class="more">See cash notes ›</span>', 'col'],
+    ['tg', 'wallet', 'Cash in hand', cD < cSt ? '-' : cIn < -0.5 ? `<span class="neg">${mny0(cIn)}</span>` : mny0(cIn), cTxt + '<span class="more">Open cash book ›</span>', 'cash'],
     store.parties.length ? ['tr', 'truck', 'Credit outstanding', '₹' + f0(outst), `₹${f0(a.cr)} given ${one ? 'on this day' : 'in these days'}`] : ['tr', 'truck', 'Credit given', '₹' + f0(a.cr), fl(a.crL) + ' L to transporters']
   ];
-  $('stats').innerHTML = stats.map(([c, i, l, v, s, act]) => { const inner = `<div class="ico ${c}">${ic(i)}</div><div><div class="l">${l}</div><div class="v">${v}</div><div class="c">${s}</div></div>`; return act ? `<button class="card stat" data-dash="${act}" aria-haspopup="dialog">${inner}</button>` : `<div class="card stat">${inner}</div>`; }).join('');
+  $('stats').innerHTML = stats.map(([c, i, l, v, s, act]) => { const inner = `<div class="ico ${c}">${ic(i)}</div><div><div class="l">${l}</div><div class="v">${v}</div><div class="c">${s}</div></div>`; return act ? `<button class="card stat" data-dash="${act}"${act === 'col' ? ' aria-haspopup="dialog"' : ''}>${inner}</button>` : `<div class="card stat">${inner}</div>`; }).join('');
   $('prodTag').textContent = prods.length + ' products';
   // a ring cut into one arc a product, with a small gap between arcs; the list beside it gives the numbers
   const R = 76, C = 2 * Math.PI * R, live = prods.filter(p => (a.byP[p] || 0) > 0), gap = live.length > 1 ? 3 : 0;
@@ -1747,7 +1757,12 @@ function openColPop() {
   $('colWa').href = waLink(txt); $('colWa').classList.toggle('hide', !(NR.length || coins));
   $('dCol').showModal();
 }
-$('stats').addEventListener('click', e => { if (e.target.closest('[data-dash="col"]')) openColPop(); });
+$('stats').addEventListener('click', e => {
+  const k = e.target.closest('[data-dash]')?.dataset.dash;
+  if (k === 'col') openColPop();
+  // the cash book, on the month of the day shown
+  if (k === 'cash') { clrMon = (dashTo < today() ? dashTo : today()).slice(0, 7); location.hash = 'payment-clearing/' + encodeURIComponent(cashAcId()); }
+});
 $('colClose').onclick = () => $('dCol').close();
 // stock in a tank now, and days it lasts at the average net sale of the last 7 days
 function tankNow(t) {
@@ -2163,7 +2178,9 @@ function cashMoves() {
   cashTx().forEach(x => { if (n(x.net) && x.date >= st) M.push({d: x.date, k: 'out', a: n(x.net)}); });
   return M;
 }
-const cashNow = () => { const td = today(); return cashMoves().reduce((t, m) => m.d > td ? t : t + (m.k === 'out' ? -m.a : m.a), n(cfg.cash?.amt)); };
+// cash at the station at the end of a day
+const cashAt = d => cashMoves().reduce((t, m) => m.d > d ? t : t + (m.k === 'out' ? -m.a : m.a), n(cfg.cash?.amt));
+const cashNow = () => cashAt(today());
 function cashBook(mon) {
   const first = mon + '-01', last = mon + '-' + String(daysIn(mon)).padStart(2, '0'), M = cashMoves(), days = {};
   let open = n(cfg.cash?.amt);
