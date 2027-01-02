@@ -144,13 +144,16 @@ details.cad[open] svg.cv{transform:rotate(-90deg)}
 .dleg button:last-child{border-bottom:0}.dleg button.on{background:var(--in);border-radius:10px}
 .dleg .nm{font-weight:700}.dleg .pc{font-weight:800;font-variant-numeric:tabular-nums}.dleg small{grid-column:2/4;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.dnut{justify-content:center;gap:16px}.dleg{flex-basis:100%}}
-.prod{padding:18px 0;border-bottom:1px solid var(--line)}.prod:last-child{border:0;padding-bottom:0}
-.prod .h{display:flex;justify-content:space-between;gap:8px;font-weight:700;align-items:center;flex-wrap:wrap}
-.prod .h span{font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
 .pd{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:14px;vertical-align:-1px}
-.track{height:8px;background:var(--in);border-radius:99px;margin:12px 0 8px 26px;overflow:hidden}
-.track i{display:block;height:100%;border-radius:99px}
-.prod small{display:block;margin-left:26px;color:var(--mute);font-size:13px}
+/* tank stock: a round tank each, filled from the bottom in the product's colour; the light part is empty. Side by side, or a row a tank on a phone */
+.tkp{container-type:inline-size;position:relative}.tkp .ctip{max-width:240px;white-space:normal}
+.tpg{display:flex;flex-wrap:wrap;justify-content:center;gap:26px 22px;padding:20px 0 6px}
+.tpi{flex:1 1 180px;max-width:340px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.tpi svg{width:156px;height:156px;flex:none;display:block}.tpi svg .r{fill:none;stroke:var(--c);stroke-width:2.4}.tpi svg .e{fill:color-mix(in srgb,var(--c) 15%,var(--card))}.tpi svg .f{fill:var(--c)}
+.tpi.no svg .r{stroke:var(--mute);stroke-width:1.4;stroke-dasharray:4 3.9;opacity:.6}.tpi.no svg .e{fill:var(--in)}
+.tpt{min-width:0;display:grid;gap:3px;justify-items:center}.tpt h3{margin:0;font-size:15.5px;font-weight:700;overflow-wrap:anywhere}.tpt .pc{font-size:22px;font-weight:800;line-height:1.25}
+.tpt p{margin:0;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.tpt p b{color:var(--ink)}.tpt p.neg{color:var(--bad)}.tpt .st{margin:7px 0 3px}
+@container (max-width:599.9px){.tpg{display:grid;gap:0;padding:0}.tpi{max-width:none;flex-direction:row;gap:18px;text-align:left;padding:18px 0;border-bottom:1px solid var(--line)}.tpi:last-child{border-bottom:0;padding-bottom:2px}.tpi svg{width:clamp(92px,32cqw,112px);height:auto}.tpt{justify-items:start}}
 .tbl th{font-size:13px;color:var(--mute);font-weight:600;padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 .tbl td{padding:12px 14px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:middle}
 .tbl tr:last-child td{border-bottom:0}
@@ -429,7 +432,6 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
   .bar{left:0}
 }
 @media(max-width:600px){.tbl th,.tbl td{padding:10px 8px}.srow{flex-wrap:wrap}.srow>input,.srow>select{flex:1 1 35%!important;width:auto!important}.chip .lg{display:none}.chip .sh{display:inline}.chip{padding:0 12px}.stats{grid-template-columns:1fr 1fr;gap:12px}.stat{flex-direction:column;gap:10px}button.stat{padding:16px}.stat .v{font-size:clamp(17px,5.4vw,21px)}.stat .ico{width:40px;height:40px}table{font-size:14px}.card{padding:16px}section{padding:14px}.content{padding-left:12px;padding-right:12px}h1{font-size:26px}.sub{font-size:15px}.bar strong{font-size:17px}.bar .res strong{font-size:20px}.bar{gap:8px}}
-@media(prefers-reduced-motion:no-preference){.track i{transition:width .4s}}
 </style>
 </head>
 <body>
@@ -488,7 +490,7 @@ tr.ldc td.lc{color:var(--mute)}tr.ldf td{border-top:2px solid var(--line)}
   </div>
   <div class="card hide" style="margin-top:18px" id="tkCard">
     <div class="ch"><div><h2>Tank stock</h2><p>Book stock now, and how long it lasts at the last 7 days' sale</p></div><a class="textlink" href="#tank-stock">Open register</a></div>
-    <div id="tkNow"></div>
+    <div class="tkp" id="tkNow"></div>
   </div>
   <div class="card" style="margin-top:18px">
     <div class="ch" style="border:0;padding-bottom:6px"><div><h2>Shifts</h2><p id="recSub">Saved shifts</p></div><a class="textlink" href="#saved-shifts">View all</a></div>
@@ -1710,15 +1712,21 @@ function renderCpie() {
       + `<small class="cps">${SEL.length > 1 ? SEL.map(p => `${cap(p)} ${fl(x.by[p]?.l || 0)} L`).join(' · ') + ' · ' : ''}₹${fm(x.a)} · ${x.n} shift${x.n === 1 ? '' : 's'}</small></div>`;
   }).join('') + `</div><div class="ctip hide" id="cpTip" role="status"></div>`;
 }
-// pointing at a bar part shows that product's litres and amount
-$('cpie').addEventListener('pointermove', e => {
-  const tip = $('cpTip'); if (!tip) return; const t = e.target.closest('[data-tip]');
-  if (!t) { tip.classList.add('hide'); return; }
-  tip.textContent = t.dataset.tip; tip.classList.remove('hide');
-  const box = $('cpie').getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
-  tip.style.left = Math.max(0, Math.min(box.width - tip.offsetWidth, x + 14)) + 'px'; tip.style.top = Math.max(0, y - tip.offsetHeight - 12) + 'px';
-});
-$('cpie').addEventListener('pointerleave', () => $('cpTip')?.classList.add('hide'));
+// pointing at a part of a diagram (or a tap on it) shows its numbers: the cashier bars and the tanks
+for (const id of ['cpie', 'tkNow']) {
+  const show = e => {
+    const tip = $(id).querySelector('.ctip'); if (!tip) return; const t = e.target.closest('[data-tip]');
+    if (!t) { tip.classList.add('hide'); return; }
+    tip.textContent = t.dataset.tip; tip.classList.remove('hide');
+    const box = $(id).getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
+    tip.style.left = Math.max(0, Math.min(box.width - tip.offsetWidth, x + 14)) + 'px'; tip.style.top = Math.max(0, y - tip.offsetHeight - 12) + 'px';
+  };
+  const hide = () => $(id).querySelector('.ctip')?.classList.add('hide');
+  $(id).addEventListener('pointermove', show); $(id).addEventListener('pointerdown', show);
+  // after a tap the numbers stay until the next tap
+  $(id).addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hide(); });
+  document.addEventListener('pointerdown', e => { if (!$(id).contains(e.target)) hide(); });
+}
 $('cpMon').addEventListener('input', e => { if (e.target.value) { cpMon = e.target.value; cpFor = dashTo; renderCpie(); } });
 $('cpProd').addEventListener('click', e => {
   const b = e.target.closest('[data-cpp]'); if (!b) return;
@@ -1770,7 +1778,7 @@ function tankNow(t) {
   let sum = 0, cnt = 0;
   for (let k = 1; k <= 7; k++) { const d = addDay(td, -k); if (t.start && d < t.start) break; sum += (sales[d]?.meter || 0) - (sales[d]?.test || 0); cnt++; }
   const avg = cnt ? sum / cnt : 0, stock = row ? row.cl : null;
-  return {stock, avg, days: avg > 0 && stock !== null ? Math.max(0, stock) / avg : null, low: stock !== null && ((n(t.min) > 0 && stock <= n(t.min)) || (avg > 0 && stock / avg < 2))};
+  return {stock, avg, days: avg > 0 && stock !== null ? Math.max(0, stock) / avg : null, low: stock !== null && (stock < 0.5 || (n(t.min) > 0 && stock <= n(t.min)) || (avg > 0 && stock / avg < 2))};
 }
 // licences and renewals from Station setup: due in 30 days or overdue
 const RN_DAYS = 30;
@@ -1787,15 +1795,27 @@ function renderRenew() {
 $('rnEdit').onclick = () => { openSetup(); requestAnimationFrame(() => $('setRenL')?.scrollIntoView({block: 'start'})); };
 function renderTkNow() {
   const T2 = tanks(); $('tkCard').classList.toggle('hide', !T2.length); if (!T2.length) return;
-  $('tkNow').innerHTML = T2.map(t => {
-    const col = PVAR[pcls(t.p)] || EXTRA[0], q = tankNow(t), c = n(t.cap);
-    if (!t.start || q.stock === null) return `<div class="prod"><div class="h"><div><i class="pd" style="background:${col}"></i>${esc(t.n)} · ${esc(cap(t.p || ''))}</div><span class="st no">Not started</span></div><small>${!t.start ? 'Set the day the register starts and the stock that day in Station setup.' : 'The register starts on ' + esc(shortDate(t.start)) + '.'}</small></div>`;
+  $('tkNow').innerHTML = '<div class="tpg">' + T2.map(t => {
+    const col = PVAR[pcls(t.p)] || EXTRA[0], q = tankNow(t), c = n(t.cap), nm = `${esc(t.n)} · ${esc(cap(t.p || ''))}`;
+    if (!t.start || q.stock === null) return `<div class="tpi no">${tankFill(0, nm + ': not started')}<div class="tpt"><h3>${nm}</h3><p>${!t.start ? 'Set the day the register starts and the stock that day in Station setup.' : 'The register starts on ' + esc(shortDate(t.start)) + '.'}</p><span class="st no">Not started</span></div></div>`;
     const soon = !q.low && q.days !== null && q.days < 4, [sc, sl] = q.low ? ['bad', 'Order now'] : soon ? ['mid', 'Order soon'] : ['ok', 'Enough stock'];
-    const dl1 = q.days === null ? 'no sales in the last 7 days' : `about ${(Math.round(q.days * 10) / 10).toLocaleString('en-IN')} days at ${f0(q.avg)} L a day`;
-    return `<div class="prod"><div class="h"><div><i class="pd" style="background:${col}"></i>${esc(t.n)} · ${esc(cap(t.p || ''))}</div><span class="st ${sc}">${sl}</span></div>`
-      + (c ? `<div class="track"><i style="width:${Math.max(0, Math.min(100, q.stock / c * 100))}%;background:${col}"></i></div>` : '')
-      + `<small><b>${fl(q.stock)} L</b>${c ? ` of ${fl(c)} L` : ''} · ${dl1}${n(t.min) ? ` · order below ${fl(n(t.min))} L` : ''}</small></div>`;
-  }).join('');
+    const dy = q.days === null ? '' : c1(q.days), dl1 = dy ? `About ${dy} day${dy === '1' ? '' : 's'} at ${f0(q.avg)} L a day` : 'No sales in the last 7 days';
+    // how full: by the tank's size, when it is set
+    const f = c ? q.stock / c : 0, pct = Math.round(Math.max(0, f) * 100), over = c && q.stock > c + 0.5;
+    return `<div class="tpi${c ? '' : ' no'}" style="--c:${col}">${tankFill(f, `${nm}: ${c ? pct + '% full, ' : ''}${fl(q.stock)} litres${c ? ` of ${fl(c)}` : ''}`, c ? `In the tank: ${fl(q.stock)} L (${pct}%)` : '', c ? `Empty: ${fl(Math.max(0, c - q.stock))} L (${Math.max(0, 100 - pct)}%)` : '')}<div class="tpt"><h3>${nm}</h3>`
+      + (c ? `<span class="pc">${pct}% full</span>` : '') + `<p><b>${fl(q.stock)} L</b>${c ? ` of ${fl(c)} L` : ''}</p><p>${dl1}</p>${n(t.min) ? `<p>Order below ${fl(n(t.min))} L</p>` : ''}<span class="st ${sc}">${sl}</span>`
+      + (over ? '<p class="neg">More than the tank size. Check the size and the loads.</p>' : q.stock < -0.5 ? '<p class="neg">Below zero. Check the stock at start and the loads.</p>' : !c ? '<p>Type the tank size in Station setup to see how full it is.</p>' : '') + '</div></div>';
+  }).join('') + '</div><div class="ctip hide" role="status"></div>';
+}
+// a round tank, f full (0 to 1): the coloured part of the circle is as large as the fuel's part of the tank,
+// so the colour stands as high as the fuel in a real round tank
+function tankFill(f, label, tip = '', tip0 = '') {
+  const R = 44.6, w = Math.min(1, f > 0 ? Math.max(0.008, f) : 0);
+  // the angle a whose slice of the circle below a level line, (a - sin a) / 2π, is w
+  let a = 0, b = 2 * Math.PI; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (m - Math.sin(m) < 2 * Math.PI * w) a = m; else b = m; }
+  const x = R * Math.sin(a / 2), y = (50 + R * Math.cos(a / 2)).toFixed(2);
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="${label}"><circle class="r" cx="50" cy="50" r="48.6"/><circle class="e" cx="50" cy="50" r="${R}"${tip0 ? ` data-tip="${esc(tip0)}"` : ''}/>`
+    + (w > 0.9995 ? `<circle class="f" cx="50" cy="50" r="${R}" data-tip="${esc(tip)}"/>` : w ? `<path class="f" d="M${(50 - x).toFixed(2)} ${y}A${R} ${R} 0 ${a > Math.PI ? 1 : 0} 0 ${(50 + x).toFixed(2)} ${y}Z" data-tip="${esc(tip)}"/>` : '') + '</svg>';
 }
 /* ---------- dashboard chart: this month against last month, day by day ---------- */
 let chM = 'sales', chD = null;
